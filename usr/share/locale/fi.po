@@ -1692,6 +1692,12 @@ msgstr "Kumoa"
 msgid "Restart the session for the 100% clean state"
 msgstr "Käynnistä istunto uudelleen 100 % puhdasta tilaa varten"
 
+#: usr/share/big-gnome-center/ui/page_layouts.py:64
+#: usr/share/big-gnome-center/ui/page_layouts.py:478
+#: usr/share/big-gnome-center/ui/page_layouts.py:479
+msgid "Applies at the next login"
+msgstr "Tulee voimaan seuraavalla kirjautumiskerralla"
+
 #: usr/share/big-gnome-center/ui/page_layouts.py:485
 msgid "Restart now"
 msgstr "Käynnistä uudelleen nyt"

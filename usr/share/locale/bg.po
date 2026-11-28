@@ -1690,6 +1690,12 @@ msgstr "Отмяна"
 msgid "Restart the session for the 100% clean state"
 msgstr "Рестартирайте сесията за 100% чисто състояние"
 
+#: usr/share/big-gnome-center/ui/page_layouts.py:64
+#: usr/share/big-gnome-center/ui/page_layouts.py:478
+#: usr/share/big-gnome-center/ui/page_layouts.py:479
+msgid "Applies at the next login"
+msgstr "Ще се приложи при следващия вход"
+
 #: usr/share/big-gnome-center/ui/page_layouts.py:485
 msgid "Restart now"
 msgstr "Рестартиране сега"

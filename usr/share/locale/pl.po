@@ -1690,6 +1690,12 @@ msgstr "Cofnij"
 msgid "Restart the session for the 100% clean state"
 msgstr "Uruchom sesję ponownie, aby uzyskać w 100% czysty stan"
 
+#: usr/share/big-gnome-center/ui/page_layouts.py:64
+#: usr/share/big-gnome-center/ui/page_layouts.py:478
+#: usr/share/big-gnome-center/ui/page_layouts.py:479
+msgid "Applies at the next login"
+msgstr "Zostanie zastosowany przy następnym logowaniu"
+
 #: usr/share/big-gnome-center/ui/page_layouts.py:485
 msgid "Restart now"
 msgstr "Uruchom ponownie teraz"

@@ -1699,6 +1699,12 @@ msgstr "Visszavonás"
 msgid "Restart the session for the 100% clean state"
 msgstr "Indítsa újra a munkamenetet a 100%-osan tiszta állapothoz"
 
+#: usr/share/big-gnome-center/ui/page_layouts.py:64
+#: usr/share/big-gnome-center/ui/page_layouts.py:478
+#: usr/share/big-gnome-center/ui/page_layouts.py:479
+msgid "Applies at the next login"
+msgstr "A következő bejelentkezéskor lép életbe"
+
 #: usr/share/big-gnome-center/ui/page_layouts.py:485
 msgid "Restart now"
 msgstr "Újraindítás most"

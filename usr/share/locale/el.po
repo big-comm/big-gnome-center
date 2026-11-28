@@ -1704,6 +1704,12 @@ msgstr "Αναίρεση"
 msgid "Restart the session for the 100% clean state"
 msgstr "Επανεκκινήστε τη συνεδρία για 100% καθαρή κατάσταση"
 
+#: usr/share/big-gnome-center/ui/page_layouts.py:64
+#: usr/share/big-gnome-center/ui/page_layouts.py:478
+#: usr/share/big-gnome-center/ui/page_layouts.py:479
+msgid "Applies at the next login"
+msgstr "Εφαρμόζεται στην επόμενη σύνδεση"
+
 #: usr/share/big-gnome-center/ui/page_layouts.py:485
 msgid "Restart now"
 msgstr "Επανεκκίνηση τώρα"

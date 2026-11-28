@@ -144,6 +144,27 @@ class HelperClient:
             return None
 
     @classmethod
+    def shell_running(cls) -> bool:
+        """True if GNOME Shell owns its bus name; System Recovery runs Mutter alone."""
+        bus = cls._session_bus()
+        if bus is None:
+            return False
+        from gi.repository import Gio, GLib
+
+        reply = bus.call_sync(
+            "org.freedesktop.DBus",
+            "/org/freedesktop/DBus",
+            "org.freedesktop.DBus",
+            "NameHasOwner",
+            GLib.Variant("(s)", (_DEST,)),
+            GLib.VariantType("(b)"),
+            Gio.DBusCallFlags.NONE,
+            2000,
+            None,
+        )
+        return reply.unpack()[0]
+
+    @classmethod
     def is_available(cls, timeout_ms: int = 6000) -> bool:
         """True if the helper extension is loaded and answering Ping."""
         out = cls._call("Ping", None, timeout_ms)

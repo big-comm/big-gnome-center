@@ -32,7 +32,7 @@ from functools import wraps
 from pathlib import Path
 from typing import Callable, Dict, Iterable, List, Optional, Set, Tuple
 
-from constants import tr
+from constants import EXT_USER_DIR, tr
 from folder_accent import base_theme
 from helper_client import (
     HELPER_UUID,
@@ -44,7 +44,7 @@ from layout_persistence import SETTINGS_GNOME, open_store
 from runtime_settings import RuntimeSettings
 from settings_store import Settings
 from shell_reloader import ShellReloader
-from utils import atomic_write_text, gnome_shell_version, run_cmd
+from utils import atomic_write_text, dconf_read, gnome_shell_version, run_cmd
 
 log = logging.getLogger("big-gnome-center")
 
@@ -275,6 +275,7 @@ class LayoutApplier:
     # the "restart the session for the 100% clean state" toast.
     last_apply_cleanroom: bool = False
     last_apply_staged: bool = False
+    last_apply_offline: bool = False
 
     @classmethod
     def _has_user_unit(cls, unit: str) -> bool:
@@ -488,7 +489,9 @@ class LayoutApplier:
         )
 
     @classmethod
-    def _validate_structural_extensions(cls, data: str) -> Tuple[bool, str]:
+    def _validate_structural_extensions(
+        cls, data: str, *, offline: bool = False
+    ) -> Tuple[bool, str]:
         """Reject layouts whose panel, dock, or menu cannot run."""
         shell_values = cls._section_key_values(data, "/org/gnome/shell")
         target = set(cls._string_list(shell_values.get("enabled-extensions")))
@@ -496,12 +499,52 @@ class LayoutApplier:
         if not required:
             return True, ""
 
-        states = ShellReloader.list_extensions_state()
-        if not states:
-            return True, ""
+        if offline:
+            # No Shell to ask (System Recovery): judge the files it loads at login.
+            major = gnome_shell_version()[0]
+            if not major:
+                return False, "Cannot read the GNOME Shell version"
+            validation = dconf_read("/org/gnome/shell/disable-extension-version-validation")
+            check_version = validation != "true"
+            data_dirs = os.environ.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share"
+            roots = [EXT_USER_DIR]
+            roots += [
+                Path(path) / "gnome-shell/extensions" for path in data_dirs.split(":") if path
+            ]
+            missing, incompatible = [], []
+            for uuid in required:
+                metadata_path = next(
+                    (
+                        root / uuid / "metadata.json"
+                        for root in roots
+                        if (root / uuid / "metadata.json").is_file()
+                    ),
+                    None,
+                )
+                if metadata_path is None:
+                    missing.append(uuid)
+                    continue
+                try:
+                    metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+                except (OSError, ValueError) as exc:
+                    return False, f"Cannot read layout extension {uuid}: {exc}"
+                versions = metadata.get("shell-version") if isinstance(metadata, dict) else None
+                # Shell loads only a non-empty list of version strings.
+                if not (
+                    isinstance(versions, list)
+                    and versions
+                    and all(isinstance(version, str) for version in versions)
+                ):
+                    incompatible.append(uuid)
+                elif check_version and str(major) not in {v.split(".")[0] for v in versions}:
+                    incompatible.append(uuid)
+        else:
+            states = ShellReloader.list_extensions_state()
+            if not states:
+                return True, ""
+            missing = [uuid for uuid in required if uuid not in states]
+            incompatible = [uuid for uuid in required if states.get(uuid) == 4]
 
-        missing = [uuid for uuid in required if uuid not in states]
-        incompatible = [uuid for uuid in required if states.get(uuid) == 4]
         if missing:
             return False, "Missing required layout extension: " + ", ".join(missing)
         if incompatible:
@@ -1778,6 +1821,31 @@ class LayoutApplier:
             log.info("reset %d orphan key(s) before load", n)
         return n
 
+    @classmethod
+    def _merge_staged_layout(
+        cls, base: str, target: str, layouts_dir: Optional[Path] = None
+    ) -> str:
+        """The state the live switch's dconf delta leaves on ``base``, as text."""
+        previous = cls._dconf_dump_values(base)
+        resets, changed = cls._dconf_delta(
+            previous,
+            cls._dconf_dump_values(target),
+            cls._managed_extension_subdirs(layouts_dir),
+        )
+        merged = {path: value for path, value in previous.items() if path not in resets}
+        merged.update(changed)
+        # The live switch keeps these components enabled whatever the target says.
+        enabled_key = "/org/gnome/shell/enabled-extensions"
+        enabled = cls._string_list(merged.get(enabled_key))
+        kept = [
+            uuid
+            for uuid in cls._string_list(previous.get(enabled_key))
+            if uuid in _HELPER_PERSIST_UUIDS and uuid not in enabled
+        ]
+        if kept:
+            merged[enabled_key] = cls._quote_string_list([*enabled, *kept])
+        return cls._serialize_dconf_values(merged)
+
     @staticmethod
     def _extension_settings_subdir(uuid: str) -> Optional[str]:
         """Best-effort dconf settings branch for one Shell extension UUID."""
@@ -2371,23 +2439,32 @@ class LayoutApplier:
         if not data or not data.strip():
             return False, "empty dconf data"
 
-        helper_ok, helper_info = HelperClient.ensure_available()
-        if not helper_ok:
-            detail = f": {helper_info}" if helper_info else ""
-            return False, tr("Big Gnome Center Helper is required to apply layouts.") + detail
-
-        active_helper_uuid = HelperClient.active_uuid()
-        if active_helper_uuid == LEGACY_HELPER_UUID:
-            # Never transfer the shared D-Bus object between helper UUIDs in
-            # one Shell session. GNOME can leave both module instances alive,
-            # making CompleteSwitch race the replacement helper export. Stage
-            # the absolute target below and keep the legacy desktop untouched.
+        # Without GNOME Shell (System Recovery runs Mutter alone) nothing can
+        # switch live: the layout is staged below for the next login.
+        offline = not HelperClient.shell_running()
+        if offline:
+            active_helper_uuid = ""
             discovered = False
-            discovery_info = "legacy helper migration requires a new session"
         else:
-            discovered, discovery_info = HelperClient.discover_installed_components()
-        if not discovered:
-            log.warning("could not discover newly installed layout components: %s", discovery_info)
+            helper_ok, helper_info = HelperClient.ensure_available()
+            if not helper_ok:
+                detail = f": {helper_info}" if helper_info else ""
+                return False, tr("Big Gnome Center Helper is required to apply layouts.") + detail
+
+            active_helper_uuid = HelperClient.active_uuid()
+            if active_helper_uuid == LEGACY_HELPER_UUID:
+                # Never transfer the shared D-Bus object between helper UUIDs in
+                # one Shell session. GNOME can leave both module instances alive,
+                # making CompleteSwitch race the replacement helper export. Stage
+                # the target below and keep the legacy desktop untouched.
+                discovered = False
+                discovery_info = "legacy helper migration requires a new session"
+            else:
+                discovered, discovery_info = HelperClient.discover_installed_components()
+            if not discovered:
+                log.warning(
+                    "could not discover newly installed layout components: %s", discovery_info
+                )
 
         try:
             data = cls._preserve_clipboard_settings(data)
@@ -2421,6 +2498,7 @@ class LayoutApplier:
         cls._unit_cache = {}
         cls.last_apply_cleanroom = False
         cls.last_apply_staged = False
+        cls.last_apply_offline = False
 
         previous_files = None
         transaction = None
@@ -2456,17 +2534,17 @@ class LayoutApplier:
                     return False, f"{result[1]}; settings.gnome recovery failed: {error}"
             return result
 
-        if active_helper_uuid == LEGACY_HELPER_UUID:
+        if offline or active_helper_uuid == LEGACY_HELPER_UUID:
             shell_values = cls._section_key_values(data, "/org/gnome/shell")
             target = set(cls._string_list(shell_values.get("enabled-extensions")))
             required = target & _STRUCTURAL_EXTENSION_UUIDS
             installed = HelperClient.installed_extension_uuids()
-            if not required <= installed:
-                valid, validation_error = cls._validate_structural_extensions(data)
+            if offline or not required <= installed:
+                valid, validation_error = cls._validate_structural_extensions(data, offline=offline)
                 if not valid:
                     return False, validation_error
             if not persist:
-                return False, "legacy helper migration requires a new session"
+                return False, "a layout applied without a live switch needs a new session"
 
             try:
                 cls._sync_lock_acquire()
@@ -2480,11 +2558,18 @@ class LayoutApplier:
                     return False, f"cannot capture settings.gnome recovery files: {exc}"
                 transaction = open_store(SETTINGS_GNOME)
                 transaction.begin()
+                # The next login resets dconf to this text: keep every setting
+                # the layout does not own, as a live switch would. begin() left
+                # a valid generation or raised.
+                data = cls._merge_staged_layout(
+                    next(transaction.candidates(transaction.read())), data, layouts_dir
+                )
                 ok_persist, info = cls._persist_to_settings_file(data)
                 if not ok_persist:
                     return finish((False, f"settings.gnome write failed: {info}"))
                 cls._renew_settings_freshness()
                 cls.last_apply_staged = True
+                cls.last_apply_offline = offline
                 return finish((True, "layout staged for the next session"))
             except Exception as exc:
                 failed, message = finish((False, str(exc)), exception=True)

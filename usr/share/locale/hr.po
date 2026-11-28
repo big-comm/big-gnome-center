@@ -1688,6 +1688,12 @@ msgstr "Poništi"
 msgid "Restart the session for the 100% clean state"
 msgstr "Ponovno pokrenite sesiju za 100 % čisto stanje"
 
+#: usr/share/big-gnome-center/ui/page_layouts.py:64
+#: usr/share/big-gnome-center/ui/page_layouts.py:478
+#: usr/share/big-gnome-center/ui/page_layouts.py:479
+msgid "Applies at the next login"
+msgstr "Primjenjuje se pri sljedećoj prijavi"
+
 #: usr/share/big-gnome-center/ui/page_layouts.py:485
 msgid "Restart now"
 msgstr "Ponovno pokreni sada"

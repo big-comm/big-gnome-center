@@ -1670,6 +1670,12 @@ msgstr "撤销"
 msgid "Restart the session for the 100% clean state"
 msgstr "重启会话以获得 100% 的干净状态"
 
+#: usr/share/big-gnome-center/ui/page_layouts.py:64
+#: usr/share/big-gnome-center/ui/page_layouts.py:478
+#: usr/share/big-gnome-center/ui/page_layouts.py:479
+msgid "Applies at the next login"
+msgstr "下次登录时生效"
+
 #: usr/share/big-gnome-center/ui/page_layouts.py:485
 msgid "Restart now"
 msgstr "立即重新启动"

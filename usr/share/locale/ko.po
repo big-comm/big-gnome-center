@@ -1681,6 +1681,12 @@ msgstr "실행 취소"
 msgid "Restart the session for the 100% clean state"
 msgstr "100% 깨끗한 상태를 위해 세션을 다시 시작하세요"
 
+#: usr/share/big-gnome-center/ui/page_layouts.py:64
+#: usr/share/big-gnome-center/ui/page_layouts.py:478
+#: usr/share/big-gnome-center/ui/page_layouts.py:479
+msgid "Applies at the next login"
+msgstr "다음 로그인 시 적용됩니다"
+
 #: usr/share/big-gnome-center/ui/page_layouts.py:485
 msgid "Restart now"
 msgstr "지금 다시 시작"

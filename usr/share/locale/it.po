@@ -1693,6 +1693,12 @@ msgstr "Annulla"
 msgid "Restart the session for the 100% clean state"
 msgstr "Riavvia la sessione per uno stato pulito al 100%"
 
+#: usr/share/big-gnome-center/ui/page_layouts.py:64
+#: usr/share/big-gnome-center/ui/page_layouts.py:478
+#: usr/share/big-gnome-center/ui/page_layouts.py:479
+msgid "Applies at the next login"
+msgstr "Si applica al prossimo accesso"
+
 #: usr/share/big-gnome-center/ui/page_layouts.py:485
 msgid "Restart now"
 msgstr "Riavvia ora"

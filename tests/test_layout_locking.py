@@ -14,12 +14,15 @@ import pytest
 import layout_applier as module
 from helper_client import HELPER_UUID, LEGACY_HELPER_UUID
 
+pytestmark = pytest.mark.usefixtures("gnome_shell")
+
 DATA = "[org/gnome/shell]\nenabled-extensions=[]\n"
 
 
 @pytest.fixture
 def isolated(tmp_path, monkeypatch):
     monkeypatch.setattr(module, "open_store", Mock())
+    module.open_store.return_value.candidates.side_effect = lambda state: iter([DATA])
     monkeypatch.setattr(module.LayoutApplier, "_refresh_sync_monitor", Mock())
     monkeypatch.setattr(module, "SETTINGS_GNOME", tmp_path / "settings.gnome")
     monkeypatch.setattr(module, "_LAYOUT_HASH_FILE", tmp_path / "settings.sha256")

@@ -58,7 +58,11 @@ class LayoutsPage(Gtk.Box):
 
         self._build()
         if self._prefs.get("pending_layout"):
-            self._set_status(f"{pending} — {tr('Restart now')}", "dim-label")
+            if HelperClient.shell_running():
+                hint = tr("Restart now")
+            else:
+                hint = tr("Applies at the next login")
+            self._set_status(f"{pending} — {hint}", "dim-label")
 
     def _build(self) -> None:
         # Label de status (aplicando/aplicado/erro). Comeca vazio e invisivel —
@@ -468,6 +472,11 @@ class LayoutsPage(Gtk.Box):
             saved = self._prefs.set("last_apply_ok", False) and saved
             if not saved:
                 self._set_status(f"{tr('Operation failed')}: {self._prefs.last_error}", "err-col")
+                return
+            if LayoutApplier.last_apply_offline:
+                # No GNOME session here to restart (System Recovery).
+                self._set_status(f"{name} — {tr('Applies at the next login')}", "dim-label")
+                self._toast(f"{name} — {tr('Applies at the next login')}")
                 return
             self._set_status(f"{name} — {tr('Restart now')}", "dim-label")
             overlay = getattr(root, "_toast_overlay", None)

@@ -19,6 +19,19 @@ A layout staged during a legacy session is pending, not applied. The UI retains
 the active card and blocks snapshots until the runtime confirms the pending
 layout after login. No original layout is applied automatically.
 
+A session without GNOME Shell (BigLinux's System Recovery runs Mutter alone)
+stages the same way, after checking from their `metadata.json` files that the
+layout's panel, dock and menu extensions load on this GNOME version. The Layouts
+page then says the layout applies at the next login.
+
+A staged layout is the committed generation changed the way a live switch
+changes dconf: stale keys of layout-owned extension branches are dropped, the
+layout's keys are loaded, and the components a live switch keeps enabled stay
+enabled. Keyboard layouts and other settings outside the layout survive the
+next login's reset. At login the helper takes the layout from the runtime
+`active-layout` key, which a staged layout already carries, before the
+application's record.
+
 Regression coverage: enabled/disabled and duplicate UUIDs, missing replacement,
 idempotence, preference preservation, staged Classic preservation, backup,
 live-Shell refusal, and pending-layout UI state.

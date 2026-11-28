@@ -1683,6 +1683,12 @@ msgstr "Angre"
 msgid "Restart the session for the 100% clean state"
 msgstr "Start økten på nytt for en 100 % ren tilstand"
 
+#: usr/share/big-gnome-center/ui/page_layouts.py:64
+#: usr/share/big-gnome-center/ui/page_layouts.py:478
+#: usr/share/big-gnome-center/ui/page_layouts.py:479
+msgid "Applies at the next login"
+msgstr "Tas i bruk ved neste innlogging"
+
 #: usr/share/big-gnome-center/ui/page_layouts.py:485
 msgid "Restart now"
 msgstr "Start på nytt nå"

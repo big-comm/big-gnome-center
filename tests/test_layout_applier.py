@@ -9,6 +9,8 @@ import pytest
 
 from layout_applier import _HELPER_PERSIST_UUIDS, LayoutApplier
 
+pytestmark = pytest.mark.usefixtures("gnome_shell")
+
 ROOT = Path(__file__).resolve().parents[1]
 ORIGINAL_SYNC_MONITOR = LayoutApplier._sync_monitor.__func__
 ORIGINAL_CLIPBOARD_READ = LayoutApplier._read_clipboard_settings
