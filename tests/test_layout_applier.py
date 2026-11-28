@@ -2515,7 +2515,7 @@ class TestHelperIntegration:
         root = Path(__file__).resolve().parents[1]
         for uuid, build in (
             ("layout-switcher-helper@bigcommunity.org", 43),
-            ("layout-switcher-helper@communitybig.org", 112),
+            ("layout-switcher-helper@communitybig.org", 113),
         ):
             source = (root / "usr/share/gnome-shell/extensions" / uuid / "extension.js").read_text()
             assert f"const HELPER_BUILD = {build};" in source

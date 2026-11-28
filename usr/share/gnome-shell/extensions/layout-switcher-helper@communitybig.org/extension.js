@@ -125,7 +125,7 @@ const NOTIFICATION_SURFACE_GAP = 12;
 // Build marker within a protocol version — lets a deploy verify over Ping
 // that the RUNNING module is the freshly-installed code (the Shell caches
 // ES modules; only a reload/relogin picks a new file up).
-const HELPER_BUILD = 112;
+const HELPER_BUILD = 113;
 
 // GNOME Shell ExtensionState: ACTIVE=1, INACTIVE=2, ERROR=3, OUT_OF_DATE=4,
 // DOWNLOADING=5, INITIALIZED=6, DEACTIVATING=7, ACTIVATING=8.
@@ -1202,10 +1202,10 @@ export default class LayoutSwitcherHelper extends HelperLifecycle {
     }
 
     _readActiveLayoutLabel() {
-        const saved = this._readAppSettings().active_layout;
-        if (saved)
-            return saved;
-        return this._runtimeLayout();
+        // The runtime key travels with the layout's settings, also when it
+        // was staged for this login; the application records a layout only
+        // after it saw the switch complete.
+        return this._runtimeLayout() || this._readAppSettings().active_layout || '';
     }
 
     _savedNotificationPosition() {
