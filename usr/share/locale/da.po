@@ -1685,6 +1685,12 @@ msgstr "Fortryd"
 msgid "Restart the session for the 100% clean state"
 msgstr "Genstart sessionen for en 100 % ren tilstand"
 
+#: usr/share/big-gnome-center/ui/page_layouts.py:64
+#: usr/share/big-gnome-center/ui/page_layouts.py:478
+#: usr/share/big-gnome-center/ui/page_layouts.py:479
+msgid "Applies at the next login"
+msgstr "Træder i kraft ved næste login"
+
 #: usr/share/big-gnome-center/ui/page_layouts.py:485
 msgid "Restart now"
 msgstr "Genstart nu"

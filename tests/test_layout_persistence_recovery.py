@@ -10,6 +10,8 @@ import pytest
 import layout_applier as module
 from helper_client import HELPER_UUID, LEGACY_HELPER_UUID
 
+pytestmark = pytest.mark.usefixtures("gnome_shell")
+
 DATA = (
     "[org/gnome/shell]\nenabled-extensions=@as []\n\n"
     "[org/example/layout]\nname='target'\n"
@@ -21,6 +23,7 @@ OLD = DATA.replace("target", "previous")
 @pytest.fixture
 def session(tmp_path, monkeypatch):
     monkeypatch.setattr(module, "open_store", Mock())
+    module.open_store.return_value.candidates.side_effect = lambda state: iter([OLD])
     monkeypatch.setattr(module.LayoutApplier, "_refresh_sync_monitor", Mock())
     for name, filename in (
         ("SETTINGS_GNOME", "settings.gnome"),
@@ -314,3 +317,34 @@ def test_retry_captures_new_operation_state(session):
     assert not module.LayoutApplier.load_dconf_safely(DATA.replace("target", "another"))[0]
     assert module.SETTINGS_GNOME.read_bytes() == target_bytes
     assert module._LAYOUT_HASH_FILE.read_bytes() == marker_bytes
+
+
+def test_without_shell_stages_merged_layout_for_next_login(session, monkeypatch):
+    monkeypatch.setattr(module.HelperClient, "shell_running", lambda: False)
+    store = module.open_store.return_value
+    committed = OLD + "\n[org/gnome/desktop/input-sources]\nsources=[('xkb', 'br')]\n"
+    store.candidates.side_effect = lambda state: iter([committed])
+    ok, message = module.LayoutApplier.load_dconf_safely(DATA)
+    assert ok, message
+    for name in ("ensure_available", "active_uuid", "discover_installed_components"):
+        session[name].assert_not_called()
+    session["begin_switch"].assert_not_called()
+    staged = module.SETTINGS_GNOME.read_text()
+    store.publish.assert_called_once_with(staged, managed=True, staged=True)
+    assert "sources=[('xkb', 'br')]" in staged
+    assert "name='target'" in staged and "name='previous'" not in staged
+    assert module.LayoutApplier.last_apply_staged and module.LayoutApplier.last_apply_offline
+
+
+def test_without_shell_refuses_layout_whose_extensions_cannot_run(session, monkeypatch):
+    monkeypatch.setattr(module.HelperClient, "shell_running", lambda: False)
+    monkeypatch.setattr(
+        module.LayoutApplier,
+        "_validate_structural_extensions",
+        lambda data, offline=False: (not offline, "Missing required layout extension: x"),
+    )
+    ok, message = module.LayoutApplier.load_dconf_safely(DATA)
+    assert (ok, message) == (False, "Missing required layout extension: x")
+    module.open_store.return_value.publish.assert_not_called()
+    assert module.SETTINGS_GNOME.read_text() == OLD
+    assert module._LAYOUT_HASH_FILE.read_text() == "previous marker\n"

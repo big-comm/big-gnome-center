@@ -1676,6 +1676,12 @@ msgstr "בטל"
 msgid "Restart the session for the 100% clean state"
 msgstr "הפעל מחדש את ההפעלה למצב נקי ב־100%"
 
+#: usr/share/big-gnome-center/ui/page_layouts.py:64
+#: usr/share/big-gnome-center/ui/page_layouts.py:478
+#: usr/share/big-gnome-center/ui/page_layouts.py:479
+msgid "Applies at the next login"
+msgstr "יחול בכניסה הבאה"
+
 #: usr/share/big-gnome-center/ui/page_layouts.py:485
 msgid "Restart now"
 msgstr "הפעל מחדש עכשיו"

@@ -1683,6 +1683,12 @@ msgstr "元に戻す"
 msgid "Restart the session for the 100% clean state"
 msgstr "完全にクリーンな状態にするにはセッションを再起動してください"
 
+#: usr/share/big-gnome-center/ui/page_layouts.py:64
+#: usr/share/big-gnome-center/ui/page_layouts.py:478
+#: usr/share/big-gnome-center/ui/page_layouts.py:479
+msgid "Applies at the next login"
+msgstr "次回のログイン時に適用されます"
+
 #: usr/share/big-gnome-center/ui/page_layouts.py:485
 msgid "Restart now"
 msgstr "今すぐ再起動"

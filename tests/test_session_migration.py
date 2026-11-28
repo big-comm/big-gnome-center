@@ -78,6 +78,7 @@ def test_refuses_live_shell_before_writing(monkeypatch):
 
     import session_migration
 
+    monkeypatch.setattr(HelperClient, "_bus", None)
     monkeypatch.setattr(
         Gio,
         "bus_get_sync",
@@ -114,6 +115,7 @@ def test_prestart_migrates_saved_and_live_lists_via_locked_store(monkeypatch, tm
     monkeypatch.setattr(layout_applier, "SETTINGS_GNOME", saved)
     monkeypatch.setattr(layout_applier, "_LAYOUT_HASH_FILE", tmp_path / "layout.sha256")
     monkeypatch.setattr(HelperClient, "installed_extension_uuids", lambda: installed)
+    monkeypatch.setattr(HelperClient, "_bus", None)
     monkeypatch.setattr(
         Gio,
         "bus_get_sync",

@@ -8,6 +8,8 @@ import layout_persistence
 from tests.test_layout_persistence_recovery import DATA, OLD
 from tests.test_layout_persistence_recovery import session as persistence_session
 
+pytestmark = pytest.mark.usefixtures("gnome_shell")
+
 session = persistence_session
 refresh_sync_monitor = module.LayoutApplier._refresh_sync_monitor
 

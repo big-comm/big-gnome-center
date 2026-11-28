@@ -9,6 +9,8 @@ import pytest
 
 from layout_applier import _HELPER_PERSIST_UUIDS, LayoutApplier
 
+pytestmark = pytest.mark.usefixtures("gnome_shell")
+
 ROOT = Path(__file__).resolve().parents[1]
 ORIGINAL_SYNC_MONITOR = LayoutApplier._sync_monitor.__func__
 ORIGINAL_CLIPBOARD_READ = LayoutApplier._read_clipboard_settings
@@ -2515,7 +2517,7 @@ class TestHelperIntegration:
         root = Path(__file__).resolve().parents[1]
         for uuid, build in (
             ("layout-switcher-helper@bigcommunity.org", 43),
-            ("layout-switcher-helper@communitybig.org", 112),
+            ("layout-switcher-helper@communitybig.org", 113),
         ):
             source = (root / "usr/share/gnome-shell/extensions" / uuid / "extension.js").read_text()
             assert f"const HELPER_BUILD = {build};" in source

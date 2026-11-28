@@ -1704,6 +1704,12 @@ msgstr "Rückgängig"
 msgid "Restart the session for the 100% clean state"
 msgstr "Sitzung für einen 100 % sauberen Zustand neu starten"
 
+#: usr/share/big-gnome-center/ui/page_layouts.py:64
+#: usr/share/big-gnome-center/ui/page_layouts.py:478
+#: usr/share/big-gnome-center/ui/page_layouts.py:479
+msgid "Applies at the next login"
+msgstr "Wird bei der nächsten Anmeldung wirksam"
+
 #: usr/share/big-gnome-center/ui/page_layouts.py:485
 msgid "Restart now"
 msgstr "Jetzt neu starten"

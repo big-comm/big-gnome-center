@@ -24,6 +24,8 @@ from gi.repository import Adw, GLib, Gtk
 
 from backup_manager import BackupManager
 from constants import BACKUP_DIR, tr
+from layout_applier import LayoutApplier
+from settings_store import Settings
 
 
 def _humanize_ts(path: Path) -> str:
@@ -215,7 +217,16 @@ class BackupsDialog(Adw.Dialog):
         confirm.present(self)
 
     def _on_restore_done(self, ok: bool, info: str) -> bool:
-        if ok:
+        if ok and LayoutApplier.last_apply_staged:
+            # Nothing changed live; the backup replaces any layout pending
+            # for the next login.
+            prefs = Settings()
+            if not prefs.delete("pending_layout"):
+                self._toast(f"{tr('Operation failed')}: {prefs.last_error}")
+                return False
+            self._toast(tr("Applies at the next login"))
+            self.close()
+        elif ok:
             self._toast(tr("Backup restored"))
             self._on_restored()
             self.close()

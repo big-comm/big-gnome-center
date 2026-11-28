@@ -63,24 +63,12 @@ def migrate_dump(text, installed):
 
 
 def run():
-    from gi.repository import Gio, GLib
+    from gi.repository import Gio
 
     from layout_applier import SETTINGS_GNOME
     from layout_persistence import open_store
 
-    bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
-    reply = bus.call_sync(
-        "org.freedesktop.DBus",
-        "/org/freedesktop/DBus",
-        "org.freedesktop.DBus",
-        "NameHasOwner",
-        GLib.Variant("(s)", ("org.gnome.Shell",)),
-        GLib.VariantType("(b)"),
-        Gio.DBusCallFlags.NONE,
-        2000,
-        None,
-    )
-    if reply.unpack()[0]:
+    if HelperClient.shell_running():
         raise RuntimeError("Refusing helper migration while Shell is running")
 
     installed = HelperClient.installed_extension_uuids()

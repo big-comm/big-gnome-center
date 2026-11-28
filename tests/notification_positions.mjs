@@ -39,6 +39,8 @@ const {Helper, defaults, aligns} = vm.runInNewContext(constants +
     aligns: NOTIFICATION_POSITION_ALIGNS})`, context);
 const helper = new Helper();
 helper._busy = () => false;
+let runtimeLayout = '';
+helper._runtimeLayout = () => runtimeLayout;
 const current = '/config/big-gnome-center/settings.json';
 const legacy = '/config/big-appearance/settings.json';
 files.set(legacy, JSON.stringify({active_layout: 'Classic',
@@ -69,6 +71,11 @@ for (const [layout, defaultPosition] of defaults) {
         assert.equal(helper._notificationPosition, position, 're-enable restores saved position');
     }
 }
+// A layout staged for this login reaches the runtime key before the app records it.
+files.set(current, JSON.stringify({active_layout: 'BigGnome'}));
+runtimeLayout = 'Classic';
+assert.equal(helper._readActiveLayoutLabel(), 'Classic', 'runtime key wins over the app record');
+runtimeLayout = '';
 files.delete(current);
 helper._activeLayoutLabel = 'Classic';
 assert.equal(helper._readActiveLayoutLabel(), 'Classic');

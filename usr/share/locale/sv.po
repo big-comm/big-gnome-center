@@ -1688,6 +1688,12 @@ msgstr "Ångra"
 msgid "Restart the session for the 100% clean state"
 msgstr "Starta om sessionen för ett 100 % rent tillstånd"
 
+#: usr/share/big-gnome-center/ui/page_layouts.py:64
+#: usr/share/big-gnome-center/ui/page_layouts.py:478
+#: usr/share/big-gnome-center/ui/page_layouts.py:479
+msgid "Applies at the next login"
+msgstr "Tillämpas vid nästa inloggning"
+
 #: usr/share/big-gnome-center/ui/page_layouts.py:485
 msgid "Restart now"
 msgstr "Starta om nu"
