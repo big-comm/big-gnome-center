@@ -109,6 +109,18 @@ _LAYOUT_INDEPENDENT_SETTINGS_PREFIXES = (
     "/org/gnome/shell/extensions/gtk4-ding",
 )
 _GNOME50_OVERVIEW_BLUR_LAYOUTS = frozenset({"biggnome", "desk-ux", "g-unity"})
+# Surfaces an original layout turns on from GNOME 51; Minimal ships without glass.
+_ORIGINAL_GLASS_SURFACES = {
+    "windows-enabled": False,
+    "panel-enabled": True,
+    "dock-enabled": True,
+    "layout-menus-enabled": True,
+    "quick-settings-enabled": False,
+    "calendar-enabled": False,
+    "system-dialogs-enabled": False,
+    "overview-enabled": True,
+}
+_ORIGINAL_GLASS_LAYOUTS = frozenset({"biggnome", "classic", "desk-ux", "g-unity", "hybrid"})
 _STRUCTURAL_EXTENSION_UUIDS = frozenset(
     {
         _ARCMENU_UUID,
@@ -1344,18 +1356,36 @@ class LayoutApplier:
     def _apply_gnome50_overview_default(cls, data: str, layout_id: str) -> str:
         """Apply the overview-only default owned by original GNOME 50 layouts."""
         enabled = layout_id in _GNOME50_OVERVIEW_BLUR_LAYOUTS
-        value = "true" if enabled else "false"
-        data = cls._replace_or_add_dconf_key(
-            data,
-            "/org/communitybig/frosted-glass",
-            "enabled",
-            value,
-        )
         data = cls._replace_or_add_dconf_key(
             data,
             "/org/communitybig/frosted-glass",
             "overview-enabled",
-            value,
+            "true" if enabled else "false",
+        )
+        return cls._set_frosted_glass_enabled(data, enabled)
+
+    @classmethod
+    def _apply_original_glass_surfaces(cls, data: str, layout_id: str) -> str:
+        """Apply the Frosted Glass surfaces an original layout ships with from GNOME 51."""
+        enabled = layout_id in _ORIGINAL_GLASS_LAYOUTS
+        if enabled:
+            for key, value in _ORIGINAL_GLASS_SURFACES.items():
+                data = cls._replace_or_add_dconf_key(
+                    data,
+                    "/org/communitybig/frosted-glass",
+                    key,
+                    "true" if value else "false",
+                )
+        return cls._set_frosted_glass_enabled(data, enabled)
+
+    @classmethod
+    def _set_frosted_glass_enabled(cls, data: str, enabled: bool) -> str:
+        """Switch Frosted Glass and its extension on or off together."""
+        data = cls._replace_or_add_dconf_key(
+            data,
+            "/org/communitybig/frosted-glass",
+            "enabled",
+            "true" if enabled else "false",
         )
         shell = cls._section_key_values(data, "/org/gnome/shell")
         extensions = [
@@ -2490,8 +2520,11 @@ class LayoutApplier:
         data = cls._inject_runtime_active_layout(data, runtime_layout_id)
         if layout_id:
             data = cls._apply_original_frosted_glass_defaults(data)
-            if gnome_shell_version()[0] == 50:
+            shell_major = gnome_shell_version()[0]
+            if shell_major == 50:
                 data = cls._apply_gnome50_overview_default(data, layout_id)
+            elif shell_major >= 51:
+                data = cls._apply_original_glass_surfaces(data, layout_id)
 
         data = cls._retire_blur_my_shell(data)
         data = cls._rewrite_shell_theme_mode(data, prefer_dark=None)

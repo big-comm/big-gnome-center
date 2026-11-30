@@ -33,6 +33,12 @@ The original BigGnome, Desk-UX and G-Unity profiles enable overview blur by
 default on GNOME 50. Classic, Hybrid and Minimal keep it disabled. Saved user
 snapshots preserve the current global preference instead of applying a default.
 
+From GNOME 51, applying an original layout turns Frosted Glass on for the panel,
+the dock, the layout menus and the overview, and off for windows, quick
+settings, the calendar and system dialogs. Minimal turns it off. The layout sets
+this each time it is applied; a change the user makes afterwards lasts until the
+next original layout. Installer exports carry the same state.
+
 The complete material backend requires GNOME 51. Its stable release is
 scheduled for 2026-09-16. Development packages are available from Arch's
 `gnome-unstable` repository.

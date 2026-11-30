@@ -2421,6 +2421,42 @@ class TestHelperIntegration:
         assert glass["overview-enabled"] == value
         assert ("frosted-glass@communitybig.org" in enabled) is expected
 
+    @pytest.mark.parametrize(
+        ("layout_id", "expected"),
+        [
+            ("biggnome", True),
+            ("classic", True),
+            ("desk-ux", True),
+            ("g-unity", True),
+            ("hybrid", True),
+            ("minimal", False),
+        ],
+    )
+    def test_original_layout_sets_glass_surfaces(self, layout_id, expected):
+        data = (
+            "[org/gnome/shell]\nenabled-extensions=['stay@ext', 'frosted-glass@communitybig.org']\n"
+            "\n[org/communitybig/frosted-glass]\nenabled=true\nwindows-enabled=true\n"
+            "panel-enabled=false\ncalendar-enabled=true\n"
+        )
+
+        out = LayoutApplier._apply_original_glass_surfaces(data, layout_id)
+        glass = LayoutApplier._section_key_values(out, "/org/communitybig/frosted-glass")
+        shell = LayoutApplier._section_key_values(out, "/org/gnome/shell")
+        enabled = LayoutApplier._string_list(shell["enabled-extensions"])
+
+        assert glass["enabled"] == ("true" if expected else "false")
+        assert ("frosted-glass@communitybig.org" in enabled) is expected
+        assert enabled.count("frosted-glass@communitybig.org") <= 1
+        if expected:
+            on = {key for key, value in glass.items() if value == "true"}
+            assert on == {
+                "enabled",
+                "panel-enabled",
+                "dock-enabled",
+                "layout-menus-enabled",
+                "overview-enabled",
+            }
+
     def test_original_frosted_glass_default_resets_material_opacity(self):
         data = "[org/communitybig/frosted-glass]\nglass-opacity=100\n"
 

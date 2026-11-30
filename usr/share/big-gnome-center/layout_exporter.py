@@ -91,6 +91,8 @@ def prepare_layout(
     detected_shell = _shell_major() if shell_major is None else shell_major
     if detected_shell == 50:
         data = LayoutApplier._apply_gnome50_overview_default(data, layout_id)
+    elif detected_shell >= 51:
+        data = LayoutApplier._apply_original_glass_surfaces(data, layout_id)
     data = LayoutApplier._retire_blur_my_shell(data)
 
     return {
