@@ -5,12 +5,48 @@ import GLib from 'gi://GLib';
 import GIRepository from 'gi://GIRepository';
 import Shell from 'gi://Shell';
 
+// A login under load can outlast the probe's time limit, so a failed probe
+// is repeated after these waits.
+const RETRY_DELAYS_S = [5, 15, 45, 120];
+
 let roundedBackend = null;
 let pending = null;
 
 export async function prepareRoundedBackend() {
     pending ??= probeRoundedBackend();
     await pending;
+}
+
+// Probes again until the library loads, then calls onLoaded once. Returns a
+// function that stops the retries.
+export function retryRoundedBackend(onLoaded) {
+    let timeout = 0;
+    let attempt = 0;
+    let stopped = false;
+    const schedule = () => {
+        if (attempt >= RETRY_DELAYS_S.length)
+            return;
+        timeout = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, RETRY_DELAYS_S[attempt++], () => {
+            timeout = 0;
+            pending = probeRoundedBackend();
+            pending.then(() => {
+                if (stopped)
+                    return;
+                if (roundedBackend)
+                    onLoaded();
+                else
+                    schedule();
+            });
+            return GLib.SOURCE_REMOVE;
+        });
+    };
+    schedule();
+    return () => {
+        stopped = true;
+        if (timeout)
+            GLib.source_remove(timeout);
+        timeout = 0;
+    };
 }
 
 async function probeRoundedBackend() {
@@ -52,11 +88,15 @@ async function probeRoundedBackend() {
         });
         roundedBackend = (await import('gi://Blur')).default;
     } catch (error) {
-        console.warn(`Frosted Glass: optional rounded blur unavailable; using Shell.BlurEffect: ${error}`);
+        console.warn(`Frosted Glass: rounded blur library unavailable; blurring the wallpaper instead: ${error}`);
     } finally {
         if (timeout)
             GLib.source_remove(timeout);
     }
+}
+
+export function hasRoundedBackend() {
+    return roundedBackend !== null;
 }
 
 export function createBackgroundEffect() {

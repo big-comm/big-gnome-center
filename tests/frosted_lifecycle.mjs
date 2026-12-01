@@ -82,7 +82,7 @@ function harness(major = 51, runtimeAvailable = true) {
             if (gate) await gate.promise;
             record(`import:${name}`);
             return name === './roundedBackend.js'
-                ? {prepareRoundedBackend: async () => {
+                ? {hasRoundedBackend: () => true, prepareRoundedBackend: async () => {
                     const prepare = gates.get('prepare');
                     if (prepare) await prepare.promise;
                     record('prepare');
