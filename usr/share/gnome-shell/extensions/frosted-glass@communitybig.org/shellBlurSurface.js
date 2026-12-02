@@ -559,8 +559,8 @@ export class ShellBlurSurface {
                 const monitor = Main.layoutManager.monitors[this._monitorIndex] ??
                     Main.layoutManager.primaryMonitor;
                 if (monitor) {
-                    this._wallpaper.set_position(monitor.x - stageX,
-                        monitor.y - stageY);
+                    this._wallpaper.set_translation(monitor.x - stageX,
+                        monitor.y - stageY, 0);
                     this._wallpaper.set_size(monitor.width, monitor.height);
                 }
             }
