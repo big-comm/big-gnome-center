@@ -105,12 +105,11 @@ sessions it changes no colors, frames or opacity.
 The stylesheet needs no change and keeps `backdrop-filter`: it is the signal
 the module reads, and Ashyterm and BigCam receive nothing else.
 
-The `bigstyle` package cannot be installed in BigCommunity yet, so the module
-is vendored in `bigstyle-gtk4-module/` (see its `UPSTREAM.md`) and built into
-this package, which is therefore `x86_64`. It installs at BigStyle's path and
-the package conflicts with `bigstyle`: two copies would each create an effect
-object for the same surface, a protocol error that ends the program. Replace
-the copy with a dependency on `bigstyle` once that package is published.
+The module came from BigStyle and lives in `bigstyle-gtk4-module/` (see its
+`UPSTREAM.md`), built into this package, which is therefore `x86_64`. BigStyle
+has since dropped its own GTK 4 module, since big-compositor blurs translucent
+windows itself, so this copy is the only one and the package installs beside
+`bigstyle`.
 
 GNOME 51.1 VM (GTK 4.24.1, software rendering), self-scrolling list over the
 default material, 20 s samples:
