@@ -1,4 +1,4 @@
-# BigStyle GTK 4 module (vendored)
+# BigStyle GTK 4 module
 
 Copied from BigStyle (`packages/gtk4-module`, `Makefile` and `src/`), with one
 local change listed below:
@@ -12,12 +12,17 @@ local change listed below:
 
 Why it is here: GTK's `backdrop-filter` redraws the window backdrop on every
 frame. The module asks Mutter for the same blur and drops that redraw (see
-`docs/FROSTED_GLASS.md`). The `bigstyle` package is not yet installable in
-BigCommunity, as its `big-qt-theme` dependencies are unpublished.
+`docs/FROSTED_GLASS.md`).
 
-Install path is the same as BigStyle's, and the package conflicts with
-`bigstyle`: two copies would each create a background-effect object for the
-same surface, a Wayland protocol error that ends the program.
+BigStyle has since removed its GTK 4 module: big-compositor blurs translucent
+windows itself. This directory is therefore the module's only home, and changes
+land here. It installs at the path BigStyle used, and the `bigstyle` package
+installs beside this one. Should BigStyle ship a GTK 4 module again, the two
+must not both load: each would create a background-effect object for the same
+surface, a Wayland protocol error that ends the program.
+
+In big-compositor and KDE sessions the module still asks for KDE's blur and adds
+its own window frame, which BigStyle stopped doing for GTK 4 windows there.
 
 ## Local change
 
@@ -25,7 +30,4 @@ same surface, a Wayland protocol error that ends the program.
 frame to read, and `apply` then keeps the blur and reads the next frame.
 Without it a window resized while its surface is frozen (hidden behind
 another window, waiting for the compositor's frame callback) loses its blur
-until the program restarts. Send the same change upstream before the next copy.
-
-Remove this directory and depend on `bigstyle` once that package is published.
-Any other change goes upstream first and is copied again.
+until the program restarts.

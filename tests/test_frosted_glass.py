@@ -622,10 +622,10 @@ def test_package_builds_the_bigstyle_gtk4_module_at_bigstyles_path():
     pkgbuild = (ROOT / "pkgbuild/PKGBUILD").read_text()
     module = ROOT / "bigstyle-gtk4-module"
     makefile = (module / "Makefile").read_text()
-    # One copy only: a second module would request the effect twice and end
-    # every GTK program, so the package must replace, never sit beside, BigStyle.
+    # BigStyle ships no GTK 4 module, so this is the only copy and the package
+    # installs beside bigstyle.
     assert "/gtk-4.0/4.0.0/immodules/libbigstyle-gtk4.so" in makefile
-    assert "'bigstyle'" in pkgbuild.split("conflicts=(", 1)[1].split(")", 1)[0]
+    assert "'bigstyle'" not in pkgbuild.split("conflicts=(", 1)[1].split(")", 1)[0]
     assert "arch=('x86_64')" in pkgbuild
     assert 'make -C "${pkgsrc}/bigstyle-gtk4-module"' in pkgbuild
     assert 'install DESTDIR="${pkgdir}"' in pkgbuild

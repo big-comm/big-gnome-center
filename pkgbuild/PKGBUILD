@@ -24,9 +24,7 @@ depends=(
 )
 makedepends=('git' 'gtk4' 'wayland' 'wayland-protocols')
 checkdepends=('python-pytest')
-# The vendored BigStyle GTK 4 module installs at BigStyle's own path; two
-# copies would make GTK programs exit (see bigstyle-gtk4-module/UPSTREAM.md).
-conflicts=('layout-switcher' 'gnome-layout-switcher' 'bigstyle')
+conflicts=('layout-switcher' 'gnome-layout-switcher')
 provides=('layout-switcher' 'gnome-layout-switcher')
 replaces=('layout-switcher' 'gnome-layout-switcher')
 pkgver=$(date +%y.%m.%d)
