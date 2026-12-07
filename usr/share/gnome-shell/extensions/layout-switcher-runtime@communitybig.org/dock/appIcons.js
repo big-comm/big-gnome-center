@@ -364,6 +364,14 @@ export const DockAbstractAppIcon = GObject.registerClass({
         const focusWindow = global.display.focus_window;
         const ownsFocusedWindow = focusWindow &&
             (this.ownsWindow(focusWindow) || this.getWindows().includes(focusWindow));
+        // With isolated docks, the app having focus on another monitor does
+        // not make this icon focused; otherwise a click here would try to
+        // minimize instead of raising this monitor's window.
+        if (isolatesMonitors()) {
+            this.focused = Boolean(this.running && ownsFocusedWindow &&
+                focusWindow.get_monitor() === this.monitorIndex);
+            return;
+        }
         this.focused = this.running &&
             (tracker.focus_app === this.app || ownsFocusedWindow);
     }
@@ -1096,12 +1104,12 @@ const DockLocationAppIcon = GObject.registerClass({
 
         super._init(app, monitorIndex, iconAnimator);
 
-        if (Docking.DockSurfaceManager.settings.isolateLocations) {
+        if (Docking.DockSurfaceManager.settings.isolateLocations)
             this._signalsHandler.add(tracker, 'notify::focus-app', () => this._updateFocusState());
-        } else {
-            this._signalsHandler.add(global.display, 'notify::focus-window',
-                () => this._updateFocusState());
-        }
+        // Focus can move between two windows of one app on different
+        // monitors without changing the focused app.
+        this._signalsHandler.add(global.display, 'notify::focus-window',
+            () => this._updateFocusState());
 
         this._signalsHandler.add(this.app, 'notify::icon', () => this.icon.update());
     }
@@ -1116,7 +1124,9 @@ const DockLocationAppIcon = GObject.registerClass({
             return;
         }
 
-        this.focused = this.app.isFocused && this.running;
+        this.focused = this.app.isFocused && this.running &&
+            (!isolatesMonitors() ||
+             global.display.focus_window?.get_monitor() === this.monitorIndex);
     }
 });
 

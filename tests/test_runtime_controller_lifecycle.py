@@ -147,3 +147,15 @@ def test_region_update_watchdog():
     )
     assert result.returncode == 0, result.stdout + result.stderr
     assert "14 region update watchdog scenarios passed" in result.stdout
+
+
+def test_dock_focus_isolation():
+    script = Path(__file__).with_name("dock_focus_isolation.mjs")
+    result = subprocess.run(
+        ["node", str(script)],
+        capture_output=True,
+        text=True,
+        timeout=20,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "12 dock focus isolation scenarios passed" in result.stdout
