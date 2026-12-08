@@ -150,7 +150,7 @@ def test_extension_gates_styles_and_cleans_up():
     source = (extension / "extension.js").read_text()
     assert "FULL_BACKEND_AVAILABLE && wayland &&" in source
     assert "global.context?.get_wayland_compositor?.()" in source
-    assert "config.enabled && config.windowsEnabled && config.mode === 'dynamic'" in source
+    assert "config.enabled && config.windowsEnabled && config.liveWindows &&" in source
     assert "this._windowStyles?.destroy()" in source
     assert "this._windowStyles ??=" in source
 

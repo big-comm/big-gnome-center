@@ -419,12 +419,8 @@ export class ShellBlurSurface {
     _connectGeometryHierarchy() {
         let current = this.actor;
         while (current && current !== Main.uiGroup) {
-            // Allocation is reported in the middle of the stage layout. Moving
-            // the overlay then leaves it unallocated until the next frame, and
-            // Clutter warns for every animated frame; follow it before that
-            // frame's layout instead.
             this._connect(current, 'notify::allocation',
-                () => this._queueGeometryChanged());
+                () => this._allocationChanged());
             for (const signal of [
                 'notify::mapped',
                 'notify::opacity',
@@ -509,7 +505,7 @@ export class ShellBlurSurface {
         this._ensureStacking();
     }
 
-    _syncGeometry() {
+    _syncGeometry(duringLayout = false) {
         if (this._destroyed || !this._overlay || !this.actor)
             return false;
         try {
@@ -534,9 +530,13 @@ export class ShellBlurSurface {
                 this._queueGeometryChanged();
                 return true;
             }
-            const x = Math.round(stageX - groupX);
-            const y = Math.round(stageY - groupY);
-            this._overlay.set_position(x, y);
+            if (duringLayout &&
+                (this._overlay.width !== width || this._overlay.height !== height))
+                return false;
+            // A translation needs no layout, so the overlay can follow its
+            // target in the frame that moves it.
+            this._overlay.set_translation(
+                Math.round(stageX - groupX), Math.round(stageY - groupY), 0);
             this._overlay.set_size(width, height);
             if (visibleClip) {
                 this._overlay.set_clip(
@@ -559,8 +559,8 @@ export class ShellBlurSurface {
                 const monitor = Main.layoutManager.monitors[this._monitorIndex] ??
                     Main.layoutManager.primaryMonitor;
                 if (monitor) {
-                    this._wallpaper.set_position(monitor.x - stageX,
-                        monitor.y - stageY);
+                    this._wallpaper.set_translation(monitor.x - stageX,
+                        monitor.y - stageY, 0);
                     this._wallpaper.set_size(monitor.width, monitor.height);
                 }
             }
@@ -625,6 +625,14 @@ export class ShellBlurSurface {
                 this._geometryChanged();
                 return false;
             });
+    }
+
+    // Allocation is reported in the middle of the stage layout. Resizing the
+    // overlay there leaves it unallocated until the next frame, and Clutter
+    // warns for every animated frame; a resize waits for that frame.
+    _allocationChanged() {
+        if (!this._overlay || this._pendingUpdate || !this._syncGeometry(true))
+            this._queueGeometryChanged();
     }
 
     _geometryChanged() {

@@ -19,7 +19,7 @@ for (const version of ['50.4', '51.beta']) {
         global: {compositor, get_window_actors() { assert.fail('Never modify client actors'); }},
     });
     const extension = new ExtensionClass();
-    const settings = {enabled: true, windowsEnabled: false, mode: 'dynamic', radius: 55};
+    const settings = {enabled: true, windowsEnabled: false, liveWindows: true, radius: 55};
     extension._config = () => settings;
     extension._applyNativeParameters();
     assert.equal(writes.length, 0, 'Shell-only blur must not change native client blur');
@@ -30,13 +30,13 @@ for (const version of ['50.4', '51.beta']) {
         continue;
     }
     assert.deepEqual(writes.at(-1), [55, 1.15, 0.008]);
-    settings.mode = 'static';
+    settings.liveWindows = false;
     extension._applyNativeParameters();
     assert.deepEqual(writes.at(-1), [24, 1.25, 0.015]);
     const count = writes.length;
     extension._restoreNativeParameters();
     assert.equal(writes.length, count, 'Restore native parameters only once');
-    settings.mode = 'dynamic';
+    settings.liveWindows = true;
     for (const invalid of [null, [24], [NaN, 1.25, 0.015], [24, '1.25', 0.015]]) {
         parameters = invalid;
         extension._applyNativeParameters();
@@ -44,7 +44,7 @@ for (const version of ['50.4', '51.beta']) {
     }
     parameters = [24, 1.25, 0.015];
     for (const stop of ['windows', 'master', 'static', 'extension']) {
-        Object.assign(settings, {enabled: true, windowsEnabled: true, mode: 'dynamic'});
+        Object.assign(settings, {enabled: true, windowsEnabled: true, liveWindows: true});
         extension._applyNativeParameters();
         settings.radius = 80;
         extension._applyNativeParameters();
@@ -53,7 +53,7 @@ for (const version of ['50.4', '51.beta']) {
         } else {
             if (stop === 'windows') settings.windowsEnabled = false;
             if (stop === 'master') settings.enabled = false;
-            if (stop === 'static') settings.mode = 'static';
+            if (stop === 'static') settings.liveWindows = false;
             extension._applyNativeParameters();
         }
         assert.deepEqual(writes.at(-1), [24, 1.25, 0.015], 'Restore the original native state');
@@ -198,7 +198,7 @@ for (const version of ['50.4', '51.beta']) {
         global: {compositor: {}, context: {get_wayland_compositor: () => wayland ? {} : null}},
     });
     const extension = new ExtensionClass();
-    const config = {enabled: true, windowsEnabled: true, mode: 'dynamic', radius: 55, windowOpacity: 37};
+    const config = {enabled: true, windowsEnabled: true, liveWindows: true, radius: 55, windowOpacity: 37};
     extension._config = () => config;
     extension._windowStyles = {refresh: (...args) => requests.push(args)};
     extension._syncWindowStyles();
@@ -208,10 +208,10 @@ for (const version of ['50.4', '51.beta']) {
     extension._syncWindowStyles();
     assert.equal(requests.at(-1)[0], false, 'Do not enable on an X11 compositor');
     wayland = true;
-    config.mode = 'static';
+    config.liveWindows = false;
     extension._syncWindowStyles();
     assert.equal(requests.at(-1)[0], false);
-    config.mode = 'dynamic';
+    config.liveWindows = true;
     config.windowsEnabled = false;
     extension._syncWindowStyles();
     assert.equal(requests.at(-1)[0], false);
@@ -243,7 +243,7 @@ for (const broken of [false, true]) {
     const extension = new ExtensionClass();
     extension.path = '/usr/share/gnome-shell/extensions/frosted-glass@communitybig.org';
     extension.getSettings = () => ({settings_schema: {has_key: () => false}});
-    extension._config = () => ({enabled: true, windowsEnabled: true, mode: 'dynamic', radius: 55});
+    extension._config = () => ({enabled: true, windowsEnabled: true, liveWindows: true, radius: 55});
     extension._enableFullBackend = () => calls.push('backend');
     extension._applyNativeParameters = () => {};
     extension.enable();
