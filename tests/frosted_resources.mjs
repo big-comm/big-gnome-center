@@ -49,7 +49,9 @@ function actors() {
         get_transformed_position() { return [0, 0]; }
         get_transformed_size() { return [this.width, this.height]; }
         get_paint_opacity() { return this.opacity; }
-        set_position() {} set_size() {} set_clip() {} remove_clip() {} set_child_below_sibling() {}
+        set_translation(x, y) { this.translation = [x, y]; }
+        set_size(width, height) { this.width = width; this.height = height; }
+        set_position() {} set_clip() {} remove_clip() {} set_child_below_sibling() {}
         add_effect_with_name(name, effect) { hit(`effect:${name}`); this.effects.add(effect); }
         add_effect(effect) { this.effects.add(effect); }
         remove_effect(effect) { this.effects.delete(effect); }
@@ -222,16 +224,19 @@ test('resources', 'popup scale animation moves the blur with the menu', () => {
     }
     assert.equal(synced, 2); f.s.destroy();
 });
-test('resources', 'allocation changes move the blur before the next layout, once', () => {
+test('resources', 'allocation changes move the blur at once and resize it before the next layout', () => {
     const h = actors(), f = h.surface('notification-banner'); f.s.update(h.config);
-    let synced = 0;
-    f.s._overlay.set_size = () => { synced++; };
-    // Reported during the stage layout: never move the overlay there.
+    // Reported during the stage layout: a move needs no layout.
+    f.actor.get_transformed_position = () => [30, 50];
+    f.actor.emit('notify::allocation');
+    assert.deepEqual(f.s._overlay.translation, [30, 50]); assert.equal(h.laters.size, 0);
+    // A resize there would leave the overlay unallocated.
+    f.actor.width = 120;
     for (let i = 0; i < 3; i++) f.actor.emit('notify::allocation');
-    assert.equal(synced, 0); assert.equal(h.laters.size, 1);
+    assert.equal(f.s._overlay.width, 80); assert.equal(h.laters.size, 1);
     const [[id, later]] = [...h.laters]; h.laters.delete(id);
-    assert.equal(later(), false); assert.equal(synced, 1);
-    f.actor.emit('notify::allocation'); assert.equal(h.laters.size, 1);
+    assert.equal(later(), false); assert.equal(f.s._overlay.width, 120);
+    f.actor.width = 90; f.actor.emit('notify::allocation'); assert.equal(h.laters.size, 1);
     f.s.destroy(); assert.equal(h.laters.size, 0, 'destroy drops the pending later');
 });
 test('resources', 'a banner leaving the tray takes no blur over the panel', () => {

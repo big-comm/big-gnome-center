@@ -109,6 +109,8 @@ export default class FrostedGlassExtension extends Extension {
         this._generation = (this._generation ?? 0) + 1;
         const refreshId = this._refreshId;
         this._refreshId = 0;
+        this._stopRoundedRetry?.();
+        this._stopRoundedRetry = null;
         const connections = this._connections;
         const surfaces = this._surfaces;
         const overview = this._overview;
@@ -148,12 +150,21 @@ export default class FrostedGlassExtension extends Extension {
     async _enableFullBackend(generation) {
         let surfaces = null;
         try {
-            const {prepareRoundedBackend} = await import('./roundedBackend.js');
+            const {prepareRoundedBackend, hasRoundedBackend, retryRoundedBackend} =
+                await import('./roundedBackend.js');
             if (!this._settings || this._generation !== generation)
                 return;
             await prepareRoundedBackend();
             if (!this._settings || this._generation !== generation)
                 return;
+            this._liveBlurIsStable = hasRoundedBackend();
+            if (!this._liveBlurIsStable) {
+                this._stopRoundedRetry = retryRoundedBackend(() => {
+                    this._stopRoundedRetry = null;
+                    this._liveBlurIsStable = true;
+                    this._queueRefresh();
+                });
+            }
             const {ShellSurfaces} = await import('./shellSurfaces.js');
             if (!this._settings || this._generation !== generation)
                 return;
@@ -190,6 +201,13 @@ export default class FrostedGlassExtension extends Extension {
         else if (savingPower && powerBehavior === 'disable')
             enabled = false;
 
+        // Windows are blurred by Mutter, which needs no library.
+        const liveWindows = mode === 'dynamic';
+        // Shell.BlurEffect redrawn inside a clip blurs its own previous frame
+        // and flickers; the rounded blur library keeps the last whole blur.
+        if (mode === 'dynamic' && !this._liveBlurIsStable)
+            mode = 'static';
+
         const strength = this._settings.get_int('blur-strength');
         const opacityPercent = this._settings.get_int('glass-opacity');
         const materialOpacity = Math.pow(opacityPercent / 100, MATERIAL_OPACITY_EXPONENT);
@@ -222,6 +240,7 @@ export default class FrostedGlassExtension extends Extension {
             lightMode,
             appLightMode,
             mode,
+            liveWindows,
         };
     }
 
@@ -278,7 +297,7 @@ export default class FrostedGlassExtension extends Extension {
             return;
 
         const config = this._config();
-        if (!config.enabled || !config.windowsEnabled || config.mode !== 'dynamic') {
+        if (!config.enabled || !config.windowsEnabled || !config.liveWindows) {
             this._restoreNativeParameters();
             return;
         }
@@ -312,7 +331,7 @@ export default class FrostedGlassExtension extends Extension {
             // Mutter 51 removed Meta.is_wayland_compositor().
             const wayland = Boolean(global.context?.get_wayland_compositor?.());
             this._windowStyles.refresh(FULL_BACKEND_AVAILABLE && wayland &&
-                config.enabled && config.windowsEnabled && config.mode === 'dynamic' &&
+                config.enabled && config.windowsEnabled && config.liveWindows &&
                 config.radius > 0, config.windowOpacity);
         } catch (error) {
             // GTK integration must never interrupt Shell surface rendering.

@@ -603,6 +603,20 @@ def test_dynamic_blur_texture_is_replaced_by_outer_corner_mask():
     assert "snippet.set_replace(body)" in effect
 
 
+def test_live_blur_needs_rounded_library():
+    extension = (EXTENSION / "extension.js").read_text()
+    backend = (EXTENSION / "roundedBackend.js").read_text()
+    pkgbuild = (ROOT / "pkgbuild/PKGBUILD").read_text()
+
+    guard = "if (mode === 'dynamic' && !this._liveBlurIsStable)"
+    assert extension.index("powerBehavior === 'keep'") < extension.index(guard)
+    # Window blur is Mutter's own and keeps working without the library.
+    assert extension.index("const liveWindows = mode === 'dynamic';") < extension.index(guard)
+    assert "this._stopRoundedRetry?.();" in extension
+    assert "export function retryRoundedBackend(onLoaded)" in backend
+    assert "'gnome-rounded-blur>=26.11.28'" in pkgbuild
+
+
 def test_dynamic_blur_uses_integrated_native_corner_mask():
     surface = (EXTENSION / "shellBlurSurface.js").read_text()
 

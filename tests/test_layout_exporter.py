@@ -7,6 +7,7 @@ import pytest
 
 import layout_exporter
 from helper_client import HELPER_UUID, LEGACY_HELPER_UUID
+from layout_applier import LayoutApplier
 
 
 @pytest.fixture
@@ -68,6 +69,24 @@ def test_gnome50_factory_defaults_are_exported(layouts_dir: Path) -> None:
     assert "[org/communitybig/frosted-glass]" in data
     assert "enabled=true" in data
     assert "overview-enabled=true" in data
+
+
+@pytest.mark.parametrize(("layout_id", "enabled"), [("hybrid", True), ("minimal", False)])
+def test_gnome51_export_sets_glass_default(
+    layouts_dir: Path, layout_id: str, enabled: bool
+) -> None:
+    manifest = layout_exporter.prepare_layout(
+        layout_id,
+        layouts_dir=layouts_dir,
+        shell_major=51,
+        monitor_ids={"0"},
+    )
+    data = str(manifest["settings_gnome"])
+    glass = LayoutApplier._section_key_values(data, "/org/communitybig/frosted-glass")
+    shell = LayoutApplier._section_key_values(data, "/org/gnome/shell")
+
+    assert glass["enabled"] == ("true" if enabled else "false")
+    assert ("frosted-glass@communitybig.org" in shell["enabled-extensions"]) is enabled
 
 
 def test_cli_manifest_is_machine_readable(
