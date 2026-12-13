@@ -168,8 +168,8 @@ translate=true
 [org/gnome/desktop/background]
 color-shading-type='solid'
 picture-options='zoom'
-picture-uri='file:///usr/share/wallpapers/penguin-aurora.avif'
-picture-uri-dark='file:///usr/share/wallpapers/penguin-aurora.avif'
+picture-uri='file:///usr/share/wallpapers/glacier-black-sand.avif'
+picture-uri-dark='file:///usr/share/wallpapers/glacier-black-sand.avif'
 primary-color='#000000000000'
 secondary-color='#000000000000'
 show-desktop-icons=true
@@ -206,7 +206,7 @@ recent-files-max-age=-1
 [org/gnome/desktop/screensaver]
 color-shading-type='solid'
 picture-options='zoom'
-picture-uri='file:///usr/share/wallpapers/penguin-aurora.avif'
+picture-uri='file:///usr/share/wallpapers/glacier-black-sand.avif'
 primary-color='#000000000000'
 secondary-color='#000000000000'
 

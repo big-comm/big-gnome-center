@@ -168,8 +168,8 @@ translate=true
 [org/gnome/desktop/background]
 color-shading-type='solid'
 picture-options='zoom'
-picture-uri='file:///usr/share/wallpapers/geometric-falcon.avif'
-picture-uri-dark='file:///usr/share/wallpapers/geometric-falcon.avif'
+picture-uri='file:///usr/share/wallpapers/nature1.avif'
+picture-uri-dark='file:///usr/share/wallpapers/nature1.avif'
 primary-color='#000000000000'
 secondary-color='#000000000000'
 show-desktop-icons=true
@@ -205,7 +205,7 @@ recent-files-max-age=-1
 [org/gnome/desktop/screensaver]
 color-shading-type='solid'
 picture-options='zoom'
-picture-uri='file:///usr/share/wallpapers/geometric-falcon.avif'
+picture-uri='file:///usr/share/wallpapers/nature1.avif'
 primary-color='#000000000000'
 secondary-color='#000000000000'
 

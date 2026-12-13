@@ -163,8 +163,8 @@ translate=true
 [org/gnome/desktop/background]
 color-shading-type='solid'
 picture-options='zoom'
-picture-uri='file:///usr/share/wallpapers/snowfield-red-planet.avif'
-picture-uri-dark='file:///usr/share/wallpapers/snowfield-red-planet.avif'
+picture-uri='file:///usr/share/wallpapers/glasswing-butterfly.avif'
+picture-uri-dark='file:///usr/share/wallpapers/glasswing-butterfly.avif'
 primary-color='#000000000000'
 secondary-color='#000000000000'
 
@@ -200,7 +200,7 @@ recent-files-max-age=-1
 [org/gnome/desktop/screensaver]
 color-shading-type='solid'
 picture-options='zoom'
-picture-uri='file:///usr/share/wallpapers/snowfield-red-planet.avif'
+picture-uri='file:///usr/share/wallpapers/glasswing-butterfly.avif'
 primary-color='#000000000000'
 secondary-color='#000000000000'
 
