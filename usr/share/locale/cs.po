@@ -2334,3 +2334,285 @@ msgstr "Žádné vizuální efekty nejsou k dispozici"
 #: usr/share/big-gnome-center/ui/page_effects.py:47
 msgid "This GNOME version does not support Frosted Glass."
 msgstr "Tato verze GNOME nepodporuje Mlžené sklo."
+
+msgid "Shortcut for {app}"
+msgstr "Klávesová zkratka pro {app}"
+
+msgid "Save"
+msgstr "Uložit"
+
+msgid "Press the keys, for example Super+B"
+msgstr "Stiskněte klávesy, například Super+B"
+
+msgid "Use Super, Ctrl or Alt with a key. If nothing shows up, the system already uses those keys. Esc cancels."
+msgstr "Použijte Super, Ctrl nebo Alt spolu s klávesou. Pokud se nic nezobrazí, systém už tyto klávesy používá. Esc zruší."
+
+msgid "Hold Super, Ctrl or Alt together with the key."
+msgstr "Držte Super, Ctrl nebo Alt spolu s klávesou."
+
+msgid "Already used by: {what}"
+msgstr "Už používá: {what}"
+
+msgid "Free. Press Enter or Save."
+msgstr "Volná. Stiskněte Enter nebo Uložit."
+
+msgid "Install or update Big Gnome Center to make Big Tiling settings available."
+msgstr "Nainstalujte nebo aktualizujte Big Gnome Center, aby bylo dostupné nastavení Big Tiling."
+
+msgid "Window tiling"
+msgstr "Uspořádání oken"
+
+msgid "Organize the windows of a workspace from the keyboard, only when you want"
+msgstr "Uspořádejte okna pracovní plochy z klávesnice, jen když chcete"
+
+msgid "Enable Big Tiling"
+msgstr "Povolit Big Tiling"
+
+msgid "Super+T organizes the current workspace; press it again to release"
+msgstr "Super+T uspořádá aktuální pracovní plochu; dalším stisknutím ji uvolníte"
+
+msgid "Drag windows into place"
+msgstr "Přetahování oken na místo"
+
+msgid "A preview shows where the window lands: its place in the layout, on any monitor, or half, a quarter or the whole screen on a free workspace"
+msgstr "Náhled ukazuje, kam okno dopadne: na jeho místo v rozvržení, na libovolný monitor, nebo na polovinu, čtvrtinu či celou obrazovku na volné pracovní ploše"
+
+msgid "Workspaces start"
+msgstr "Pracovní plochy začínají"
+
+msgid "Super+T changes only the current workspace and the choice is kept. Changing this applies to every workspace."
+msgstr "Super+T mění jen aktuální plochu a volba se uloží. Změna zde platí pro všechny plochy."
+
+msgid "Free"
+msgstr "Volné"
+
+msgid "Tiled"
+msgstr "Uspořádané"
+
+msgid "Organize"
+msgstr "Uspořádat"
+
+msgid "Swap"
+msgstr "Prohodit"
+
+msgid "Move edge"
+msgstr "Posunout okraj"
+
+msgid "Next window"
+msgstr "Další okno"
+
+msgid "Click the preview and try T, the arrows, Shift+arrows and Alt+arrows."
+msgstr "Klikněte na náhled a vyzkoušejte T, šipky, Shift+šipky a Alt+šipky."
+
+msgid "Shortcuts"
+msgstr "Klávesové zkratky"
+
+msgid "They act on an organized workspace. Elsewhere the same keys keep GNOME's usual behavior."
+msgstr "Fungují na uspořádané pracovní ploše. Jinde si stejné klávesy zachovávají obvyklé chování GNOME."
+
+msgid "Organize or release the workspace"
+msgstr "Uspořádat nebo uvolnit pracovní plochu"
+
+msgid "The focused window becomes the main one"
+msgstr "Aktivní okno se stane hlavním"
+
+msgid "Focus mode"
+msgstr "Režim zvýraznění"
+
+msgid "Lifts the focused window to the center; the others stay organized"
+msgstr "Přesune aktivní okno doprostřed; ostatní zůstanou uspořádaná"
+
+msgid "Move the focus"
+msgstr "Přesunout fokus"
+
+msgid "Swap windows"
+msgstr "Prohodit okna"
+
+msgid "Dragging a window onto another also swaps them"
+msgstr "Přetažení okna na jiné je také prohodí"
+
+msgid "Resize"
+msgstr "Změna velikosti"
+
+msgid "Moves the nearest edge; hold the keys to keep going"
+msgstr "Posune nejbližší okraj; podržením kláves pokračujete"
+
+msgid "Wider or narrower"
+msgstr "Širší nebo užší"
+
+msgid "The neighbors make room. In focus mode, the centered window changes"
+msgstr "Sousední okna uvolní místo. V režimu zvýraznění se mění okno uprostřed"
+
+msgid "Taller or shorter"
+msgstr "Vyšší nebo nižší"
+
+msgid "On a free workspace these keys resize the window around its center"
+msgstr "Na volné ploše tyto klávesy mění velikost okna kolem jeho středu"
+
+msgid "Close the window"
+msgstr "Zavřít okno"
+
+msgid "On any workspace, organized or not"
+msgstr "Na jakékoli pracovní ploše, uspořádané i neuspořádané"
+
+msgid "Open apps from the keyboard"
+msgstr "Otevírání aplikací z klávesnice"
+
+msgid "The key opens the app, or goes to its window on this workspace. Pressed on that window, it opens another one."
+msgstr "Zkratka otevře aplikaci nebo přejde na její okno na této pracovní ploše. Stisknutá v tom okně otevře další."
+
+msgid "Add a shortcut"
+msgstr "Přidat zkratku"
+
+msgid "Does not work: already used by {what}. Change the keys."
+msgstr "Nefunguje: už ji používá {what}. Změňte klávesy."
+
+msgid "Change the keys"
+msgstr "Změnit klávesy"
+
+msgid "Remove the shortcut"
+msgstr "Odebrat zkratku"
+
+msgid "No app shortcuts yet"
+msgstr "Zatím žádné zkratky aplikací"
+
+msgid "Use + to pick an app, then press its keys, for example Super+B"
+msgstr "Tlačítkem + vyberte aplikaci a pak stiskněte její klávesy, například Super+B"
+
+msgid "Pick an app"
+msgstr "Vyberte aplikaci"
+
+msgid "{app} opens with {keys}"
+msgstr "{app} se otevírá pomocí {keys}"
+
+msgid "Layout"
+msgstr "Rozvržení"
+
+msgid "Main window width"
+msgstr "Šířka hlavního okna"
+
+msgid "Space between windows"
+msgstr "Mezera mezi okny"
+
+msgid "Space at the screen edges"
+msgstr "Mezera u okrajů obrazovky"
+
+msgid "Focus mode width"
+msgstr "Šířka v režimu zvýraznění"
+
+msgid "Focus mode height"
+msgstr "Výška v režimu zvýraznění"
+
+msgid "Appearance"
+msgstr "Vzhled"
+
+msgid "Glowing border on the focused window"
+msgstr "Zářící okraj aktivního okna"
+
+msgid "Shows where the keyboard is acting"
+msgstr "Ukazuje, kde klávesnice právě působí"
+
+msgid "Border width"
+msgstr "Šířka okraje"
+
+msgid "Glow"
+msgstr "Záře"
+
+msgid "Animation"
+msgstr "Animace"
+
+msgid "Resize step"
+msgstr "Krok změny velikosti"
+
+msgid "How much each press of Super+Alt+arrow moves an edge"
+msgstr "O kolik každé stisknutí Super+Alt+šipka posune okraj"
+
+msgid "Windows in the side column"
+msgstr "Okna v postranním sloupci"
+
+msgid "With more windows than this, the layout becomes an even grid"
+msgstr "Při větším počtu oken se rozvržení změní na rovnoměrnou mřížku"
+
+msgid "Color"
+msgstr "Barva"
+
+msgid "Lilac"
+msgstr "Šeříková"
+
+msgid "Cyan"
+msgstr "Azurová"
+
+msgid "Custom color"
+msgstr "Vlastní barva"
+
+msgid "Organized. Shift+arrows swap windows and Alt+arrows resize them."
+msgstr "Uspořádáno. Shift+šipky prohazují okna a Alt+šipky mění jejich velikost."
+
+msgid "Released: each window went back to where it was."
+msgstr "Uvolněno: každé okno se vrátilo tam, kde bylo."
+
+msgid "Focus: {name}"
+msgstr "Fokus: {name}"
+
+msgid "{name} swapped places"
+msgstr "{name}: místo prohozeno"
+
+msgid "{name} resized"
+msgstr "{name}: velikost změněna"
+
+msgid "There is no window in that direction."
+msgstr "V tomto směru není žádné okno."
+
+msgid "Organize first with T (Super+T on the desktop)."
+msgstr "Nejdřív uspořádejte klávesou T (Super+T na ploše)."
+
+msgid "Release"
+msgstr "Uvolnit"
+
+msgid "Big Tiling enabled"
+msgstr "Big Tiling povolen"
+
+msgid "Big Tiling disabled"
+msgstr "Big Tiling zakázán"
+
+msgid "Could not change Big Tiling: {message}"
+msgstr "Nepodařilo se změnit Big Tiling: {message}"
+
+msgid "Terminal"
+msgstr "Terminál"
+
+msgid "Files"
+msgstr "Soubory"
+
+msgid "Browser"
+msgstr "Prohlížeč"
+
+msgid "Big Tiling preview: press T, arrows, Shift+arrows or Alt+arrows"
+msgstr "Náhled Big Tiling: stiskněte T, šipky, Shift+šipky nebo Alt+šipky"
+
+msgid "Window Tiling"
+msgstr "Uspořádání oken"
+
+msgid "%s cannot get any smaller"
+msgstr "%s už nemůže být menší"
+
+msgid "No room to resize in this direction"
+msgstr "V tomto směru není místo pro změnu velikosti"
+
+msgid "%s is not installed"
+msgstr "%s není nainstalováno"
+
+msgid "Windows organized"
+msgstr "Okna uspořádána"
+
+msgid "Windows released"
+msgstr "Okna uvolněna"
+
+msgid "Organize the workspace first (Super+T)"
+msgstr "Nejdřív uspořádejte pracovní plochu (Super+T)"
+
+msgid "Window in focus mode"
+msgstr "Okno v režimu zvýraznění"
+
+msgid "Window back in the layout"
+msgstr "Okno zpět v rozvržení"

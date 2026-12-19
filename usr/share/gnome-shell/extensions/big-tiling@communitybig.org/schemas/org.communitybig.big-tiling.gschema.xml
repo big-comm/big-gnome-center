@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.communitybig.big-tiling" path="/org/communitybig/big-tiling/">
+    <key name="toggle-tiling" type="as">
+      <default><![CDATA[['<Super>t']]]></default>
+      <summary>Tile or release the windows of the current workspace</summary>
+    </key>
+
+    <key name="toggle-center" type="as">
+      <default><![CDATA[['<Super>o']]]></default>
+      <summary>Lift the focused window to the center, or put it back</summary>
+    </key>
+
+    <key name="focus-left" type="as"><default><![CDATA[['<Super>Left']]]></default><summary>Focus the window on the left</summary></key>
+    <key name="focus-right" type="as"><default><![CDATA[['<Super>Right']]]></default><summary>Focus the window on the right</summary></key>
+    <key name="focus-up" type="as"><default><![CDATA[['<Super>Up']]]></default><summary>Focus the window above</summary></key>
+    <key name="focus-down" type="as"><default><![CDATA[['<Super>Down']]]></default><summary>Focus the window below</summary></key>
+
+    <key name="swap-left" type="as"><default><![CDATA[['<Super><Shift>Left']]]></default><summary>Swap with the window on the left</summary></key>
+    <key name="swap-right" type="as"><default><![CDATA[['<Super><Shift>Right']]]></default><summary>Swap with the window on the right</summary></key>
+    <key name="swap-up" type="as"><default><![CDATA[['<Super><Shift>Up']]]></default><summary>Swap with the window above</summary></key>
+    <key name="swap-down" type="as"><default><![CDATA[['<Super><Shift>Down']]]></default><summary>Swap with the window below</summary></key>
+
+    <key name="resize-left" type="as"><default><![CDATA[['<Super><Alt>Left']]]></default><summary>Move the nearest edge to the left</summary></key>
+    <key name="resize-right" type="as"><default><![CDATA[['<Super><Alt>Right']]]></default><summary>Move the nearest edge to the right</summary></key>
+    <key name="resize-up" type="as"><default><![CDATA[['<Super><Alt>Up']]]></default><summary>Move the nearest edge up</summary></key>
+    <key name="resize-down" type="as"><default><![CDATA[['<Super><Alt>Down']]]></default><summary>Move the nearest edge down</summary></key>
+
+    <key name="grow-width" type="as"><default><![CDATA[['<Super>equal', '<Super>KP_Add']]]></default><summary>Make the focused window wider</summary></key>
+    <key name="shrink-width" type="as"><default><![CDATA[['<Super>minus', '<Super>KP_Subtract']]]></default><summary>Make the focused window narrower</summary></key>
+    <key name="grow-height" type="as"><default><![CDATA[['<Super><Shift>equal', '<Super><Shift>KP_Add']]]></default><summary>Make the focused window taller</summary></key>
+    <key name="shrink-height" type="as"><default><![CDATA[['<Super><Shift>minus', '<Super><Shift>KP_Subtract']]]></default><summary>Make the focused window shorter</summary></key>
+
+    <key name="close-window" type="as"><default><![CDATA[['<Super>w']]]></default><summary>Close the focused window</summary></key>
+
+    <key name="app-shortcuts" type="a{ss}">
+      <default>{}</default>
+      <summary>Shortcuts that open apps</summary>
+      <description>Desktop app id (for example org.gnome.Nautilus.desktop) to accelerator. The key opens the app, or goes to its window on the current workspace; pressed there again, it opens another window.</description>
+    </key>
+
+    <key name="gap-inner" type="i">
+      <range min="0" max="64"/>
+      <default>10</default>
+      <summary>Space between tiled windows, in pixels</summary>
+    </key>
+    <key name="gap-outer" type="i">
+      <range min="0" max="64"/>
+      <default>10</default>
+      <summary>Space between tiled windows and the screen edges, in pixels</summary>
+    </key>
+    <key name="master-ratio" type="d">
+      <range min="0.2" max="0.8"/>
+      <default>0.55</default>
+      <summary>Initial width of the main window, as a fraction of the screen</summary>
+    </key>
+    <key name="max-stack" type="i">
+      <range min="1" max="8"/>
+      <default>3</default>
+      <summary>Windows in the side column before the layout becomes a grid</summary>
+    </key>
+    <key name="center-width" type="d">
+      <range min="0.3" max="0.95"/>
+      <default>0.62</default>
+      <summary>Width of a centered window, as a fraction of the screen</summary>
+    </key>
+    <key name="center-height" type="d">
+      <range min="0.3" max="0.95"/>
+      <default>0.82</default>
+      <summary>Height of a centered window, as a fraction of the screen</summary>
+    </key>
+    <key name="resize-step" type="d">
+      <range min="0.01" max="0.2"/>
+      <default>0.05</default>
+      <summary>How much each resize key press changes the layout</summary>
+      <description>Used by Super+Alt+arrows and by Super+= / Super+-.</description>
+    </key>
+    <key name="animate" type="b">
+      <default>true</default>
+      <summary>Animate window moves</summary>
+    </key>
+    <key name="animation-time" type="i">
+      <range min="0" max="600"/>
+      <default>220</default>
+      <summary>Animation duration, in milliseconds</summary>
+    </key>
+
+    <key name="border-enabled" type="b">
+      <default>true</default>
+      <summary>Draw a glowing border around the focused tiled window</summary>
+    </key>
+    <key name="border-color" type="s">
+      <default>'#A884FF'</default>
+      <summary>Border and glow color</summary>
+    </key>
+    <key name="border-width" type="i">
+      <range min="1" max="8"/>
+      <default>2</default>
+      <summary>Border width, in pixels</summary>
+    </key>
+    <key name="glow-radius" type="i">
+      <range min="0" max="64"/>
+      <default>18</default>
+      <summary>Glow blur radius, in pixels (0 turns the glow off)</summary>
+    </key>
+
+    <key name="default-mode" type="s">
+      <choices>
+        <choice value="free"/>
+        <choice value="tiled"/>
+      </choices>
+      <default>'free'</default>
+      <summary>Mode of every workspace where Super+T was not used</summary>
+      <description>Changing it applies the mode to every workspace and forgets the choices made with Super+T.</description>
+    </key>
+    <key name="workspace-modes" type="a{is}">
+      <default>{}</default>
+      <summary>Internal: modes chosen with Super+T, by workspace position (0 is the first)</summary>
+    </key>
+
+    <key name="drag-snap" type="b">
+      <default>true</default>
+      <summary>Drag windows into place</summary>
+      <description>While a window is dragged, a preview shows where it lands, and on a free workspace a side gives half of the screen, a corner a quarter and the top the whole screen. GNOME's own edge snapping is off meanwhile. On an organized workspace a dropped window always trades places with the window under the pointer or joins another monitor's layout; this setting only adds the preview there.</description>
+    </key>
+    <key name="arranged-sizes" type="s">
+      <default>''</default>
+      <summary>Internal: each app's own window size, to give back after it was closed while tiled or snapped</summary>
+    </key>
+
+    <key name="saved-conflicts" type="s">
+      <default>''</default>
+      <summary>Internal: GNOME shortcuts released while the extension is on</summary>
+    </key>
+  </schema>
+</schemalist>

@@ -1,0 +1,18 @@
+{
+  "uuid": "big-tiling@communitybig.org",
+  "name": "Big Tiling",
+  "description": "On-demand keyboard tiling: tile a workspace with Super+T, swap windows with Super+Shift+arrows and resize with Super+Alt+arrows.",
+  "settings-schema": "org.communitybig.big-tiling",
+  "gettext-domain": "big-gnome-center",
+  "shell-version": [
+    "50",
+    "51"
+  ],
+  "version": 1,
+  "url": "https://github.com/big-comm/big-gnome-center",
+  "session-modes": [
+    "user",
+    "unlock-dialog"
+  ],
+  "version-name": "1.0"
+}

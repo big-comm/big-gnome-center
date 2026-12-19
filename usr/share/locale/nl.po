@@ -2352,3 +2352,285 @@ msgstr "Geen visuele effecten beschikbaar"
 #: usr/share/big-gnome-center/ui/page_effects.py:47
 msgid "This GNOME version does not support Frosted Glass."
 msgstr "Deze GNOME-versie ondersteunt Gematteerd glas niet."
+
+msgid "Shortcut for {app}"
+msgstr "Sneltoets voor {app}"
+
+msgid "Save"
+msgstr "Opslaan"
+
+msgid "Press the keys, for example Super+B"
+msgstr "Druk op de toetsen, bijvoorbeeld Super+B"
+
+msgid "Use Super, Ctrl or Alt with a key. If nothing shows up, the system already uses those keys. Esc cancels."
+msgstr "Gebruik Super, Ctrl of Alt met een toets. Verschijnt er niets, dan gebruikt het systeem die toetsen al. Esc annuleert."
+
+msgid "Hold Super, Ctrl or Alt together with the key."
+msgstr "Houd Super, Ctrl of Alt ingedrukt samen met de toets."
+
+msgid "Already used by: {what}"
+msgstr "Al in gebruik door: {what}"
+
+msgid "Free. Press Enter or Save."
+msgstr "Vrij. Druk op Enter of Opslaan."
+
+msgid "Install or update Big Gnome Center to make Big Tiling settings available."
+msgstr "Installeer of werk Big Gnome Center bij om de instellingen van Big Tiling beschikbaar te maken."
+
+msgid "Window tiling"
+msgstr "Vensterordening"
+
+msgid "Organize the windows of a workspace from the keyboard, only when you want"
+msgstr "Orden de vensters van een werkruimte met het toetsenbord, alleen wanneer je wilt"
+
+msgid "Enable Big Tiling"
+msgstr "Big Tiling inschakelen"
+
+msgid "Super+T organizes the current workspace; press it again to release"
+msgstr "Super+T ordent de huidige werkruimte; druk opnieuw om los te laten"
+
+msgid "Drag windows into place"
+msgstr "Vensters op hun plek slepen"
+
+msgid "A preview shows where the window lands: its place in the layout, on any monitor, or half, a quarter or the whole screen on a free workspace"
+msgstr "Een voorbeeld toont waar het venster terechtkomt: zijn plek in de indeling, op elk beeldscherm, of de helft, een kwart of het hele scherm op een vrije werkruimte"
+
+msgid "Workspaces start"
+msgstr "Werkruimten beginnen"
+
+msgid "Super+T changes only the current workspace and the choice is kept. Changing this applies to every workspace."
+msgstr "Super+T wijzigt alleen de huidige werkruimte en de keuze blijft bewaard. Een wijziging hier geldt voor alle werkruimten."
+
+msgid "Free"
+msgstr "Vrij"
+
+msgid "Tiled"
+msgstr "Geordend"
+
+msgid "Organize"
+msgstr "Ordenen"
+
+msgid "Swap"
+msgstr "Wisselen"
+
+msgid "Move edge"
+msgstr "Rand verplaatsen"
+
+msgid "Next window"
+msgstr "Volgend venster"
+
+msgid "Click the preview and try T, the arrows, Shift+arrows and Alt+arrows."
+msgstr "Klik op het voorbeeld en probeer T, de pijltjes, Shift+pijltjes en Alt+pijltjes."
+
+msgid "Shortcuts"
+msgstr "Sneltoetsen"
+
+msgid "They act on an organized workspace. Elsewhere the same keys keep GNOME's usual behavior."
+msgstr "Ze werken op een geordende werkruimte. Elders behouden dezelfde toetsen het gebruikelijke gedrag van GNOME."
+
+msgid "Organize or release the workspace"
+msgstr "De werkruimte ordenen of loslaten"
+
+msgid "The focused window becomes the main one"
+msgstr "Het venster met focus wordt het hoofdvenster"
+
+msgid "Focus mode"
+msgstr "Focusmodus"
+
+msgid "Lifts the focused window to the center; the others stay organized"
+msgstr "Tilt het venster met focus naar het midden; de andere blijven geordend"
+
+msgid "Move the focus"
+msgstr "De focus verplaatsen"
+
+msgid "Swap windows"
+msgstr "Vensters wisselen"
+
+msgid "Dragging a window onto another also swaps them"
+msgstr "Een venster op een ander slepen wisselt ze ook"
+
+msgid "Resize"
+msgstr "Grootte wijzigen"
+
+msgid "Moves the nearest edge; hold the keys to keep going"
+msgstr "Verplaatst de dichtstbijzijnde rand; houd de toetsen ingedrukt om door te gaan"
+
+msgid "Wider or narrower"
+msgstr "Breder of smaller"
+
+msgid "The neighbors make room. In focus mode, the centered window changes"
+msgstr "De buren maken ruimte. In focusmodus wisselt het venster in het midden"
+
+msgid "Taller or shorter"
+msgstr "Hoger of lager"
+
+msgid "On a free workspace these keys resize the window around its center"
+msgstr "Op een vrije werkruimte wijzigen deze toetsen de grootte van het venster vanuit het midden"
+
+msgid "Close the window"
+msgstr "Het venster sluiten"
+
+msgid "On any workspace, organized or not"
+msgstr "Op elke werkruimte, geordend of niet"
+
+msgid "Open apps from the keyboard"
+msgstr "Apps openen met het toetsenbord"
+
+msgid "The key opens the app, or goes to its window on this workspace. Pressed on that window, it opens another one."
+msgstr "De toets opent de app, of gaat naar het venster ervan op deze werkruimte. Ingedrukt op dat venster opent hij een nieuw venster."
+
+msgid "Add a shortcut"
+msgstr "Een sneltoets toevoegen"
+
+msgid "Does not work: already used by {what}. Change the keys."
+msgstr "Werkt niet: al in gebruik door {what}. Wijzig de toetsen."
+
+msgid "Change the keys"
+msgstr "De toetsen wijzigen"
+
+msgid "Remove the shortcut"
+msgstr "De sneltoets verwijderen"
+
+msgid "No app shortcuts yet"
+msgstr "Nog geen app-sneltoetsen"
+
+msgid "Use + to pick an app, then press its keys, for example Super+B"
+msgstr "Gebruik + om een app te kiezen en druk daarna op de toetsen, bijvoorbeeld Super+B"
+
+msgid "Pick an app"
+msgstr "Kies een app"
+
+msgid "{app} opens with {keys}"
+msgstr "{app} opent met {keys}"
+
+msgid "Layout"
+msgstr "Indeling"
+
+msgid "Main window width"
+msgstr "Breedte van het hoofdvenster"
+
+msgid "Space between windows"
+msgstr "Ruimte tussen vensters"
+
+msgid "Space at the screen edges"
+msgstr "Ruimte aan de schermranden"
+
+msgid "Focus mode width"
+msgstr "Breedte van focusmodus"
+
+msgid "Focus mode height"
+msgstr "Hoogte van focusmodus"
+
+msgid "Appearance"
+msgstr "Uiterlijk"
+
+msgid "Glowing border on the focused window"
+msgstr "Gloeiende rand om het venster met focus"
+
+msgid "Shows where the keyboard is acting"
+msgstr "Laat zien waar het toetsenbord werkt"
+
+msgid "Border width"
+msgstr "Randdikte"
+
+msgid "Glow"
+msgstr "Gloed"
+
+msgid "Animation"
+msgstr "Animatie"
+
+msgid "Resize step"
+msgstr "Stapgrootte bij formaat wijzigen"
+
+msgid "How much each press of Super+Alt+arrow moves an edge"
+msgstr "Hoeveel elke druk op Super+Alt+pijl een rand verplaatst"
+
+msgid "Windows in the side column"
+msgstr "Vensters in de zijkolom"
+
+msgid "With more windows than this, the layout becomes an even grid"
+msgstr "Bij meer vensters dan dit wordt de indeling een gelijkmatig raster"
+
+msgid "Color"
+msgstr "Kleur"
+
+msgid "Lilac"
+msgstr "Lila"
+
+msgid "Cyan"
+msgstr "Cyaan"
+
+msgid "Custom color"
+msgstr "Aangepaste kleur"
+
+msgid "Organized. Shift+arrows swap windows and Alt+arrows resize them."
+msgstr "Geordend. Shift+pijltjes wisselen vensters en Alt+pijltjes wijzigen hun grootte."
+
+msgid "Released: each window went back to where it was."
+msgstr "Losgelaten: elk venster is teruggegaan naar waar het was."
+
+msgid "Focus: {name}"
+msgstr "Focus: {name}"
+
+msgid "{name} swapped places"
+msgstr "{name} van plaats gewisseld"
+
+msgid "{name} resized"
+msgstr "Grootte van {name} gewijzigd"
+
+msgid "There is no window in that direction."
+msgstr "Er is geen venster in die richting."
+
+msgid "Organize first with T (Super+T on the desktop)."
+msgstr "Orden eerst met T (Super+T op het bureaublad)."
+
+msgid "Release"
+msgstr "Loslaten"
+
+msgid "Big Tiling enabled"
+msgstr "Big Tiling ingeschakeld"
+
+msgid "Big Tiling disabled"
+msgstr "Big Tiling uitgeschakeld"
+
+msgid "Could not change Big Tiling: {message}"
+msgstr "Big Tiling kon niet worden gewijzigd: {message}"
+
+msgid "Terminal"
+msgstr "Terminal"
+
+msgid "Files"
+msgstr "Bestanden"
+
+msgid "Browser"
+msgstr "Browser"
+
+msgid "Big Tiling preview: press T, arrows, Shift+arrows or Alt+arrows"
+msgstr "Voorbeeld van Big Tiling: druk op T, pijltjes, Shift+pijltjes of Alt+pijltjes"
+
+msgid "Window Tiling"
+msgstr "Vensterordening"
+
+msgid "%s cannot get any smaller"
+msgstr "%s kan niet kleiner"
+
+msgid "No room to resize in this direction"
+msgstr "Geen ruimte om de grootte in deze richting te wijzigen"
+
+msgid "%s is not installed"
+msgstr "%s is niet geïnstalleerd"
+
+msgid "Windows organized"
+msgstr "Vensters geordend"
+
+msgid "Windows released"
+msgstr "Vensters losgelaten"
+
+msgid "Organize the workspace first (Super+T)"
+msgstr "Orden eerst de werkruimte (Super+T)"
+
+msgid "Window in focus mode"
+msgstr "Venster in focusmodus"
+
+msgid "Window back in the layout"
+msgstr "Venster terug in de indeling"

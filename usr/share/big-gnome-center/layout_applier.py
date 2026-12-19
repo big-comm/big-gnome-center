@@ -97,16 +97,24 @@ _APPINDICATOR_UUID = "appindicatorsupport@rgcjonas.gmail.com"
 _COPYOUS_UUID = "copyous@boerdereinar.dev"
 _BIG_CLIPBOARD_UUID = "big-clipboard@communitybig.org"
 _BIG_SHOT_UUID = "big-shot@communitybig.org"
+_BIG_TILING_UUID = "big-tiling@communitybig.org"
 _FROSTED_GLASS_DEFAULT_OPACITY = 30
 _RUNTIME_SETTINGS_SECTION = "/org/communitybig/layout-switcher/runtime"
 _DOCK_PANEL_SETTINGS_SECTION = "/org/communitybig/panel-and-dock"
 _DOCK_RUNTIME_LAYOUTS = frozenset({"BigGnome", "G-Unity"})
 _GTK4_DING_UUID = "gtk4-ding@smedius.gitlab.com"
 _BLUR_MY_SHELL_UUID = "blur-my-shell@aunetx"
-_LAYOUT_INDEPENDENT_UUIDS = (_FROSTED_GLASS_UUID,)
+# Global features the user turns on or off; a layout neither enables nor
+# disables them, live or in the saved settings.gnome read at the next login.
+# Big Tiling keeps its settings under /org/communitybig/,
+# which layout switches do not touch.
+_LAYOUT_INDEPENDENT_UUIDS = (_FROSTED_GLASS_UUID, _BIG_TILING_UUID)
+# comm-gnome-config resets dconf and loads settings.gnome at login, so a
+# branch missing from the file written by a switch loses every value.
 _LAYOUT_INDEPENDENT_SETTINGS_PREFIXES = (
     "/org/communitybig/frosted-glass",
     "/org/gnome/shell/extensions/gtk4-ding",
+    "/org/communitybig/big-tiling",
 )
 _GNOME50_OVERVIEW_BLUR_LAYOUTS = frozenset({"biggnome", "desk-ux", "g-unity"})
 # Surfaces an original layout turns on from GNOME 51; Minimal ships without glass.

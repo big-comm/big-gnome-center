@@ -2338,3 +2338,285 @@ msgstr "利用できる視覚効果はありません"
 #: usr/share/big-gnome-center/ui/page_effects.py:47
 msgid "This GNOME version does not support Frosted Glass."
 msgstr "このバージョンの GNOME は、すりガラス効果に対応していません。"
+
+msgid "Shortcut for {app}"
+msgstr "{app} のショートカット"
+
+msgid "Save"
+msgstr "保存"
+
+msgid "Press the keys, for example Super+B"
+msgstr "キーを押してください（例: Super+B）"
+
+msgid "Use Super, Ctrl or Alt with a key. If nothing shows up, the system already uses those keys. Esc cancels."
+msgstr "Super、Ctrl、Alt のいずれかとキーを組み合わせてください。何も表示されない場合、そのキーはすでにシステムで使われています。Esc でキャンセルします。"
+
+msgid "Hold Super, Ctrl or Alt together with the key."
+msgstr "Super、Ctrl、Alt のいずれかを押しながらキーを押してください。"
+
+msgid "Already used by: {what}"
+msgstr "使用中: {what}"
+
+msgid "Free. Press Enter or Save."
+msgstr "使用できます。Enter または「保存」を押してください。"
+
+msgid "Install or update Big Gnome Center to make Big Tiling settings available."
+msgstr "Big Tiling の設定を利用するには、Big Gnome Center をインストールまたは更新してください。"
+
+msgid "Window tiling"
+msgstr "ウィンドウタイリング"
+
+msgid "Organize the windows of a workspace from the keyboard, only when you want"
+msgstr "必要なときだけ、キーボードでワークスペースのウィンドウを整列します"
+
+msgid "Enable Big Tiling"
+msgstr "Big Tiling を有効にする"
+
+msgid "Super+T organizes the current workspace; press it again to release"
+msgstr "Super+T で現在のワークスペースを整列し、もう一度押すと解除します"
+
+msgid "Drag windows into place"
+msgstr "ドラッグしてウィンドウを配置"
+
+msgid "A preview shows where the window lands: its place in the layout, on any monitor, or half, a quarter or the whole screen on a free workspace"
+msgstr "ウィンドウの配置先をプレビューで表示します: レイアウト内の位置、任意のモニター、または自由なワークスペースでの画面の半分、4分の1、全体"
+
+msgid "Workspaces start"
+msgstr "ワークスペースの初期状態"
+
+msgid "Super+T changes only the current workspace and the choice is kept. Changing this applies to every workspace."
+msgstr "Super+T は現在のワークスペースだけを変更し、その選択は保持されます。ここで変更するとすべてのワークスペースに適用されます。"
+
+msgid "Free"
+msgstr "自由"
+
+msgid "Tiled"
+msgstr "タイリング"
+
+msgid "Organize"
+msgstr "整列"
+
+msgid "Swap"
+msgstr "入れ替え"
+
+msgid "Move edge"
+msgstr "境界を移動"
+
+msgid "Next window"
+msgstr "次のウィンドウ"
+
+msgid "Click the preview and try T, the arrows, Shift+arrows and Alt+arrows."
+msgstr "プレビューをクリックして、T、矢印キー、Shift+矢印キー、Alt+矢印キーを試してください。"
+
+msgid "Shortcuts"
+msgstr "ショートカット"
+
+msgid "They act on an organized workspace. Elsewhere the same keys keep GNOME's usual behavior."
+msgstr "整列されたワークスペースで動作します。それ以外の場所では、同じキーは GNOME の通常の動作のままです。"
+
+msgid "Organize or release the workspace"
+msgstr "ワークスペースを整列または解除"
+
+msgid "The focused window becomes the main one"
+msgstr "フォーカスされたウィンドウがメインになります"
+
+msgid "Focus mode"
+msgstr "フォーカスモード"
+
+msgid "Lifts the focused window to the center; the others stay organized"
+msgstr "フォーカスされたウィンドウを中央に浮かせます。他のウィンドウは整列されたままです"
+
+msgid "Move the focus"
+msgstr "フォーカスを移動"
+
+msgid "Swap windows"
+msgstr "ウィンドウを入れ替え"
+
+msgid "Dragging a window onto another also swaps them"
+msgstr "ウィンドウを別のウィンドウの上にドラッグしても入れ替わります"
+
+msgid "Resize"
+msgstr "サイズ変更"
+
+msgid "Moves the nearest edge; hold the keys to keep going"
+msgstr "最も近い境界を移動します。キーを押し続けると移動し続けます"
+
+msgid "Wider or narrower"
+msgstr "幅を広く／狭く"
+
+msgid "The neighbors make room. In focus mode, the centered window changes"
+msgstr "隣のウィンドウが場所を空けます。フォーカスモードでは中央のウィンドウが切り替わります"
+
+msgid "Taller or shorter"
+msgstr "高さを高く／低く"
+
+msgid "On a free workspace these keys resize the window around its center"
+msgstr "自由なワークスペースでは、これらのキーでウィンドウを中心から拡大・縮小します"
+
+msgid "Close the window"
+msgstr "ウィンドウを閉じる"
+
+msgid "On any workspace, organized or not"
+msgstr "整列の有無にかかわらず、すべてのワークスペースで"
+
+msgid "Open apps from the keyboard"
+msgstr "キーボードからアプリを開く"
+
+msgid "The key opens the app, or goes to its window on this workspace. Pressed on that window, it opens another one."
+msgstr "キーを押すとアプリが開くか、このワークスペースにあるそのアプリのウィンドウに移動します。そのウィンドウ上で押すと、別のウィンドウを開きます。"
+
+msgid "Add a shortcut"
+msgstr "ショートカットを追加"
+
+msgid "Does not work: already used by {what}. Change the keys."
+msgstr "動作しません: すでに {what} が使用しています。キーを変更してください。"
+
+msgid "Change the keys"
+msgstr "キーを変更"
+
+msgid "Remove the shortcut"
+msgstr "ショートカットを削除"
+
+msgid "No app shortcuts yet"
+msgstr "アプリのショートカットはまだありません"
+
+msgid "Use + to pick an app, then press its keys, for example Super+B"
+msgstr "+ でアプリを選び、キーを押してください（例: Super+B）"
+
+msgid "Pick an app"
+msgstr "アプリを選択"
+
+msgid "{app} opens with {keys}"
+msgstr "{app} は {keys} で開きます"
+
+msgid "Layout"
+msgstr "レイアウト"
+
+msgid "Main window width"
+msgstr "メインウィンドウの幅"
+
+msgid "Space between windows"
+msgstr "ウィンドウ間の間隔"
+
+msgid "Space at the screen edges"
+msgstr "画面端の間隔"
+
+msgid "Focus mode width"
+msgstr "フォーカスモードの幅"
+
+msgid "Focus mode height"
+msgstr "フォーカスモードの高さ"
+
+msgid "Appearance"
+msgstr "外観"
+
+msgid "Glowing border on the focused window"
+msgstr "フォーカスされたウィンドウの光る枠線"
+
+msgid "Shows where the keyboard is acting"
+msgstr "キーボードの操作対象を示します"
+
+msgid "Border width"
+msgstr "枠線の太さ"
+
+msgid "Glow"
+msgstr "光彩"
+
+msgid "Animation"
+msgstr "アニメーション"
+
+msgid "Resize step"
+msgstr "サイズ変更の幅"
+
+msgid "How much each press of Super+Alt+arrow moves an edge"
+msgstr "Super+Alt+矢印キーを1回押すごとに境界が動く量"
+
+msgid "Windows in the side column"
+msgstr "サイド列のウィンドウ数"
+
+msgid "With more windows than this, the layout becomes an even grid"
+msgstr "これより多い場合、レイアウトは均等なグリッドになります"
+
+msgid "Color"
+msgstr "色"
+
+msgid "Lilac"
+msgstr "ライラック"
+
+msgid "Cyan"
+msgstr "シアン"
+
+msgid "Custom color"
+msgstr "カスタムカラー"
+
+msgid "Organized. Shift+arrows swap windows and Alt+arrows resize them."
+msgstr "整列しました。Shift+矢印キーでウィンドウを入れ替え、Alt+矢印キーでサイズを変更します。"
+
+msgid "Released: each window went back to where it was."
+msgstr "解除しました: 各ウィンドウは元の位置に戻りました。"
+
+msgid "Focus: {name}"
+msgstr "フォーカス: {name}"
+
+msgid "{name} swapped places"
+msgstr "{name} の位置を入れ替えました"
+
+msgid "{name} resized"
+msgstr "{name} のサイズを変更しました"
+
+msgid "There is no window in that direction."
+msgstr "その方向にウィンドウはありません。"
+
+msgid "Organize first with T (Super+T on the desktop)."
+msgstr "まず T で整列してください（デスクトップでは Super+T）。"
+
+msgid "Release"
+msgstr "解除"
+
+msgid "Big Tiling enabled"
+msgstr "Big Tiling が有効です"
+
+msgid "Big Tiling disabled"
+msgstr "Big Tiling が無効です"
+
+msgid "Could not change Big Tiling: {message}"
+msgstr "Big Tiling を変更できませんでした: {message}"
+
+msgid "Terminal"
+msgstr "端末"
+
+msgid "Files"
+msgstr "ファイル"
+
+msgid "Browser"
+msgstr "ブラウザー"
+
+msgid "Big Tiling preview: press T, arrows, Shift+arrows or Alt+arrows"
+msgstr "Big Tiling プレビュー: T、矢印キー、Shift+矢印キー、Alt+矢印キーを押してください"
+
+msgid "Window Tiling"
+msgstr "ウィンドウタイリング"
+
+msgid "%s cannot get any smaller"
+msgstr "%s はこれ以上小さくできません"
+
+msgid "No room to resize in this direction"
+msgstr "この方向にはサイズを変更する余地がありません"
+
+msgid "%s is not installed"
+msgstr "%s はインストールされていません"
+
+msgid "Windows organized"
+msgstr "ウィンドウを整列しました"
+
+msgid "Windows released"
+msgstr "ウィンドウの整列を解除しました"
+
+msgid "Organize the workspace first (Super+T)"
+msgstr "先にワークスペースを整列してください (Super+T)"
+
+msgid "Window in focus mode"
+msgstr "ウィンドウをフォーカスモードにしました"
+
+msgid "Window back in the layout"
+msgstr "ウィンドウをレイアウトに戻しました"

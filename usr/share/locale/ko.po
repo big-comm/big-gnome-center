@@ -2327,3 +2327,285 @@ msgstr "사용할 수 있는 시각 효과가 없습니다"
 #: usr/share/big-gnome-center/ui/page_effects.py:47
 msgid "This GNOME version does not support Frosted Glass."
 msgstr "이 GNOME 버전은 프로스트드 글라스를 지원하지 않습니다."
+
+msgid "Shortcut for {app}"
+msgstr "{app} 단축키"
+
+msgid "Save"
+msgstr "저장"
+
+msgid "Press the keys, for example Super+B"
+msgstr "키를 누르세요. 예: Super+B"
+
+msgid "Use Super, Ctrl or Alt with a key. If nothing shows up, the system already uses those keys. Esc cancels."
+msgstr "Super, Ctrl 또는 Alt를 다른 키와 함께 누르세요. 아무것도 표시되지 않으면 시스템이 이미 해당 키를 사용하고 있습니다. Esc를 누르면 취소됩니다."
+
+msgid "Hold Super, Ctrl or Alt together with the key."
+msgstr "Super, Ctrl 또는 Alt를 누른 채로 키를 누르세요."
+
+msgid "Already used by: {what}"
+msgstr "이미 사용 중: {what}"
+
+msgid "Free. Press Enter or Save."
+msgstr "사용할 수 있습니다. Enter 또는 저장을 누르세요."
+
+msgid "Install or update Big Gnome Center to make Big Tiling settings available."
+msgstr "Big Tiling 설정을 사용하려면 Big Gnome Center를 설치하거나 업데이트하세요."
+
+msgid "Window tiling"
+msgstr "창 타일링"
+
+msgid "Organize the windows of a workspace from the keyboard, only when you want"
+msgstr "원할 때만 키보드로 작업 공간의 창을 정리합니다"
+
+msgid "Enable Big Tiling"
+msgstr "Big Tiling 활성화"
+
+msgid "Super+T organizes the current workspace; press it again to release"
+msgstr "Super+T는 현재 작업 공간을 정리하고, 다시 누르면 해제합니다"
+
+msgid "Drag windows into place"
+msgstr "창을 끌어서 배치"
+
+msgid "A preview shows where the window lands: its place in the layout, on any monitor, or half, a quarter or the whole screen on a free workspace"
+msgstr "창이 놓일 위치를 미리 보여 줍니다: 레이아웃 안의 자리, 모든 모니터, 또는 자유 작업 공간에서 화면의 절반, 4분의 1, 전체"
+
+msgid "Workspaces start"
+msgstr "작업 공간 시작 상태"
+
+msgid "Super+T changes only the current workspace and the choice is kept. Changing this applies to every workspace."
+msgstr "Super+T는 현재 작업 공간만 바꾸며 선택은 유지됩니다. 여기서 바꾸면 모든 작업 공간에 적용됩니다."
+
+msgid "Free"
+msgstr "자유"
+
+msgid "Tiled"
+msgstr "타일링"
+
+msgid "Organize"
+msgstr "정리"
+
+msgid "Swap"
+msgstr "교체"
+
+msgid "Move edge"
+msgstr "경계 이동"
+
+msgid "Next window"
+msgstr "다음 창"
+
+msgid "Click the preview and try T, the arrows, Shift+arrows and Alt+arrows."
+msgstr "미리 보기를 클릭하고 T, 화살표, Shift+화살표, Alt+화살표를 눌러 보세요."
+
+msgid "Shortcuts"
+msgstr "단축키"
+
+msgid "They act on an organized workspace. Elsewhere the same keys keep GNOME's usual behavior."
+msgstr "정리된 작업 공간에서 동작합니다. 그 밖에서는 같은 키가 GNOME의 기본 동작을 유지합니다."
+
+msgid "Organize or release the workspace"
+msgstr "작업 공간 정리 또는 해제"
+
+msgid "The focused window becomes the main one"
+msgstr "포커스된 창이 메인 창이 됩니다"
+
+msgid "Focus mode"
+msgstr "집중 모드"
+
+msgid "Lifts the focused window to the center; the others stay organized"
+msgstr "포커스된 창을 가운데로 띄웁니다. 나머지 창은 정리된 상태로 유지됩니다"
+
+msgid "Move the focus"
+msgstr "포커스 이동"
+
+msgid "Swap windows"
+msgstr "창 위치 바꾸기"
+
+msgid "Dragging a window onto another also swaps them"
+msgstr "창을 다른 창 위로 끌어도 서로 바뀝니다"
+
+msgid "Resize"
+msgstr "크기 조정"
+
+msgid "Moves the nearest edge; hold the keys to keep going"
+msgstr "가장 가까운 경계를 움직입니다. 키를 누르고 있으면 계속 움직입니다"
+
+msgid "Wider or narrower"
+msgstr "넓게 또는 좁게"
+
+msgid "The neighbors make room. In focus mode, the centered window changes"
+msgstr "이웃한 창이 공간을 내줍니다. 집중 모드에서는 가운데 창이 바뀝니다"
+
+msgid "Taller or shorter"
+msgstr "높게 또는 낮게"
+
+msgid "On a free workspace these keys resize the window around its center"
+msgstr "자유 작업 공간에서는 이 키로 창 크기를 중심 기준으로 조정합니다"
+
+msgid "Close the window"
+msgstr "창 닫기"
+
+msgid "On any workspace, organized or not"
+msgstr "정리 여부와 관계없이 모든 작업 공간에서"
+
+msgid "Open apps from the keyboard"
+msgstr "키보드로 앱 열기"
+
+msgid "The key opens the app, or goes to its window on this workspace. Pressed on that window, it opens another one."
+msgstr "단축키를 누르면 앱이 열리거나 이 작업 공간에 있는 해당 앱의 창으로 이동합니다. 그 창에서 누르면 새 창을 엽니다."
+
+msgid "Add a shortcut"
+msgstr "단축키 추가"
+
+msgid "Does not work: already used by {what}. Change the keys."
+msgstr "작동하지 않음: 이미 {what}에서 사용 중입니다. 키를 바꾸세요."
+
+msgid "Change the keys"
+msgstr "키 바꾸기"
+
+msgid "Remove the shortcut"
+msgstr "단축키 제거"
+
+msgid "No app shortcuts yet"
+msgstr "아직 앱 단축키가 없습니다"
+
+msgid "Use + to pick an app, then press its keys, for example Super+B"
+msgstr "+를 눌러 앱을 고른 다음 키를 누르세요. 예: Super+B"
+
+msgid "Pick an app"
+msgstr "앱 선택"
+
+msgid "{app} opens with {keys}"
+msgstr "{app}은(는) {keys}(으)로 열립니다"
+
+msgid "Layout"
+msgstr "레이아웃"
+
+msgid "Main window width"
+msgstr "메인 창 너비"
+
+msgid "Space between windows"
+msgstr "창 사이 간격"
+
+msgid "Space at the screen edges"
+msgstr "화면 가장자리 간격"
+
+msgid "Focus mode width"
+msgstr "집중 모드 너비"
+
+msgid "Focus mode height"
+msgstr "집중 모드 높이"
+
+msgid "Appearance"
+msgstr "모양"
+
+msgid "Glowing border on the focused window"
+msgstr "포커스된 창의 빛나는 테두리"
+
+msgid "Shows where the keyboard is acting"
+msgstr "키보드가 작동하는 위치를 보여 줍니다"
+
+msgid "Border width"
+msgstr "테두리 두께"
+
+msgid "Glow"
+msgstr "빛"
+
+msgid "Animation"
+msgstr "애니메이션"
+
+msgid "Resize step"
+msgstr "크기 조정 단위"
+
+msgid "How much each press of Super+Alt+arrow moves an edge"
+msgstr "Super+Alt+화살표를 한 번 누를 때마다 경계가 움직이는 양"
+
+msgid "Windows in the side column"
+msgstr "측면 열의 창 수"
+
+msgid "With more windows than this, the layout becomes an even grid"
+msgstr "창이 이보다 많으면 레이아웃이 균등한 격자가 됩니다"
+
+msgid "Color"
+msgstr "색상"
+
+msgid "Lilac"
+msgstr "라일락"
+
+msgid "Cyan"
+msgstr "청록"
+
+msgid "Custom color"
+msgstr "사용자 지정 색상"
+
+msgid "Organized. Shift+arrows swap windows and Alt+arrows resize them."
+msgstr "정리했습니다. Shift+화살표로 창 위치를 바꾸고 Alt+화살표로 크기를 조정합니다."
+
+msgid "Released: each window went back to where it was."
+msgstr "해제했습니다: 각 창이 원래 자리로 돌아갔습니다."
+
+msgid "Focus: {name}"
+msgstr "포커스: {name}"
+
+msgid "{name} swapped places"
+msgstr "{name} 위치 바뀜"
+
+msgid "{name} resized"
+msgstr "{name} 크기 조정됨"
+
+msgid "There is no window in that direction."
+msgstr "그 방향에는 창이 없습니다."
+
+msgid "Organize first with T (Super+T on the desktop)."
+msgstr "먼저 T로 정리하세요(바탕 화면에서는 Super+T)."
+
+msgid "Release"
+msgstr "해제"
+
+msgid "Big Tiling enabled"
+msgstr "Big Tiling 사용"
+
+msgid "Big Tiling disabled"
+msgstr "Big Tiling 사용 안 함"
+
+msgid "Could not change Big Tiling: {message}"
+msgstr "Big Tiling을 변경할 수 없음: {message}"
+
+msgid "Terminal"
+msgstr "터미널"
+
+msgid "Files"
+msgstr "파일"
+
+msgid "Browser"
+msgstr "브라우저"
+
+msgid "Big Tiling preview: press T, arrows, Shift+arrows or Alt+arrows"
+msgstr "Big Tiling 미리 보기: T, 화살표, Shift+화살표 또는 Alt+화살표를 누르세요"
+
+msgid "Window Tiling"
+msgstr "창 타일링"
+
+msgid "%s cannot get any smaller"
+msgstr "%s은(는) 더 이상 작게 할 수 없습니다"
+
+msgid "No room to resize in this direction"
+msgstr "이 방향으로는 크기를 조정할 공간이 없습니다"
+
+msgid "%s is not installed"
+msgstr "%s이(가) 설치되어 있지 않습니다"
+
+msgid "Windows organized"
+msgstr "창 정리됨"
+
+msgid "Windows released"
+msgstr "창 정리 해제됨"
+
+msgid "Organize the workspace first (Super+T)"
+msgstr "먼저 작업 공간을 정리하세요(Super+T)"
+
+msgid "Window in focus mode"
+msgstr "창 집중 모드"
+
+msgid "Window back in the layout"
+msgstr "창이 레이아웃으로 돌아감"

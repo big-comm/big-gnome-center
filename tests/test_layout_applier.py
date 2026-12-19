@@ -2335,6 +2335,24 @@ class TestHelperIntegration:
         assert values[0] == HELPER_UUID
         assert frosted in values
 
+    @pytest.mark.parametrize("uuid", ["big-tiling@communitybig.org"])
+    def test_inject_helper_uuid_keeps_user_features_out_of_layout_control(self, uuid):
+        # Enabled before the switch: stays enabled in the saved file, so the
+        # next login does not turn it off.
+        data = "[org/gnome/shell]\nenabled-extensions=['kiwi@kemma']\n"
+        out = LayoutApplier._inject_helper_uuid(data, [uuid])
+        values = LayoutApplier._string_list(
+            LayoutApplier._section_key_values(out, "/org/gnome/shell")["enabled-extensions"]
+        )
+        assert uuid in values
+        # Disabled before the switch: a layout cannot turn it on.
+        data = f"[org/gnome/shell]\nenabled-extensions=['kiwi@kemma', '{uuid}']\n"
+        out = LayoutApplier._inject_helper_uuid(data, [])
+        values = LayoutApplier._string_list(
+            LayoutApplier._section_key_values(out, "/org/gnome/shell")["enabled-extensions"]
+        )
+        assert uuid not in values
+
     def test_inject_helper_uuid_does_not_override_desktop_icon_layout_default(self):
         from helper_client import HELPER_UUID
 
@@ -2394,6 +2412,22 @@ class TestHelperIntegration:
         assert "icon-size='large'" in out
         assert "icon-size='tiny'" not in out
         assert "color-scheme='default'" in out
+
+    def test_preserves_tiling_settings_the_layout_lacks(self, tmp_path):
+        # The next login resets dconf to settings.gnome: without these
+        # blocks Big Tiling forgot its workspace choices.
+        current = tmp_path / "settings.gnome"
+        current.write_text(
+            "[org/communitybig/big-tiling]\ngap-inner=14\nworkspace-modes={0: 'tiled'}\n"
+        )
+        layout = "[org/gnome/desktop/interface]\ncolor-scheme='default'\n"
+
+        with patch("layout_applier.SETTINGS_GNOME", current):
+            out = LayoutApplier._preserve_layout_independent_settings(layout)
+
+        assert "[org/communitybig/big-tiling]" in out
+        assert "workspace-modes={0: 'tiled'}" in out
+        assert "gap-inner=14" in out
 
     @pytest.mark.parametrize(
         ("layout_id", "expected"),

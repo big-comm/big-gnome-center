@@ -2336,3 +2336,285 @@ msgstr "Ingen visuelle effekter tilgjengelig"
 #: usr/share/big-gnome-center/ui/page_effects.py:47
 msgid "This GNOME version does not support Frosted Glass."
 msgstr "Denne GNOME-versjonen støtter ikke Frosted Glass."
+
+msgid "Shortcut for {app}"
+msgstr "Snarvei for {app}"
+
+msgid "Save"
+msgstr "Lagre"
+
+msgid "Press the keys, for example Super+B"
+msgstr "Trykk tastene, for eksempel Super+B"
+
+msgid "Use Super, Ctrl or Alt with a key. If nothing shows up, the system already uses those keys. Esc cancels."
+msgstr "Bruk Super, Ctrl eller Alt sammen med en tast. Hvis ingenting vises, bruker systemet allerede disse tastene. Esc avbryter."
+
+msgid "Hold Super, Ctrl or Alt together with the key."
+msgstr "Hold inne Super, Ctrl eller Alt sammen med tasten."
+
+msgid "Already used by: {what}"
+msgstr "Allerede brukt av: {what}"
+
+msgid "Free. Press Enter or Save."
+msgstr "Ledig. Trykk Enter eller Lagre."
+
+msgid "Install or update Big Gnome Center to make Big Tiling settings available."
+msgstr "Installer eller oppdater Big Gnome Center for å gjøre innstillingene for Big Tiling tilgjengelige."
+
+msgid "Window tiling"
+msgstr "Vindusordning"
+
+msgid "Organize the windows of a workspace from the keyboard, only when you want"
+msgstr "Ordne vinduene i et arbeidsområde fra tastaturet, bare når du vil"
+
+msgid "Enable Big Tiling"
+msgstr "Aktiver Big Tiling"
+
+msgid "Super+T organizes the current workspace; press it again to release"
+msgstr "Super+T ordner gjeldende arbeidsområde; trykk igjen for å frigjøre"
+
+msgid "Drag windows into place"
+msgstr "Dra vinduer på plass"
+
+msgid "A preview shows where the window lands: its place in the layout, on any monitor, or half, a quarter or the whole screen on a free workspace"
+msgstr "En forhåndsvisning viser hvor vinduet havner: plassen i oppsettet, på hvilken som helst skjerm, eller halve, en fjerdedel av eller hele skjermen i et fritt arbeidsområde"
+
+msgid "Workspaces start"
+msgstr "Arbeidsområder starter"
+
+msgid "Super+T changes only the current workspace and the choice is kept. Changing this applies to every workspace."
+msgstr "Super+T endrer bare gjeldende arbeidsområde, og valget beholdes. Endringer her gjelder alle arbeidsområder."
+
+msgid "Free"
+msgstr "Frie"
+
+msgid "Tiled"
+msgstr "Ordnet"
+
+msgid "Organize"
+msgstr "Ordne"
+
+msgid "Swap"
+msgstr "Bytt"
+
+msgid "Move edge"
+msgstr "Flytt kanten"
+
+msgid "Next window"
+msgstr "Neste vindu"
+
+msgid "Click the preview and try T, the arrows, Shift+arrows and Alt+arrows."
+msgstr "Klikk på forhåndsvisningen og prøv T, piltastene, Shift+piler og Alt+piler."
+
+msgid "Shortcuts"
+msgstr "Snarveier"
+
+msgid "They act on an organized workspace. Elsewhere the same keys keep GNOME's usual behavior."
+msgstr "De virker i et ordnet arbeidsområde. Ellers beholder de samme tastene den vanlige GNOME-oppførselen."
+
+msgid "Organize or release the workspace"
+msgstr "Ordne eller frigjør arbeidsområdet"
+
+msgid "The focused window becomes the main one"
+msgstr "Vinduet i fokus blir hovedvinduet"
+
+msgid "Focus mode"
+msgstr "Fokusmodus"
+
+msgid "Lifts the focused window to the center; the others stay organized"
+msgstr "Løfter vinduet i fokus til midten; de andre forblir ordnet"
+
+msgid "Move the focus"
+msgstr "Flytt fokus"
+
+msgid "Swap windows"
+msgstr "Bytt plass på vinduer"
+
+msgid "Dragging a window onto another also swaps them"
+msgstr "Å dra et vindu over et annet bytter også plass på dem"
+
+msgid "Resize"
+msgstr "Endre størrelse"
+
+msgid "Moves the nearest edge; hold the keys to keep going"
+msgstr "Flytter nærmeste kant; hold tastene inne for å fortsette"
+
+msgid "Wider or narrower"
+msgstr "Bredere eller smalere"
+
+msgid "The neighbors make room. In focus mode, the centered window changes"
+msgstr "Naboene gir plass. I fokusmodus byttes vinduet i midten"
+
+msgid "Taller or shorter"
+msgstr "Høyere eller lavere"
+
+msgid "On a free workspace these keys resize the window around its center"
+msgstr "I et fritt arbeidsområde endrer disse tastene størrelsen på vinduet rundt midten"
+
+msgid "Close the window"
+msgstr "Lukk vinduet"
+
+msgid "On any workspace, organized or not"
+msgstr "I alle arbeidsområder, ordnet eller ikke"
+
+msgid "Open apps from the keyboard"
+msgstr "Åpne programmer fra tastaturet"
+
+msgid "The key opens the app, or goes to its window on this workspace. Pressed on that window, it opens another one."
+msgstr "Tasten åpner programmet, eller går til vinduet dets i dette arbeidsområdet. Trykket i det vinduet åpner den et nytt."
+
+msgid "Add a shortcut"
+msgstr "Legg til en snarvei"
+
+msgid "Does not work: already used by {what}. Change the keys."
+msgstr "Virker ikke: allerede brukt av {what}. Endre tastene."
+
+msgid "Change the keys"
+msgstr "Endre tastene"
+
+msgid "Remove the shortcut"
+msgstr "Fjern snarveien"
+
+msgid "No app shortcuts yet"
+msgstr "Ingen programsnarveier ennå"
+
+msgid "Use + to pick an app, then press its keys, for example Super+B"
+msgstr "Bruk + for å velge et program, og trykk deretter tastene, for eksempel Super+B"
+
+msgid "Pick an app"
+msgstr "Velg et program"
+
+msgid "{app} opens with {keys}"
+msgstr "{app} åpnes med {keys}"
+
+msgid "Layout"
+msgstr "Oppsett"
+
+msgid "Main window width"
+msgstr "Bredde på hovedvinduet"
+
+msgid "Space between windows"
+msgstr "Avstand mellom vinduer"
+
+msgid "Space at the screen edges"
+msgstr "Avstand ved skjermkantene"
+
+msgid "Focus mode width"
+msgstr "Bredde i fokusmodus"
+
+msgid "Focus mode height"
+msgstr "Høyde i fokusmodus"
+
+msgid "Appearance"
+msgstr "Utseende"
+
+msgid "Glowing border on the focused window"
+msgstr "Glødende kant på vinduet i fokus"
+
+msgid "Shows where the keyboard is acting"
+msgstr "Viser hvor tastaturet virker"
+
+msgid "Border width"
+msgstr "Kantbredde"
+
+msgid "Glow"
+msgstr "Glød"
+
+msgid "Animation"
+msgstr "Animasjon"
+
+msgid "Resize step"
+msgstr "Trinn for størrelsesendring"
+
+msgid "How much each press of Super+Alt+arrow moves an edge"
+msgstr "Hvor mye hvert trykk på Super+Alt+pil flytter en kant"
+
+msgid "Windows in the side column"
+msgstr "Vinduer i sidekolonnen"
+
+msgid "With more windows than this, the layout becomes an even grid"
+msgstr "Med flere vinduer enn dette blir oppsettet et jevnt rutenett"
+
+msgid "Color"
+msgstr "Farge"
+
+msgid "Lilac"
+msgstr "Syrin"
+
+msgid "Cyan"
+msgstr "Cyan"
+
+msgid "Custom color"
+msgstr "Egendefinert farge"
+
+msgid "Organized. Shift+arrows swap windows and Alt+arrows resize them."
+msgstr "Ordnet. Shift+piler bytter plass på vinduene og Alt+piler endrer størrelsen."
+
+msgid "Released: each window went back to where it was."
+msgstr "Frigjort: hvert vindu gikk tilbake dit det var."
+
+msgid "Focus: {name}"
+msgstr "Fokus: {name}"
+
+msgid "{name} swapped places"
+msgstr "{name} byttet plass"
+
+msgid "{name} resized"
+msgstr "{name} endret størrelse"
+
+msgid "There is no window in that direction."
+msgstr "Det finnes ikke noe vindu i den retningen."
+
+msgid "Organize first with T (Super+T on the desktop)."
+msgstr "Ordne først med T (Super+T på skrivebordet)."
+
+msgid "Release"
+msgstr "Frigjør"
+
+msgid "Big Tiling enabled"
+msgstr "Big Tiling er aktivert"
+
+msgid "Big Tiling disabled"
+msgstr "Big Tiling er deaktivert"
+
+msgid "Could not change Big Tiling: {message}"
+msgstr "Kunne ikke endre Big Tiling: {message}"
+
+msgid "Terminal"
+msgstr "Terminal"
+
+msgid "Files"
+msgstr "Filer"
+
+msgid "Browser"
+msgstr "Nettleser"
+
+msgid "Big Tiling preview: press T, arrows, Shift+arrows or Alt+arrows"
+msgstr "Forhåndsvisning av Big Tiling: trykk T, piler, Shift+piler eller Alt+piler"
+
+msgid "Window Tiling"
+msgstr "Vindusordning"
+
+msgid "%s cannot get any smaller"
+msgstr "%s kan ikke bli mindre"
+
+msgid "No room to resize in this direction"
+msgstr "Ikke plass til å endre størrelse i denne retningen"
+
+msgid "%s is not installed"
+msgstr "%s er ikke installert"
+
+msgid "Windows organized"
+msgstr "Vinduer ordnet"
+
+msgid "Windows released"
+msgstr "Vinduer frigjort"
+
+msgid "Organize the workspace first (Super+T)"
+msgstr "Ordne arbeidsområdet først (Super+T)"
+
+msgid "Window in focus mode"
+msgstr "Vindu i fokusmodus"
+
+msgid "Window back in the layout"
+msgstr "Vindu tilbake i oppsettet"

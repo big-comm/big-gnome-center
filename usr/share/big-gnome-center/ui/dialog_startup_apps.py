@@ -58,6 +58,7 @@ class StartupApplicationDialog(Adw.Dialog):
         pool,
         excluded_ids: set[str],
         on_selected: Callable[[ApplicationCandidate], None],
+        title: str = "",
     ) -> None:
         super().__init__()
         self._pool = pool
@@ -65,7 +66,7 @@ class StartupApplicationDialog(Adw.Dialog):
         self._on_selected = on_selected
         self._query = ""
 
-        self.set_title(tr("Add a startup application"))
+        self.set_title(title or tr("Add a startup application"))
         self.set_content_width(620)
         self.set_content_height(620)
         self._build()

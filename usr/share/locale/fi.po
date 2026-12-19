@@ -2349,3 +2349,285 @@ msgstr "Visuaalisia tehosteita ei ole saatavilla"
 #: usr/share/big-gnome-center/ui/page_effects.py:47
 msgid "This GNOME version does not support Frosted Glass."
 msgstr "Tämä Gnomen versio ei tue hiekkapuhallettua lasia."
+
+msgid "Shortcut for {app}"
+msgstr "Pikanäppäin: {app}"
+
+msgid "Save"
+msgstr "Tallenna"
+
+msgid "Press the keys, for example Super+B"
+msgstr "Paina näppäimiä, esimerkiksi Super+B"
+
+msgid "Use Super, Ctrl or Alt with a key. If nothing shows up, the system already uses those keys. Esc cancels."
+msgstr "Käytä Super-, Ctrl- tai Alt-näppäintä jonkin näppäimen kanssa. Jos mitään ei näy, järjestelmä käyttää jo näitä näppäimiä. Esc peruuttaa."
+
+msgid "Hold Super, Ctrl or Alt together with the key."
+msgstr "Pidä Super, Ctrl tai Alt painettuna näppäimen kanssa."
+
+msgid "Already used by: {what}"
+msgstr "Jo käytössä: {what}"
+
+msgid "Free. Press Enter or Save."
+msgstr "Vapaa. Paina Enter tai Tallenna."
+
+msgid "Install or update Big Gnome Center to make Big Tiling settings available."
+msgstr "Asenna tai päivitä Big Gnome Center, jotta Big Tiling -laajennuksen asetukset ovat käytettävissä."
+
+msgid "Window tiling"
+msgstr "Ikkunoiden järjestely"
+
+msgid "Organize the windows of a workspace from the keyboard, only when you want"
+msgstr "Järjestä työtilan ikkunat näppäimistöltä, vain kun haluat"
+
+msgid "Enable Big Tiling"
+msgstr "Ota Big Tiling käyttöön"
+
+msgid "Super+T organizes the current workspace; press it again to release"
+msgstr "Super+T järjestää nykyisen työtilan; paina uudelleen vapauttaaksesi"
+
+msgid "Drag windows into place"
+msgstr "Vedä ikkunat paikoilleen"
+
+msgid "A preview shows where the window lands: its place in the layout, on any monitor, or half, a quarter or the whole screen on a free workspace"
+msgstr "Esikatselu näyttää, mihin ikkuna asettuu: sen paikka asettelussa, millä tahansa näytöllä, tai puolikas, neljännes tai koko näyttö vapaassa työtilassa"
+
+msgid "Workspaces start"
+msgstr "Työtilat alkavat"
+
+msgid "Super+T changes only the current workspace and the choice is kept. Changing this applies to every workspace."
+msgstr "Super+T muuttaa vain nykyistä työtilaa, ja valinta säilyy. Tämän muuttaminen koskee kaikkia työtiloja."
+
+msgid "Free"
+msgstr "Vapaina"
+
+msgid "Tiled"
+msgstr "Järjestettyinä"
+
+msgid "Organize"
+msgstr "Järjestä"
+
+msgid "Swap"
+msgstr "Vaihda"
+
+msgid "Move edge"
+msgstr "Siirrä reunaa"
+
+msgid "Next window"
+msgstr "Seuraava ikkuna"
+
+msgid "Click the preview and try T, the arrows, Shift+arrows and Alt+arrows."
+msgstr "Napsauta esikatselua ja kokeile T:tä, nuolia, Shift+nuolia ja Alt+nuolia."
+
+msgid "Shortcuts"
+msgstr "Pikanäppäimet"
+
+msgid "They act on an organized workspace. Elsewhere the same keys keep GNOME's usual behavior."
+msgstr "Ne toimivat järjestetyssä työtilassa. Muualla samat näppäimet toimivat GNOMEn tavalliseen tapaan."
+
+msgid "Organize or release the workspace"
+msgstr "Järjestä tai vapauta työtila"
+
+msgid "The focused window becomes the main one"
+msgstr "Kohdistetusta ikkunasta tulee pääikkuna"
+
+msgid "Focus mode"
+msgstr "Kohdistustila"
+
+msgid "Lifts the focused window to the center; the others stay organized"
+msgstr "Nostaa kohdistetun ikkunan keskelle; muut pysyvät järjestettyinä"
+
+msgid "Move the focus"
+msgstr "Siirrä kohdistusta"
+
+msgid "Swap windows"
+msgstr "Vaihda ikkunoiden paikkaa"
+
+msgid "Dragging a window onto another also swaps them"
+msgstr "Ikkunan vetäminen toisen päälle vaihtaa myös niiden paikat"
+
+msgid "Resize"
+msgstr "Muuta kokoa"
+
+msgid "Moves the nearest edge; hold the keys to keep going"
+msgstr "Siirtää lähintä reunaa; pidä näppäimiä painettuina jatkaaksesi"
+
+msgid "Wider or narrower"
+msgstr "Leveämpi tai kapeampi"
+
+msgid "The neighbors make room. In focus mode, the centered window changes"
+msgstr "Naapurit tekevät tilaa. Kohdistustilassa keskellä oleva ikkuna vaihtuu"
+
+msgid "Taller or shorter"
+msgstr "Korkeampi tai matalampi"
+
+msgid "On a free workspace these keys resize the window around its center"
+msgstr "Vapaassa työtilassa nämä näppäimet muuttavat ikkunan kokoa sen keskipisteestä"
+
+msgid "Close the window"
+msgstr "Sulje ikkuna"
+
+msgid "On any workspace, organized or not"
+msgstr "Missä tahansa työtilassa, järjestetyssä tai ei"
+
+msgid "Open apps from the keyboard"
+msgstr "Avaa sovelluksia näppäimistöltä"
+
+msgid "The key opens the app, or goes to its window on this workspace. Pressed on that window, it opens another one."
+msgstr "Pikanäppäin avaa sovelluksen tai siirtyy sen ikkunaan tässä työtilassa. Kun sitä painetaan siinä ikkunassa, se avaa uuden."
+
+msgid "Add a shortcut"
+msgstr "Lisää pikanäppäin"
+
+msgid "Does not work: already used by {what}. Change the keys."
+msgstr "Ei toimi: {what} käyttää jo näitä näppäimiä. Vaihda näppäimet."
+
+msgid "Change the keys"
+msgstr "Vaihda näppäimet"
+
+msgid "Remove the shortcut"
+msgstr "Poista pikanäppäin"
+
+msgid "No app shortcuts yet"
+msgstr "Ei vielä sovellusten pikanäppäimiä"
+
+msgid "Use + to pick an app, then press its keys, for example Super+B"
+msgstr "Valitse sovellus painikkeella + ja paina sitten sen näppäimiä, esimerkiksi Super+B"
+
+msgid "Pick an app"
+msgstr "Valitse sovellus"
+
+msgid "{app} opens with {keys}"
+msgstr "{app} avautuu näppäimillä {keys}"
+
+msgid "Layout"
+msgstr "Asettelu"
+
+msgid "Main window width"
+msgstr "Pääikkunan leveys"
+
+msgid "Space between windows"
+msgstr "Ikkunoiden väli"
+
+msgid "Space at the screen edges"
+msgstr "Väli näytön reunoilla"
+
+msgid "Focus mode width"
+msgstr "Kohdistustilan leveys"
+
+msgid "Focus mode height"
+msgstr "Kohdistustilan korkeus"
+
+msgid "Appearance"
+msgstr "Ulkoasu"
+
+msgid "Glowing border on the focused window"
+msgstr "Hehkuva reunus kohdistetussa ikkunassa"
+
+msgid "Shows where the keyboard is acting"
+msgstr "Näyttää, missä näppäimistö toimii"
+
+msgid "Border width"
+msgstr "Reunuksen leveys"
+
+msgid "Glow"
+msgstr "Hehku"
+
+msgid "Animation"
+msgstr "Animaatio"
+
+msgid "Resize step"
+msgstr "Koonmuutoksen askel"
+
+msgid "How much each press of Super+Alt+arrow moves an edge"
+msgstr "Kuinka paljon kukin Super+Alt+nuoli-painallus siirtää reunaa"
+
+msgid "Windows in the side column"
+msgstr "Ikkunoita sivusarakkeessa"
+
+msgid "With more windows than this, the layout becomes an even grid"
+msgstr "Tätä useammilla ikkunoilla asettelusta tulee tasainen ruudukko"
+
+msgid "Color"
+msgstr "Väri"
+
+msgid "Lilac"
+msgstr "Liila"
+
+msgid "Cyan"
+msgstr "Syaani"
+
+msgid "Custom color"
+msgstr "Mukautettu väri"
+
+msgid "Organized. Shift+arrows swap windows and Alt+arrows resize them."
+msgstr "Järjestetty. Shift+nuolet vaihtavat ikkunoiden paikkaa ja Alt+nuolet muuttavat niiden kokoa."
+
+msgid "Released: each window went back to where it was."
+msgstr "Vapautettu: jokainen ikkuna palasi paikalleen."
+
+msgid "Focus: {name}"
+msgstr "Kohdistus: {name}"
+
+msgid "{name} swapped places"
+msgstr "{name} vaihtoi paikkaa"
+
+msgid "{name} resized"
+msgstr "{name}: koko muutettu"
+
+msgid "There is no window in that direction."
+msgstr "Siihen suuntaan ei ole ikkunaa."
+
+msgid "Organize first with T (Super+T on the desktop)."
+msgstr "Järjestä ensin T:llä (Super+T työpöydällä)."
+
+msgid "Release"
+msgstr "Vapauta"
+
+msgid "Big Tiling enabled"
+msgstr "Big Tiling käytössä"
+
+msgid "Big Tiling disabled"
+msgstr "Big Tiling pois käytöstä"
+
+msgid "Could not change Big Tiling: {message}"
+msgstr "Big Tiling -laajennusta ei voitu muuttaa: {message}"
+
+msgid "Terminal"
+msgstr "Pääte"
+
+msgid "Files"
+msgstr "Tiedostot"
+
+msgid "Browser"
+msgstr "Selain"
+
+msgid "Big Tiling preview: press T, arrows, Shift+arrows or Alt+arrows"
+msgstr "Big Tiling -esikatselu: paina T, nuolia, Shift+nuolia tai Alt+nuolia"
+
+msgid "Window Tiling"
+msgstr "Ikkunoiden järjestely"
+
+msgid "%s cannot get any smaller"
+msgstr "%s ei voi pienentyä enempää"
+
+msgid "No room to resize in this direction"
+msgstr "Tähän suuntaan ei ole tilaa muuttaa kokoa"
+
+msgid "%s is not installed"
+msgstr "%s ei ole asennettu"
+
+msgid "Windows organized"
+msgstr "Ikkunat järjestetty"
+
+msgid "Windows released"
+msgstr "Ikkunat vapautettu"
+
+msgid "Organize the workspace first (Super+T)"
+msgstr "Järjestä työtila ensin (Super+T)"
+
+msgid "Window in focus mode"
+msgstr "Ikkuna kohdistustilassa"
+
+msgid "Window back in the layout"
+msgstr "Ikkuna palasi asetteluun"
