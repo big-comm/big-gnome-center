@@ -19,7 +19,7 @@ export function looksLikeMath(text) {
 
 function tokenize(text) {
     const tokens = [];
-    const s = text.replace(/×/g, '*').replace(/÷/g, '/');
+    const s = text.replaceAll('×', '*').replaceAll('÷', '/');
     let i = 0;
     while (i < s.length) {
         const ch = s[i];
@@ -33,7 +33,7 @@ function tokenize(text) {
             // "1.234,5" -> 1234.5 ; "1,5" -> 1.5 ; "1.5" -> 1.5
             if ((raw.match(/,/g) ?? []).length > 1)
                 throw new Error('bad number');
-            const normalized = raw.includes(',') ? raw.replace(/\./g, '').replace(',', '.') : raw;
+            const normalized = raw.includes(',') ? raw.replaceAll('.', '').replace(',', '.') : raw;
             if ((normalized.match(/\./g) ?? []).length > 1 || !/\d/.test(normalized))
                 throw new Error('bad number');
             tokens.push({type: 'num', value: Number.parseFloat(normalized)});
@@ -145,7 +145,13 @@ export function format(value, locale = 'en') {
     const abs = Math.abs(value);
     if (abs !== 0 && (abs >= 1e15 || abs < 1e-9)) {
         const [mantissa, exponent] = value.toExponential(9).split('e');
-        const trimmed = mantissa.replace(/\.?0+$/, '').replace('.', decimal);
+        // "1.250000000" -> "1.25"; "2.000000000" -> "2"
+        let end = mantissa.length;
+        while (mantissa.includes('.') && mantissa[end - 1] === '0')
+            end--;
+        if (mantissa[end - 1] === '.')
+            end--;
+        const trimmed = mantissa.slice(0, end).replace('.', decimal);
         return `${trimmed}e${exponent.replace('+', '')}`;
     }
     // Hide binary noise (0.1 + 0.2) where it can show.

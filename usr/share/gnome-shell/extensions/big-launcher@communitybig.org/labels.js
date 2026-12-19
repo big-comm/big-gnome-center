@@ -7,12 +7,30 @@
 const MODIFIER_NAMES = {super: 'Super', control: 'Ctrl', primary: 'Ctrl', ctrl: 'Ctrl', alt: 'Alt', shift: 'Shift'};
 const MODIFIER_ORDER = ['Super', 'Ctrl', 'Alt', 'Shift'];
 
+const byCodeUnit = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+
+// "<Super><Shift>b" -> {names: ['Super', 'Shift'], key: 'b'}: GTK writes
+// every modifier in front of the key.
+function splitAccel(accel) {
+    const text = String(accel ?? '');
+    const names = [];
+    let i = 0;
+    while (text[i] === '<') {
+        const close = text.indexOf('>', i);
+        if (close < 0)
+            break;
+        names.push(text.slice(i + 1, close));
+        i = close + 1;
+    }
+    return {names, key: text.slice(i)};
+}
+
 /** "<Super><Shift>b" -> "Super+Shift+B", as the Center shows it. */
 export function accelLabel(accel) {
-    const mods = [...String(accel).matchAll(/<([^>]+)>/g)]
-        .map(m => MODIFIER_NAMES[m[1].toLowerCase()] ?? m[1]);
+    const split = splitAccel(accel);
+    const mods = split.names.map(name => MODIFIER_NAMES[name.toLowerCase()] ?? name);
     mods.sort((a, b) => MODIFIER_ORDER.indexOf(a) - MODIFIER_ORDER.indexOf(b));
-    let key = String(accel).replace(/<[^>]+>/g, '');
+    let key = split.key;
     key = key.length === 1 ? key.toUpperCase() : ({Return: 'Enter', space: 'Space'}[key] ?? key);
     return [...new Set(mods), key].join('+');
 }
@@ -22,13 +40,12 @@ export function accelLabel(accel) {
  * Modifier names are lowercased; "primary" and "control" become "ctrl".
  */
 export function parseAccel(accel) {
-    const text = String(accel ?? '');
-    const mods = [...text.matchAll(/<([^>]+)>/g)].map(m => {
-        const name = m[1].toLowerCase();
+    const {names, key} = splitAccel(accel);
+    const mods = names.map(m => {
+        const name = m.toLowerCase();
         return name === 'control' || name === 'primary' ? 'ctrl' : name;
     });
-    const key = text.replace(/<[^>]+>/g, '');
-    return key ? {mods: [...new Set(mods)].sort(), key} : null;
+    return key ? {mods: [...new Set(mods)].sort(byCodeUnit), key} : null;
 }
 
 const ESCAPES = {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'};
@@ -44,8 +61,7 @@ export function highlightMarkup(name, highlight, color) {
     const text = String(name ?? '');
     let out = '';
     for (let i = 0; i < text.length;) {
-        const code = text.charCodeAt(i);
-        const width = code >= 0xd800 && code <= 0xdbff && i + 1 < text.length ? 2 : 1;
+        const width = text.codePointAt(i) > 0xffff ? 2 : 1;
         const safe = escape(text.slice(i, i + width));
         out += set.has(i) ? `<span foreground="${escape(String(color))}" weight="bold">${safe}</span>` : safe;
         i += width;

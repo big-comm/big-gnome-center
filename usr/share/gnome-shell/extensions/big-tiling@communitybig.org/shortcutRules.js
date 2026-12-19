@@ -21,7 +21,7 @@ export function accelKey(accel) {
 export function validShortcuts(raw) {
     const out = [];
     const used = new Set();
-    for (const id of Object.keys(raw ?? {}).sort()) {
+    for (const id of Object.keys(raw ?? {}).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))) {
         const accel = String(raw[id] ?? '').trim();
         if (!id.endsWith('.desktop') || !MODIFIER.test(accel) || !/>[^<>]+$/.test(accel))
             continue;

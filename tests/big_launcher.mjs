@@ -228,6 +228,8 @@ scenario('a result reads back as the same number, in the user\'s locale', () => 
     assert.equal(Calc.format(1234.5, 'en-US'), '1234.5');
     assert.equal(Calc.format(0.1 + 0.2, 'en-US'), '0.3');
     assert.equal(Calc.format(1e300, 'pt-BR'), '1e300');
+    assert.equal(Calc.format(1.25e20, 'pt-BR'), '1,25e20', 'trailing zeros of the mantissa go');
+    assert.equal(Calc.format(-2.5e-12, 'en-US'), '-2.5e-12');
 });
 
 // ---- labels ---------------------------------------------------------------
@@ -239,6 +241,9 @@ scenario('shortcut labels read like the Center shows them', () => {
     assert.deepEqual(Labels.parseAccel('<Super>space'), {mods: ['super'], key: 'space'});
     assert.deepEqual(Labels.parseAccel('<Control><Primary><Shift>a'), {mods: ['ctrl', 'shift'], key: 'a'});
     assert.equal(Labels.parseAccel('<Super>'), null);
+    assert.deepEqual(Labels.parseAccel('space'), {mods: [], key: 'space'});
+    assert.deepEqual(Labels.parseAccel('<Super'), {mods: [], key: '<Super'}, 'an unclosed tag is not a modifier');
+    assert.equal(Labels.accelLabel('<Super><Super>q'), 'Super+Q');
 });
 
 scenario('names are escaped and an emoji does not move the highlight', () => {

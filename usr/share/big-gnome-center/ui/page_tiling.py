@@ -10,6 +10,7 @@ only edits its GSettings and turns it on or off.
 DEVELOPER NOTE - DO NOT name any variable `_` in this file.
 """
 
+import math
 from typing import List, Optional
 
 import gi
@@ -424,7 +425,7 @@ class TilingPage(ExtensionPage):
         fmt: str,
         factor: float = 1.0,
     ) -> Adw.ActionRow:
-        is_double = factor != 1.0
+        is_double = not math.isclose(factor, 1.0)
         row = Adw.ActionRow(title=title)
         box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         box.set_valign(Gtk.Align.CENTER)

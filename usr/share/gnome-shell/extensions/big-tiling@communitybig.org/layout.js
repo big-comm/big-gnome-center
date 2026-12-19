@@ -33,9 +33,12 @@ export function normalizeWeights(weights, count) {
     return sum > 0 ? weights.map(w => w / sum) : new Array(count).fill(1 / count);
 }
 
+// A whole number from a setting; anything else counts as 0.
+const int = value => Math.trunc(Number(value)) || 0;
+
 /** The work area minus the outer gap. */
 export function innerArea(area, gapOut) {
-    const g = Math.max(0, gapOut | 0);
+    const g = Math.max(0, int(gapOut));
     return {
         x: area.x + g,
         y: area.y + g,
@@ -56,7 +59,7 @@ export function innerArea(area, gapOut) {
 export function computeRects(n, area, opts) {
     if (n <= 0)
         return [];
-    const gapIn = Math.max(0, opts.gapIn | 0);
+    const gapIn = Math.max(0, int(opts.gapIn));
     const inner = innerArea(area, opts.gapOut);
     if (n === 1)
         return [inner];
@@ -142,7 +145,7 @@ export function useGrid(n, inner, gapIn, opts) {
  * @returns {boolean}
  */
 export function isGrid(n, maxStack = 3) {
-    return n - 1 > Math.max(1, maxStack | 0);
+    return n - 1 > Math.max(1, int(maxStack));
 }
 
 /**

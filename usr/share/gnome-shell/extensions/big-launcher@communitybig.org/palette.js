@@ -115,7 +115,7 @@ export function paletteFromPixels(data, width, height, rowstride, channels) {
         w: b.w + 0.5 * (bins[(i + 1) % BINS].w + bins[(i + BINS - 1) % BINS].w),
         s: b.w ? b.s / b.w : 0,
     }));
-    const accent = smooth.reduce((best, b) => (b.w > best.w ? b : best));
+    const accent = smooth.reduce((best, b) => (b.w > best.w ? b : best), smooth[0]);
     const far = smooth
         .filter(b => hueDistance(b.h, accent.h) >= 60 && b.w > accent.w * 0.03)
         .sort((a, b) => b.w * (hueDistance(b.h, accent.h) / 180) ** 1.5 -

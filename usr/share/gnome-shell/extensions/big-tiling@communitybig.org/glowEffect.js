@@ -60,9 +60,9 @@ function setParams({width, height, pad, radius, border, glow, rgb, strength}) {
     this.queue_repaint();
 }
 
-let GlowEffect;
-if (Shell.GLSLEffect) {
-    GlowEffect = GObject.registerClass({
+// GNOME 50 has Shell.GLSLEffect; GNOME 51 removed it for Clutter.ShaderEffect.
+function glslGlowEffect() {
+    return GObject.registerClass({
         GTypeName: 'CommunityBigTilingGlowEffect',
     }, class GlowEffect extends Shell.GLSLEffect {
         constructor() {
@@ -80,8 +80,10 @@ if (Shell.GLSLEffect) {
             this.set_uniform_float(this._locations[name], 1, [value]);
         }
     });
-} else {
-    GlowEffect = GObject.registerClass({
+}
+
+function shaderGlowEffect() {
+    return GObject.registerClass({
         GTypeName: 'CommunityBigTilingGlowEffect',
     }, class GlowEffect extends Clutter.ShaderEffect {
         vfunc_get_static_snippet() {
@@ -93,10 +95,10 @@ if (Shell.GLSLEffect) {
         // GJS sends a whole number as an int; the shader's uniforms are
         // floats, so a tiny fraction keeps the value a float.
         _setUniform(name, value) {
-            this.set_uniform_value(name, parseFloat(value) + 1e-6);
+            this.set_uniform_value(name, Number.parseFloat(value) + 1e-6);
         }
     });
 }
-GlowEffect.prototype.setParams = setParams;
 
-export {GlowEffect};
+export const GlowEffect = Shell.GLSLEffect ? glslGlowEffect() : shaderGlowEffect();
+GlowEffect.prototype.setParams = setParams;
