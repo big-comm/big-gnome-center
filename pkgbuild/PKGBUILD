@@ -120,6 +120,12 @@ package() {
     glib-compile-schemas \
         "${pkgdir}/usr/share/gnome-shell/extensions/big-tiling@communitybig.org/schemas"
 
+    install -Dm644 \
+        "${pkgsrc}/usr/share/gnome-shell/extensions/big-launcher@communitybig.org/schemas/org.communitybig.big-launcher.gschema.xml" \
+        "${pkgdir}/usr/share/glib-2.0/schemas/org.communitybig.big-launcher.gschema.xml"
+    glib-compile-schemas \
+        "${pkgdir}/usr/share/gnome-shell/extensions/big-launcher@communitybig.org/schemas"
+
     glib-compile-schemas \
         "${pkgdir}/usr/share/gnome-shell/extensions/community-dock@communitybig.org/schemas"
 
@@ -150,6 +156,9 @@ package() {
     install -Dm644 \
         "${pkgsrc}/usr/share/gnome-shell/extensions/big-tiling@communitybig.org/COPYING" \
         "${pkgdir}/usr/share/licenses/${pkgname}/big-tiling-GPL-3.0.txt"
+    install -Dm644 \
+        "${pkgsrc}/usr/share/gnome-shell/extensions/big-launcher@communitybig.org/COPYING" \
+        "${pkgdir}/usr/share/licenses/${pkgname}/big-launcher-GPL-3.0.txt"
 
     # Install documentation if present
     if [ -f "${pkgsrc}/README.md" ]; then

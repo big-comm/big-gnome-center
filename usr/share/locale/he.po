@@ -2343,6 +2343,75 @@ msgstr "כבר בשימוש על ידי: {what}"
 msgid "Free. Press Enter or Save."
 msgstr "פנוי. הקש Enter או שמור."
 
+msgid "Install or update Big Gnome Center to make Big Launcher settings available."
+msgstr "התקן או עדכן את Big Gnome Center כדי שההגדרות של Big Launcher יהיו זמינות."
+
+msgid "Launcher"
+msgstr "משגר"
+
+msgid "Open apps, run commands and do quick math without leaving the keyboard"
+msgstr "פתח יישומים, הרץ פקודות ובצע חישובים מהירים בלי לעזוב את המקלדת"
+
+msgid "While it is on, Super+Space opens the launcher; Shift+Super+Space still switches the keyboard layout."
+msgstr "כשהוא מופעל, Super+Space פותח את המשגר; Shift+Super+Space עדיין מחליף את פריסת המקלדת."
+
+msgid "Enable Big Launcher"
+msgstr "הפעל את Big Launcher"
+
+msgid "Built into GNOME Shell: no extra process, opens instantly"
+msgstr "מובנה ב-GNOME Shell: ללא תהליך נוסף, נפתח מיד"
+
+msgid "Open the launcher"
+msgstr "פתח את המשגר"
+
+msgid "Search"
+msgstr "חיפוש"
+
+msgid "Commands"
+msgstr "פקודות"
+
+msgid "Organize windows, lock, log out, power and settings panels"
+msgstr "סידור חלונות, נעילה, התנתקות, כיבוי ולוחות הגדרות"
+
+msgid "Calculator"
+msgstr "מחשבון"
+
+msgid "Type 2+2 to see the result; Enter copies it"
+msgstr "הקלד 2+2 כדי לראות את התוצאה; Enter מעתיק אותה"
+
+msgid "Lines shown"
+msgstr "שורות מוצגות"
+
+msgid "The other results scroll with the arrow keys"
+msgstr "שאר התוצאות נגללות באמצעות מקשי החצים"
+
+msgid "Look"
+msgstr "מראה"
+
+msgid "Read again whenever the wallpaper changes"
+msgstr "נקראים מחדש בכל פעם שתמונת הרקע משתנה"
+
+msgid "From the wallpaper"
+msgstr "מתמונת הרקע"
+
+msgid "From the window tiling glow"
+msgstr "מהזוהר של סידור החלונות"
+
+msgid "Cursor trail"
+msgstr "שובל הסמן"
+
+msgid "The selection and the text cursor leave a short glowing trail as they move"
+msgstr "הבחירה וסמן הטקסט משאירים שובל זוהר קצר בזמן התנועה"
+
+msgid "Big Launcher enabled"
+msgstr "Big Launcher מופעל"
+
+msgid "Big Launcher disabled"
+msgstr "Big Launcher מושבת"
+
+msgid "Could not change Big Launcher: {message}"
+msgstr "לא ניתן לשנות את Big Launcher: {message}"
+
 msgid "Install or update Big Gnome Center to make Big Tiling settings available."
 msgstr "התקן או עדכן את Big Gnome Center כדי שההגדרות של Big Tiling יהיו זמינות."
 
@@ -2603,3 +2672,99 @@ msgstr "חלון במצב מיקוד"
 
 msgid "Window back in the layout"
 msgstr "החלון חזר לפריסה"
+
+msgid "apps, windows, commands, math"
+msgstr "יישומים, חלונות, פקודות, חישובים"
+
+msgid "nothing found"
+msgstr "לא נמצא דבר"
+
+msgid "enter copies"
+msgstr "enter מעתיק"
+
+msgid "workspace %d"
+msgstr "סביבת עבודה %d"
+
+msgid "Organize or release windows"
+msgstr "סדר או שחרר חלונות"
+
+msgid "command"
+msgstr "פקודה"
+
+msgid "tiling;windows;organize"
+msgstr "חלונות;סידור;ריצוף;tiling"
+
+msgid "Lock screen"
+msgstr "נעל את המסך"
+
+msgid "lock;screen"
+msgstr "נעילה;מסך"
+
+msgid "Log out"
+msgstr "התנתק"
+
+msgid "log out;session;leave"
+msgstr "התנתקות;הפעלה;יציאה"
+
+msgid "Suspend"
+msgstr "השהה"
+
+msgid "suspend;sleep"
+msgstr "השהיה;שינה"
+
+msgid "Restart"
+msgstr "הפעל מחדש"
+
+msgid "restart;reboot"
+msgstr "הפעלה מחדש;אתחול"
+
+msgid "Power off"
+msgstr "כבה"
+
+msgid "power off;shut down"
+msgstr "כיבוי;כבה"
+
+msgid "Take a screenshot"
+msgstr "צלם את המסך"
+
+msgid "screenshot;capture"
+msgstr "צילום מסך;לכידה"
+
+msgid "settings"
+msgstr "הגדרות"
+
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+msgid "network;internet"
+msgstr "רשת;אינטרנט"
+
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+msgid "headphones;devices"
+msgstr "אוזניות;התקנים"
+
+msgid "Sound"
+msgstr "צליל"
+
+msgid "sound;audio;volume"
+msgstr "צליל;שמע;אודיו;עוצמה"
+
+msgid "Displays"
+msgstr "צגים"
+
+msgid "screen;monitor;resolution"
+msgstr "מסך;צג;רזולוציה"
+
+msgid "Power"
+msgstr "צריכת חשמל"
+
+msgid "power;battery"
+msgstr "חשמל;סוללה"
+
+msgid "Keyboard"
+msgstr "מקלדת"
+
+msgid "keyboard;shortcuts"
+msgstr "מקלדת;קיצורים"

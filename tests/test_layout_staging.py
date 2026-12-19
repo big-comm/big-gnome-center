@@ -177,17 +177,18 @@ def test_restored_backup_says_when_it_applies(staged):
         assert toasts == ["Backup restored"] and restored == [True]
 
 
-def test_staged_layout_keeps_big_tiling(monkeypatch, tmp_path):
-    """A layout applied at the next login leaves Big Tiling and its settings as they were."""
+def test_staged_layout_keeps_big_tiling_and_big_launcher(monkeypatch, tmp_path):
+    """A layout applied at the next login leaves both extensions and their settings as they were."""
     import layout_applier
     from layout_applier import LayoutApplier
 
-    tiling = "big-tiling@communitybig.org"
+    tiling, launcher = "big-tiling@communitybig.org", "big-launcher@communitybig.org"
     current = tmp_path / "settings.gnome"
     current.write_text(
         "[org/gnome/shell]\n"
-        f"enabled-extensions=['{tiling}', 'dock@x']\n\n"
-        "[org/communitybig/big-tiling]\ndefault-mode='tiled'\n",
+        f"enabled-extensions=['{tiling}', '{launcher}', 'dock@x']\n\n"
+        "[org/communitybig/big-tiling]\ndefault-mode='tiled'\n\n"
+        "[org/communitybig/big-launcher]\ncolor-source='wallpaper'\n",
         encoding="utf-8",
     )
     monkeypatch.setattr(layout_applier, "SETTINGS_GNOME", current)
@@ -195,12 +196,13 @@ def test_staged_layout_keeps_big_tiling(monkeypatch, tmp_path):
 
     target = "[org/gnome/shell]\nenabled-extensions=['other-dock@x']\n"
     target = LayoutApplier._preserve_layout_independent_settings(target)
-    target = LayoutApplier._inject_helper_uuid(target, [tiling, "dock@x"])
+    target = LayoutApplier._inject_helper_uuid(target, [tiling, launcher, "dock@x"])
     merged = LayoutApplier._dconf_dump_values(
         LayoutApplier._merge_staged_layout(current.read_text(encoding="utf-8"), target)
     )
 
     enabled = LayoutApplier._string_list(merged["/org/gnome/shell/enabled-extensions"])
-    assert tiling in enabled
+    assert tiling in enabled and launcher in enabled
     assert "dock@x" not in enabled
     assert merged["/org/communitybig/big-tiling/default-mode"] == "'tiled'"
+    assert merged["/org/communitybig/big-launcher/color-source"] == "'wallpaper'"

@@ -2361,6 +2361,75 @@ msgstr "Zaten kullanan: {what}"
 msgid "Free. Press Enter or Save."
 msgstr "Uygun. Enter'a veya Kaydet'e basın."
 
+msgid "Install or update Big Gnome Center to make Big Launcher settings available."
+msgstr "Big Launcher ayarlarını kullanılabilir hale getirmek için Big Gnome Center'ı kurun veya güncelleyin."
+
+msgid "Launcher"
+msgstr "Başlatıcı"
+
+msgid "Open apps, run commands and do quick math without leaving the keyboard"
+msgstr "Klavyeden ayrılmadan uygulama açın, komut çalıştırın ve hızlı hesap yapın"
+
+msgid "While it is on, Super+Space opens the launcher; Shift+Super+Space still switches the keyboard layout."
+msgstr "Etkinken Super+Space başlatıcıyı açar; Shift+Super+Space yine klavye düzenini değiştirir."
+
+msgid "Enable Big Launcher"
+msgstr "Big Launcher'ı etkinleştir"
+
+msgid "Built into GNOME Shell: no extra process, opens instantly"
+msgstr "GNOME Shell'e yerleşik: ek işlem yok, anında açılır"
+
+msgid "Open the launcher"
+msgstr "Başlatıcıyı aç"
+
+msgid "Search"
+msgstr "Arama"
+
+msgid "Commands"
+msgstr "Komutlar"
+
+msgid "Organize windows, lock, log out, power and settings panels"
+msgstr "Pencereleri düzenleme, kilitleme, oturumu kapatma, güç ve ayar panelleri"
+
+msgid "Calculator"
+msgstr "Hesap makinesi"
+
+msgid "Type 2+2 to see the result; Enter copies it"
+msgstr "Sonucu görmek için 2+2 yazın; Enter kopyalar"
+
+msgid "Lines shown"
+msgstr "Gösterilen satırlar"
+
+msgid "The other results scroll with the arrow keys"
+msgstr "Diğer sonuçlar ok tuşlarıyla kaydırılır"
+
+msgid "Look"
+msgstr "Görünüm"
+
+msgid "Read again whenever the wallpaper changes"
+msgstr "Duvar kâğıdı her değiştiğinde yeniden okunur"
+
+msgid "From the wallpaper"
+msgstr "Duvar kâğıdından"
+
+msgid "From the window tiling glow"
+msgstr "Pencere düzenleme parıltısından"
+
+msgid "Cursor trail"
+msgstr "İmleç izi"
+
+msgid "The selection and the text cursor leave a short glowing trail as they move"
+msgstr "Seçim ve metin imleci hareket ederken kısa, parlayan bir iz bırakır"
+
+msgid "Big Launcher enabled"
+msgstr "Big Launcher etkin"
+
+msgid "Big Launcher disabled"
+msgstr "Big Launcher devre dışı"
+
+msgid "Could not change Big Launcher: {message}"
+msgstr "Big Launcher değiştirilemedi: {message}"
+
 msgid "Install or update Big Gnome Center to make Big Tiling settings available."
 msgstr "Big Tiling ayarlarını kullanılabilir hale getirmek için Big Gnome Center'ı kurun veya güncelleyin."
 
@@ -2621,3 +2690,99 @@ msgstr "Pencere odak modunda"
 
 msgid "Window back in the layout"
 msgstr "Pencere düzene geri döndü"
+
+msgid "apps, windows, commands, math"
+msgstr "uygulamalar, pencereler, komutlar, hesap"
+
+msgid "nothing found"
+msgstr "hiçbir şey bulunamadı"
+
+msgid "enter copies"
+msgstr "enter kopyalar"
+
+msgid "workspace %d"
+msgstr "çalışma alanı %d"
+
+msgid "Organize or release windows"
+msgstr "Pencereleri düzenle veya serbest bırak"
+
+msgid "command"
+msgstr "komut"
+
+msgid "tiling;windows;organize"
+msgstr "döşeme;pencereler;düzenle"
+
+msgid "Lock screen"
+msgstr "Ekranı kilitle"
+
+msgid "lock;screen"
+msgstr "kilitle;ekran"
+
+msgid "Log out"
+msgstr "Oturumu kapat"
+
+msgid "log out;session;leave"
+msgstr "oturumu kapat;oturum;çıkış"
+
+msgid "Suspend"
+msgstr "Askıya al"
+
+msgid "suspend;sleep"
+msgstr "askıya al;uyku"
+
+msgid "Restart"
+msgstr "Yeniden başlat"
+
+msgid "restart;reboot"
+msgstr "yeniden başlat;yeniden başlatma"
+
+msgid "Power off"
+msgstr "Kapat"
+
+msgid "power off;shut down"
+msgstr "kapat;kapatma;güç"
+
+msgid "Take a screenshot"
+msgstr "Ekran görüntüsü al"
+
+msgid "screenshot;capture"
+msgstr "ekran görüntüsü;yakala"
+
+msgid "settings"
+msgstr "ayarlar"
+
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+msgid "network;internet"
+msgstr "ağ;internet"
+
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+msgid "headphones;devices"
+msgstr "kulaklık;aygıtlar"
+
+msgid "Sound"
+msgstr "Ses"
+
+msgid "sound;audio;volume"
+msgstr "ses;ses düzeyi"
+
+msgid "Displays"
+msgstr "Ekranlar"
+
+msgid "screen;monitor;resolution"
+msgstr "ekran;monitör;çözünürlük"
+
+msgid "Power"
+msgstr "Güç"
+
+msgid "power;battery"
+msgstr "güç;pil"
+
+msgid "Keyboard"
+msgstr "Klavye"
+
+msgid "keyboard;shortcuts"
+msgstr "klavye;kısayollar"

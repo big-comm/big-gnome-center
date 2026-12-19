@@ -1,0 +1,14 @@
+{
+  "uuid": "big-launcher@communitybig.org",
+  "name": "Big Launcher",
+  "description": "Keyboard launcher built into GNOME Shell: Super+Space finds apps, commands and quick calculations.",
+  "settings-schema": "org.communitybig.big-launcher",
+  "gettext-domain": "big-gnome-center",
+  "shell-version": [
+    "50",
+    "51"
+  ],
+  "version": 1,
+  "url": "https://github.com/big-comm/big-gnome-center",
+  "version-name": "1.0"
+}

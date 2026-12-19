@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
-"""Big Tiling modules, run in node: layout math, shortcuts, drag snapping
-and workspaces (on a fake GNOME)."""
+"""Big Tiling and Big Launcher modules, run in node: layout math, shortcuts,
+drag snapping, workspaces (on a fake GNOME), matching, palette and calculator."""
 
 import re
 import shutil
@@ -16,6 +16,7 @@ SCRIPTS = (
     "big_tiling_shortcuts.mjs",
     "big_tiling_snap.mjs",
     "big_tiling_workspaces.mjs",
+    "big_launcher.mjs",
 )
 
 

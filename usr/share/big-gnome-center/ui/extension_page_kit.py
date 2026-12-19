@@ -2,8 +2,8 @@
 """
 ui/extension_page_kit.py — pieces shared by the pages of bundled extensions.
 
-Bundled extensions keep their behavior in GNOME Shell; their pages here
-edit the extension's GSettings and show its keys as keycaps.
+Big Tiling and Big Launcher keep their behavior in GNOME Shell; their pages
+here edit the extension's GSettings and show its keys as keycaps.
 
 DEVELOPER NOTE - DO NOT name any variable `_` in this file.
 """

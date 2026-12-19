@@ -2394,6 +2394,75 @@ msgstr "Χρησιμοποιείται ήδη από: {what}"
 msgid "Free. Press Enter or Save."
 msgstr "Διαθέσιμη. Πατήστε Enter ή Αποθήκευση."
 
+msgid "Install or update Big Gnome Center to make Big Launcher settings available."
+msgstr "Εγκαταστήστε ή ενημερώστε το Big Gnome Center για να γίνουν διαθέσιμες οι ρυθμίσεις του Big Launcher."
+
+msgid "Launcher"
+msgstr "Εκκινητής"
+
+msgid "Open apps, run commands and do quick math without leaving the keyboard"
+msgstr "Ανοίξτε εφαρμογές, εκτελέστε εντολές και κάντε γρήγορους υπολογισμούς χωρίς να αφήσετε το πληκτρολόγιο"
+
+msgid "While it is on, Super+Space opens the launcher; Shift+Super+Space still switches the keyboard layout."
+msgstr "Όσο είναι ενεργό, το Super+Space ανοίγει τον εκκινητή· το Shift+Super+Space εξακολουθεί να αλλάζει τη διάταξη πληκτρολογίου."
+
+msgid "Enable Big Launcher"
+msgstr "Ενεργοποίηση του Big Launcher"
+
+msgid "Built into GNOME Shell: no extra process, opens instantly"
+msgstr "Ενσωματωμένο στο GNOME Shell: χωρίς επιπλέον διεργασία, ανοίγει αμέσως"
+
+msgid "Open the launcher"
+msgstr "Άνοιγμα του εκκινητή"
+
+msgid "Search"
+msgstr "Αναζήτηση"
+
+msgid "Commands"
+msgstr "Εντολές"
+
+msgid "Organize windows, lock, log out, power and settings panels"
+msgstr "Οργάνωση παραθύρων, κλείδωμα, αποσύνδεση, ενέργεια και πίνακες ρυθμίσεων"
+
+msgid "Calculator"
+msgstr "Αριθμομηχανή"
+
+msgid "Type 2+2 to see the result; Enter copies it"
+msgstr "Πληκτρολογήστε 2+2 για να δείτε το αποτέλεσμα· το Enter το αντιγράφει"
+
+msgid "Lines shown"
+msgstr "Εμφανιζόμενες γραμμές"
+
+msgid "The other results scroll with the arrow keys"
+msgstr "Τα υπόλοιπα αποτελέσματα κυλούν με τα βέλη"
+
+msgid "Look"
+msgstr "Εμφάνιση"
+
+msgid "Read again whenever the wallpaper changes"
+msgstr "Διαβάζονται ξανά κάθε φορά που αλλάζει η ταπετσαρία"
+
+msgid "From the wallpaper"
+msgstr "Από την ταπετσαρία"
+
+msgid "From the window tiling glow"
+msgstr "Από τη λάμψη της οργάνωσης παραθύρων"
+
+msgid "Cursor trail"
+msgstr "Ίχνος δρομέα"
+
+msgid "The selection and the text cursor leave a short glowing trail as they move"
+msgstr "Η επιλογή και ο δρομέας κειμένου αφήνουν ένα σύντομο φωτεινό ίχνος καθώς κινούνται"
+
+msgid "Big Launcher enabled"
+msgstr "Το Big Launcher ενεργοποιήθηκε"
+
+msgid "Big Launcher disabled"
+msgstr "Το Big Launcher απενεργοποιήθηκε"
+
+msgid "Could not change Big Launcher: {message}"
+msgstr "Δεν ήταν δυνατή η αλλαγή του Big Launcher: {message}"
+
 msgid "Install or update Big Gnome Center to make Big Tiling settings available."
 msgstr "Εγκαταστήστε ή ενημερώστε το Big Gnome Center για να γίνουν διαθέσιμες οι ρυθμίσεις του Big Tiling."
 
@@ -2654,3 +2723,99 @@ msgstr "Παράθυρο σε λειτουργία εστίασης"
 
 msgid "Window back in the layout"
 msgstr "Το παράθυρο επέστρεψε στη διάταξη"
+
+msgid "apps, windows, commands, math"
+msgstr "εφαρμογές, παράθυρα, εντολές, υπολογισμοί"
+
+msgid "nothing found"
+msgstr "δεν βρέθηκε τίποτα"
+
+msgid "enter copies"
+msgstr "enter: αντιγραφή"
+
+msgid "workspace %d"
+msgstr "χώρος %d"
+
+msgid "Organize or release windows"
+msgstr "Οργάνωση ή αποδέσμευση παραθύρων"
+
+msgid "command"
+msgstr "εντολή"
+
+msgid "tiling;windows;organize"
+msgstr "παράθεση;παράθυρα;οργάνωση;tiling"
+
+msgid "Lock screen"
+msgstr "Κλείδωμα οθόνης"
+
+msgid "lock;screen"
+msgstr "κλείδωμα;οθόνη"
+
+msgid "Log out"
+msgstr "Αποσύνδεση"
+
+msgid "log out;session;leave"
+msgstr "αποσύνδεση;συνεδρία;έξοδος"
+
+msgid "Suspend"
+msgstr "Αναστολή"
+
+msgid "suspend;sleep"
+msgstr "αναστολή;ύπνος"
+
+msgid "Restart"
+msgstr "Επανεκκίνηση"
+
+msgid "restart;reboot"
+msgstr "επανεκκίνηση"
+
+msgid "Power off"
+msgstr "Τερματισμός λειτουργίας"
+
+msgid "power off;shut down"
+msgstr "τερματισμός;σβήσιμο"
+
+msgid "Take a screenshot"
+msgstr "Λήψη στιγμιότυπου οθόνης"
+
+msgid "screenshot;capture"
+msgstr "στιγμιότυπο;λήψη;οθόνη"
+
+msgid "settings"
+msgstr "ρυθμίσεις"
+
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+msgid "network;internet"
+msgstr "δίκτυο;διαδίκτυο;internet"
+
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+msgid "headphones;devices"
+msgstr "ακουστικά;συσκευές"
+
+msgid "Sound"
+msgstr "Ήχος"
+
+msgid "sound;audio;volume"
+msgstr "ήχος;ένταση;audio"
+
+msgid "Displays"
+msgstr "Οθόνες"
+
+msgid "screen;monitor;resolution"
+msgstr "οθόνη;μόνιτορ;ανάλυση"
+
+msgid "Power"
+msgstr "Ενέργεια"
+
+msgid "power;battery"
+msgstr "ενέργεια;μπαταρία"
+
+msgid "Keyboard"
+msgstr "Πληκτρολόγιο"
+
+msgid "keyboard;shortcuts"
+msgstr "πληκτρολόγιο;συντομεύσεις"

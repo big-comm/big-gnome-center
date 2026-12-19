@@ -2363,6 +2363,75 @@ msgstr "Används redan av: {what}"
 msgid "Free. Press Enter or Save."
 msgstr "Ledigt. Tryck på Enter eller Spara."
 
+msgid "Install or update Big Gnome Center to make Big Launcher settings available."
+msgstr "Installera eller uppdatera Big Gnome Center för att göra inställningarna för Big Launcher tillgängliga."
+
+msgid "Launcher"
+msgstr "Startare"
+
+msgid "Open apps, run commands and do quick math without leaving the keyboard"
+msgstr "Öppna program, kör kommandon och räkna snabbt utan att lämna tangentbordet"
+
+msgid "While it is on, Super+Space opens the launcher; Shift+Super+Space still switches the keyboard layout."
+msgstr "När den är på öppnar Super+Space startaren; Shift+Super+Space byter fortfarande tangentbordslayout."
+
+msgid "Enable Big Launcher"
+msgstr "Aktivera Big Launcher"
+
+msgid "Built into GNOME Shell: no extra process, opens instantly"
+msgstr "Inbyggd i GNOME Shell: ingen extra process, öppnas direkt"
+
+msgid "Open the launcher"
+msgstr "Öppna startaren"
+
+msgid "Search"
+msgstr "Sök"
+
+msgid "Commands"
+msgstr "Kommandon"
+
+msgid "Organize windows, lock, log out, power and settings panels"
+msgstr "Ordna fönster, låsa, logga ut, ström och inställningspaneler"
+
+msgid "Calculator"
+msgstr "Kalkylator"
+
+msgid "Type 2+2 to see the result; Enter copies it"
+msgstr "Skriv 2+2 för att se resultatet; Enter kopierar det"
+
+msgid "Lines shown"
+msgstr "Antal rader"
+
+msgid "The other results scroll with the arrow keys"
+msgstr "Övriga resultat rullas med piltangenterna"
+
+msgid "Look"
+msgstr "Utseende"
+
+msgid "Read again whenever the wallpaper changes"
+msgstr "Läses in igen varje gång skrivbordsbakgrunden ändras"
+
+msgid "From the wallpaper"
+msgstr "Från skrivbordsbakgrunden"
+
+msgid "From the window tiling glow"
+msgstr "Från fönsterordningens sken"
+
+msgid "Cursor trail"
+msgstr "Markörspår"
+
+msgid "The selection and the text cursor leave a short glowing trail as they move"
+msgstr "Markeringen och textmarkören lämnar ett kort lysande spår när de rör sig"
+
+msgid "Big Launcher enabled"
+msgstr "Big Launcher aktiverad"
+
+msgid "Big Launcher disabled"
+msgstr "Big Launcher inaktiverad"
+
+msgid "Could not change Big Launcher: {message}"
+msgstr "Kunde inte ändra Big Launcher: {message}"
+
 msgid "Install or update Big Gnome Center to make Big Tiling settings available."
 msgstr "Installera eller uppdatera Big Gnome Center för att göra inställningarna för Big Tiling tillgängliga."
 
@@ -2623,3 +2692,99 @@ msgstr "Fönster i fokusläge"
 
 msgid "Window back in the layout"
 msgstr "Fönster tillbaka i layouten"
+
+msgid "apps, windows, commands, math"
+msgstr "program, fönster, kommandon, räkning"
+
+msgid "nothing found"
+msgstr "inget hittades"
+
+msgid "enter copies"
+msgstr "enter kopierar"
+
+msgid "workspace %d"
+msgstr "arbetsyta %d"
+
+msgid "Organize or release windows"
+msgstr "Ordna eller släpp fönster"
+
+msgid "command"
+msgstr "kommando"
+
+msgid "tiling;windows;organize"
+msgstr "ordna;fönster;placera;sida vid sida"
+
+msgid "Lock screen"
+msgstr "Lås skärmen"
+
+msgid "lock;screen"
+msgstr "lås;skärm"
+
+msgid "Log out"
+msgstr "Logga ut"
+
+msgid "log out;session;leave"
+msgstr "logga ut;session;lämna"
+
+msgid "Suspend"
+msgstr "Vänteläge"
+
+msgid "suspend;sleep"
+msgstr "vänteläge;vila;sov"
+
+msgid "Restart"
+msgstr "Starta om"
+
+msgid "restart;reboot"
+msgstr "starta om;omstart"
+
+msgid "Power off"
+msgstr "Stäng av"
+
+msgid "power off;shut down"
+msgstr "stäng av;avstängning"
+
+msgid "Take a screenshot"
+msgstr "Ta en skärmbild"
+
+msgid "screenshot;capture"
+msgstr "skärmbild;skärmdump;fånga"
+
+msgid "settings"
+msgstr "inställningar"
+
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+msgid "network;internet"
+msgstr "nätverk;internet"
+
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+msgid "headphones;devices"
+msgstr "hörlurar;enheter"
+
+msgid "Sound"
+msgstr "Ljud"
+
+msgid "sound;audio;volume"
+msgstr "ljud;volym"
+
+msgid "Displays"
+msgstr "Skärmar"
+
+msgid "screen;monitor;resolution"
+msgstr "skärm;bildskärm;upplösning"
+
+msgid "Power"
+msgstr "Ström"
+
+msgid "power;battery"
+msgstr "ström;batteri"
+
+msgid "Keyboard"
+msgstr "Tangentbord"
+
+msgid "keyboard;shortcuts"
+msgstr "tangentbord;kortkommandon"

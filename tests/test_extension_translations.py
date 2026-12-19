@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""The bundled extensions' own strings are in the template too.
+"""Big Tiling's and Big Launcher's own strings are in the template too.
 
 test_translations.py reads the Python sources only; these extensions are
 JavaScript and use the same gettext domain.
@@ -18,7 +18,7 @@ EXTENSIONS = ROOT / "usr/share/gnome-shell/extensions"
 pytestmark = pytest.mark.skipif(shutil.which("msgcmp") is None, reason="gettext tools are required")
 
 
-@pytest.mark.parametrize("uuid", ["big-tiling@communitybig.org"])
+@pytest.mark.parametrize("uuid", ["big-tiling@communitybig.org", "big-launcher@communitybig.org"])
 def test_extension_strings_are_in_the_template(uuid, tmp_path):
     sources = sorted(str(path) for path in (EXTENSIONS / uuid).glob("*.js"))
     extracted = tmp_path / "extracted.pot"

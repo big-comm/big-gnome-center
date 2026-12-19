@@ -2360,6 +2360,75 @@ msgstr "Već koristi: {what}"
 msgid "Free. Press Enter or Save."
 msgstr "Slobodno. Pritisnite Enter ili Spremi."
 
+msgid "Install or update Big Gnome Center to make Big Launcher settings available."
+msgstr "Instalirajte ili ažurirajte Big Gnome Center kako bi postavke za Big Launcher bile dostupne."
+
+msgid "Launcher"
+msgstr "Pokretač"
+
+msgid "Open apps, run commands and do quick math without leaving the keyboard"
+msgstr "Otvarajte aplikacije, pokrećite naredbe i brzo računajte bez odvajanja ruku od tipkovnice"
+
+msgid "While it is on, Super+Space opens the launcher; Shift+Super+Space still switches the keyboard layout."
+msgstr "Dok je uključen, Super+Space otvara pokretač; Shift+Super+Space i dalje mijenja raspored tipkovnice."
+
+msgid "Enable Big Launcher"
+msgstr "Omogući Big Launcher"
+
+msgid "Built into GNOME Shell: no extra process, opens instantly"
+msgstr "Ugrađen u GNOME Shell: bez dodatnog procesa, otvara se odmah"
+
+msgid "Open the launcher"
+msgstr "Otvori pokretač"
+
+msgid "Search"
+msgstr "Pretraživanje"
+
+msgid "Commands"
+msgstr "Naredbe"
+
+msgid "Organize windows, lock, log out, power and settings panels"
+msgstr "Slaganje prozora, zaključavanje, odjava, napajanje i ploče postavki"
+
+msgid "Calculator"
+msgstr "Kalkulator"
+
+msgid "Type 2+2 to see the result; Enter copies it"
+msgstr "Upišite 2+2 za prikaz rezultata; Enter ga kopira"
+
+msgid "Lines shown"
+msgstr "Prikazani retci"
+
+msgid "The other results scroll with the arrow keys"
+msgstr "Ostali rezultati pomiču se tipkama sa strelicama"
+
+msgid "Look"
+msgstr "Izgled"
+
+msgid "Read again whenever the wallpaper changes"
+msgstr "Ponovno se očitavaju pri svakoj promjeni pozadine"
+
+msgid "From the wallpaper"
+msgstr "Iz pozadine"
+
+msgid "From the window tiling glow"
+msgstr "Iz sjaja slaganja prozora"
+
+msgid "Cursor trail"
+msgstr "Trag pokazivača"
+
+msgid "The selection and the text cursor leave a short glowing trail as they move"
+msgstr "Odabir i pokazivač teksta pri kretanju ostavljaju kratak svjetleći trag"
+
+msgid "Big Launcher enabled"
+msgstr "Big Launcher omogućen"
+
+msgid "Big Launcher disabled"
+msgstr "Big Launcher onemogućen"
+
+msgid "Could not change Big Launcher: {message}"
+msgstr "Nije moguće promijeniti Big Launcher: {message}"
+
 msgid "Install or update Big Gnome Center to make Big Tiling settings available."
 msgstr "Instalirajte ili ažurirajte Big Gnome Center kako bi postavke za Big Tiling bile dostupne."
 
@@ -2620,3 +2689,99 @@ msgstr "Prozor u načinu fokusa"
 
 msgid "Window back in the layout"
 msgstr "Prozor ponovno u rasporedu"
+
+msgid "apps, windows, commands, math"
+msgstr "aplikacije, prozori, naredbe, računanje"
+
+msgid "nothing found"
+msgstr "ništa nije pronađeno"
+
+msgid "enter copies"
+msgstr "enter kopira"
+
+msgid "workspace %d"
+msgstr "radni prostor %d"
+
+msgid "Organize or release windows"
+msgstr "Složi ili otpusti prozore"
+
+msgid "command"
+msgstr "naredba"
+
+msgid "tiling;windows;organize"
+msgstr "slaganje;prozori;organizacija;tiling"
+
+msgid "Lock screen"
+msgstr "Zaključaj zaslon"
+
+msgid "lock;screen"
+msgstr "zaključaj;zaslon"
+
+msgid "Log out"
+msgstr "Odjavi se"
+
+msgid "log out;session;leave"
+msgstr "odjava;sesija;izlaz"
+
+msgid "Suspend"
+msgstr "Obustavi"
+
+msgid "suspend;sleep"
+msgstr "obustava;spavanje;pripravnost"
+
+msgid "Restart"
+msgstr "Ponovno pokreni"
+
+msgid "restart;reboot"
+msgstr "ponovno pokretanje;restart"
+
+msgid "Power off"
+msgstr "Isključi"
+
+msgid "power off;shut down"
+msgstr "isključi;gašenje"
+
+msgid "Take a screenshot"
+msgstr "Snimi zaslon"
+
+msgid "screenshot;capture"
+msgstr "snimka zaslona;snimanje"
+
+msgid "settings"
+msgstr "postavke"
+
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+msgid "network;internet"
+msgstr "mreža;internet"
+
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+msgid "headphones;devices"
+msgstr "slušalice;uređaji"
+
+msgid "Sound"
+msgstr "Zvuk"
+
+msgid "sound;audio;volume"
+msgstr "zvuk;audio;glasnoća"
+
+msgid "Displays"
+msgstr "Zasloni"
+
+msgid "screen;monitor;resolution"
+msgstr "zaslon;monitor;razlučivost"
+
+msgid "Power"
+msgstr "Napajanje"
+
+msgid "power;battery"
+msgstr "napajanje;baterija"
+
+msgid "Keyboard"
+msgstr "Tipkovnica"
+
+msgid "keyboard;shortcuts"
+msgstr "tipkovnica;prečaci"

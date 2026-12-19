@@ -2358,6 +2358,75 @@ msgstr "Už používa: {what}"
 msgid "Free. Press Enter or Save."
 msgstr "Voľné. Stlačte Enter alebo Uložiť."
 
+msgid "Install or update Big Gnome Center to make Big Launcher settings available."
+msgstr "Nainštalujte alebo aktualizujte Big Gnome Center, aby boli dostupné nastavenia Big Launcher."
+
+msgid "Launcher"
+msgstr "Spúšťač"
+
+msgid "Open apps, run commands and do quick math without leaving the keyboard"
+msgstr "Otvárajte aplikácie, spúšťajte príkazy a rýchlo počítajte bez toho, aby ste pustili klávesnicu"
+
+msgid "While it is on, Super+Space opens the launcher; Shift+Super+Space still switches the keyboard layout."
+msgstr "Kým je zapnutý, Super+Space otvára spúšťač; Shift+Super+Space naďalej prepína rozloženie klávesnice."
+
+msgid "Enable Big Launcher"
+msgstr "Povoliť Big Launcher"
+
+msgid "Built into GNOME Shell: no extra process, opens instantly"
+msgstr "Zabudovaný v GNOME Shell: žiadny ďalší proces, otvorí sa okamžite"
+
+msgid "Open the launcher"
+msgstr "Otvoriť spúšťač"
+
+msgid "Search"
+msgstr "Hľadanie"
+
+msgid "Commands"
+msgstr "Príkazy"
+
+msgid "Organize windows, lock, log out, power and settings panels"
+msgstr "Usporiadanie okien, zamknutie, odhlásenie, napájanie a panely nastavení"
+
+msgid "Calculator"
+msgstr "Kalkulačka"
+
+msgid "Type 2+2 to see the result; Enter copies it"
+msgstr "Napíšte 2+2 a uvidíte výsledok; Enter ho skopíruje"
+
+msgid "Lines shown"
+msgstr "Zobrazené riadky"
+
+msgid "The other results scroll with the arrow keys"
+msgstr "Ďalšie výsledky sa posúvajú šípkami"
+
+msgid "Look"
+msgstr "Vzhľad"
+
+msgid "Read again whenever the wallpaper changes"
+msgstr "Načítajú sa znova pri každej zmene tapety"
+
+msgid "From the wallpaper"
+msgstr "Z tapety"
+
+msgid "From the window tiling glow"
+msgstr "Zo žiary usporiadania okien"
+
+msgid "Cursor trail"
+msgstr "Stopa kurzora"
+
+msgid "The selection and the text cursor leave a short glowing trail as they move"
+msgstr "Výber a textový kurzor zanechávajú pri pohybe krátku žiariacu stopu"
+
+msgid "Big Launcher enabled"
+msgstr "Big Launcher je povolený"
+
+msgid "Big Launcher disabled"
+msgstr "Big Launcher je zakázaný"
+
+msgid "Could not change Big Launcher: {message}"
+msgstr "Big Launcher sa nepodarilo zmeniť: {message}"
+
 msgid "Install or update Big Gnome Center to make Big Tiling settings available."
 msgstr "Nainštalujte alebo aktualizujte Big Gnome Center, aby boli dostupné nastavenia Big Tiling."
 
@@ -2618,3 +2687,99 @@ msgstr "Okno v režime zamerania"
 
 msgid "Window back in the layout"
 msgstr "Okno späť v rozložení"
+
+msgid "apps, windows, commands, math"
+msgstr "aplikácie, okná, príkazy, výpočty"
+
+msgid "nothing found"
+msgstr "nič sa nenašlo"
+
+msgid "enter copies"
+msgstr "enter kopíruje"
+
+msgid "workspace %d"
+msgstr "plocha %d"
+
+msgid "Organize or release windows"
+msgstr "Usporiadať alebo uvoľniť okná"
+
+msgid "command"
+msgstr "príkaz"
+
+msgid "tiling;windows;organize"
+msgstr "usporiadať;okná;dlaždice"
+
+msgid "Lock screen"
+msgstr "Zamknúť obrazovku"
+
+msgid "lock;screen"
+msgstr "zamknúť;obrazovka"
+
+msgid "Log out"
+msgstr "Odhlásiť sa"
+
+msgid "log out;session;leave"
+msgstr "odhlásiť;relácia;odísť"
+
+msgid "Suspend"
+msgstr "Uspať"
+
+msgid "suspend;sleep"
+msgstr "uspať;spánok"
+
+msgid "Restart"
+msgstr "Reštartovať"
+
+msgid "restart;reboot"
+msgstr "reštartovať;reštart"
+
+msgid "Power off"
+msgstr "Vypnúť"
+
+msgid "power off;shut down"
+msgstr "vypnúť;vypnutie"
+
+msgid "Take a screenshot"
+msgstr "Urobiť snímku obrazovky"
+
+msgid "screenshot;capture"
+msgstr "snímka;obrazovka;zachytiť"
+
+msgid "settings"
+msgstr "nastavenia"
+
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+msgid "network;internet"
+msgstr "sieť;internet"
+
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+msgid "headphones;devices"
+msgstr "slúchadlá;zariadenia"
+
+msgid "Sound"
+msgstr "Zvuk"
+
+msgid "sound;audio;volume"
+msgstr "zvuk;audio;hlasitosť"
+
+msgid "Displays"
+msgstr "Displeje"
+
+msgid "screen;monitor;resolution"
+msgstr "obrazovka;monitor;rozlíšenie"
+
+msgid "Power"
+msgstr "Napájanie"
+
+msgid "power;battery"
+msgstr "napájanie;batéria"
+
+msgid "Keyboard"
+msgstr "Klávesnica"
+
+msgid "keyboard;shortcuts"
+msgstr "klávesnica;skratky"

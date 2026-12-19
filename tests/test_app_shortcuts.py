@@ -87,7 +87,37 @@ def test_big_tiling_keys_count_as_used(tmp_path):
     assert all(owner == "Big Tiling" for _accel, owner in found)
 
 
+def test_launcher_default_is_super_space_alone():
+    assert app_shortcuts.is_launcher_default(["<Super>space"])
+    assert app_shortcuts.is_launcher_default(["<super>space"])
+    assert not app_shortcuts.is_launcher_default(["<Control><Alt>space"])
+    assert not app_shortcuts.is_launcher_default([])
+    assert not app_shortcuts.is_launcher_default(["<Super>space", "<Super>r"])
+
+
+def test_launcher_keys_leave_out_its_own_current_keys():
+    bindings = [
+        ("<Shift><Super>space", "Switch to previous input source"),
+        ("<Super>r", "Big Launcher"),
+        ("<Super>l", "Lock screen"),
+    ]
+    shortcuts = {"org.gnome.TextEditor.desktop": "<Super>b"}
+
+    def conflict(accel, current=("<Super>r",)):
+        return app_shortcuts.launcher_conflict(accel, bindings, shortcuts, current)
+
+    # Choosing the keys it already has again is not a conflict.
+    assert conflict("<Super>r") is None
+    assert conflict("<Super>l") == "Lock screen"
+    assert conflict("<Super><Shift>space") == "Switch to previous input source"
+    assert conflict("<Super>b") == "org.gnome.TextEditor.desktop"
+    assert conflict("<Control><Alt>space") is None
+    # With other current keys, Super+R counts as Big Launcher's again.
+    assert conflict("<Super>r", current=("<Super>space",)) == "Big Launcher"
+
+
 DOCK_DIR = ROOT / "usr/share/gnome-shell/extensions/community-dock@communitybig.org/schemas"
+WM_SCHEMA = "org.gnome.desktop.wm.keybindings"
 
 
 def _memory_settings(directory, schema_id):
@@ -130,3 +160,25 @@ def test_dock_hot_keys_count_as_used_while_on(tmp_path, monkeypatch):
     assert "Dock" not in owners()
     dock.set_boolean("hot-keys", True)
     assert "Dock" in owners()
+
+
+def test_the_key_the_launcher_takes_can_be_left_out(monkeypatch):
+    default = Gio.SettingsSchemaSource.get_default()
+    schema = default.lookup(WM_SCHEMA, True) if default else None
+    if schema is None:
+        pytest.skip("gsettings-desktop-schemas is not installed")
+    backend = Gio.memory_settings_backend_new()
+    monkeypatch.setattr(app_shortcuts, "GNOME_SCHEMAS", (WM_SCHEMA,))
+    monkeypatch.setattr(app_shortcuts, "load_extension_settings", lambda uuid, schema_id: None)
+    monkeypatch.setattr(
+        app_shortcuts.Gio.Settings,
+        "new",
+        lambda schema_id: Gio.Settings.new_full(schema, backend, None),
+    )
+    Gio.Settings.new_full(schema, backend, None).set_strv("switch-input-source", ["<Super>space"])
+
+    def accels(**kwargs):
+        return [accel for accel, _label in app_shortcuts.system_bindings(**kwargs)]
+
+    assert "<Super>space" in accels()
+    assert "<Super>space" not in accels(leave_out=app_shortcuts.LAUNCHER_TAKES)

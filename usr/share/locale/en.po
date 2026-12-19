@@ -2348,6 +2348,75 @@ msgstr "Already used by: {what}"
 msgid "Free. Press Enter or Save."
 msgstr "Free. Press Enter or Save."
 
+msgid "Install or update Big Gnome Center to make Big Launcher settings available."
+msgstr "Install or update Big Gnome Center to make Big Launcher settings available."
+
+msgid "Launcher"
+msgstr "Launcher"
+
+msgid "Open apps, run commands and do quick math without leaving the keyboard"
+msgstr "Open apps, run commands and do quick math without leaving the keyboard"
+
+msgid "While it is on, Super+Space opens the launcher; Shift+Super+Space still switches the keyboard layout."
+msgstr "While it is on, Super+Space opens the launcher; Shift+Super+Space still switches the keyboard layout."
+
+msgid "Enable Big Launcher"
+msgstr "Enable Big Launcher"
+
+msgid "Built into GNOME Shell: no extra process, opens instantly"
+msgstr "Built into GNOME Shell: no extra process, opens instantly"
+
+msgid "Open the launcher"
+msgstr "Open the launcher"
+
+msgid "Search"
+msgstr "Search"
+
+msgid "Commands"
+msgstr "Commands"
+
+msgid "Organize windows, lock, log out, power and settings panels"
+msgstr "Organize windows, lock, log out, power and settings panels"
+
+msgid "Calculator"
+msgstr "Calculator"
+
+msgid "Type 2+2 to see the result; Enter copies it"
+msgstr "Type 2+2 to see the result; Enter copies it"
+
+msgid "Lines shown"
+msgstr "Lines shown"
+
+msgid "The other results scroll with the arrow keys"
+msgstr "The other results scroll with the arrow keys"
+
+msgid "Look"
+msgstr "Look"
+
+msgid "Read again whenever the wallpaper changes"
+msgstr "Read again whenever the wallpaper changes"
+
+msgid "From the wallpaper"
+msgstr "From the wallpaper"
+
+msgid "From the window tiling glow"
+msgstr "From the window tiling glow"
+
+msgid "Cursor trail"
+msgstr "Cursor trail"
+
+msgid "The selection and the text cursor leave a short glowing trail as they move"
+msgstr "The selection and the text cursor leave a short glowing trail as they move"
+
+msgid "Big Launcher enabled"
+msgstr "Big Launcher enabled"
+
+msgid "Big Launcher disabled"
+msgstr "Big Launcher disabled"
+
+msgid "Could not change Big Launcher: {message}"
+msgstr "Could not change Big Launcher: {message}"
+
 msgid "Install or update Big Gnome Center to make Big Tiling settings available."
 msgstr "Install or update Big Gnome Center to make Big Tiling settings available."
 
@@ -2608,3 +2677,99 @@ msgstr "Window in focus mode"
 
 msgid "Window back in the layout"
 msgstr "Window back in the layout"
+
+msgid "apps, windows, commands, math"
+msgstr "apps, windows, commands, math"
+
+msgid "nothing found"
+msgstr "nothing found"
+
+msgid "enter copies"
+msgstr "enter copies"
+
+msgid "workspace %d"
+msgstr "workspace %d"
+
+msgid "Organize or release windows"
+msgstr "Organize or release windows"
+
+msgid "command"
+msgstr "command"
+
+msgid "tiling;windows;organize"
+msgstr "tiling;windows;organize"
+
+msgid "Lock screen"
+msgstr "Lock screen"
+
+msgid "lock;screen"
+msgstr "lock;screen"
+
+msgid "Log out"
+msgstr "Log out"
+
+msgid "log out;session;leave"
+msgstr "log out;session;leave"
+
+msgid "Suspend"
+msgstr "Suspend"
+
+msgid "suspend;sleep"
+msgstr "suspend;sleep"
+
+msgid "Restart"
+msgstr "Restart"
+
+msgid "restart;reboot"
+msgstr "restart;reboot"
+
+msgid "Power off"
+msgstr "Power off"
+
+msgid "power off;shut down"
+msgstr "power off;shut down"
+
+msgid "Take a screenshot"
+msgstr "Take a screenshot"
+
+msgid "screenshot;capture"
+msgstr "screenshot;capture"
+
+msgid "settings"
+msgstr "settings"
+
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+msgid "network;internet"
+msgstr "network;internet"
+
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+msgid "headphones;devices"
+msgstr "headphones;devices"
+
+msgid "Sound"
+msgstr "Sound"
+
+msgid "sound;audio;volume"
+msgstr "sound;audio;volume"
+
+msgid "Displays"
+msgstr "Displays"
+
+msgid "screen;monitor;resolution"
+msgstr "screen;monitor;resolution"
+
+msgid "Power"
+msgstr "Power"
+
+msgid "power;battery"
+msgstr "power;battery"
+
+msgid "Keyboard"
+msgstr "Keyboard"
+
+msgid "keyboard;shortcuts"
+msgstr "keyboard;shortcuts"

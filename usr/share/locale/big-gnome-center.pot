@@ -2345,6 +2345,98 @@ msgstr ""
 msgid "Free. Press Enter or Save."
 msgstr ""
 
+#: usr/share/big-gnome-center/ui/page_launcher.py
+msgid "Install or update Big Gnome Center to make Big Launcher settings available."
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_launcher.py usr/share/big-gnome-center/ui/window.py
+msgid "Launcher"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_launcher.py
+msgid "Open apps, run commands and do quick math without leaving the keyboard"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_launcher.py
+msgid "While it is on, Super+Space opens the launcher; Shift+Super+Space still switches the keyboard layout."
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_launcher.py
+msgid "Enable Big Launcher"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_launcher.py
+msgid "Built into GNOME Shell: no extra process, opens instantly"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_launcher.py
+msgid "Open the launcher"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_launcher.py
+msgid "Search"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_launcher.py
+msgid "Commands"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_launcher.py
+msgid "Organize windows, lock, log out, power and settings panels"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_launcher.py
+msgid "Calculator"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_launcher.py
+msgid "Type 2+2 to see the result; Enter copies it"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_launcher.py
+msgid "Lines shown"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_launcher.py
+msgid "The other results scroll with the arrow keys"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_launcher.py
+msgid "Look"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_launcher.py
+msgid "Read again whenever the wallpaper changes"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_launcher.py
+msgid "From the wallpaper"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_launcher.py
+msgid "From the window tiling glow"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_launcher.py
+msgid "Cursor trail"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_launcher.py
+msgid "The selection and the text cursor leave a short glowing trail as they move"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_launcher.py
+msgid "Big Launcher enabled"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_launcher.py
+msgid "Big Launcher disabled"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_launcher.py
+msgid "Could not change Big Launcher: {message}"
+msgstr ""
+
 #: usr/share/big-gnome-center/ui/page_tiling.py
 msgid "Install or update Big Gnome Center to make Big Tiling settings available."
 msgstr ""
@@ -2691,4 +2783,132 @@ msgstr ""
 
 #: usr/share/gnome-shell/extensions/big-tiling@communitybig.org/extension.js
 msgid "Window back in the layout"
+msgstr ""
+
+#: usr/share/gnome-shell/extensions/big-launcher@communitybig.org/launcher.js
+msgid "apps, windows, commands, math"
+msgstr ""
+
+#: usr/share/gnome-shell/extensions/big-launcher@communitybig.org/launcher.js
+msgid "nothing found"
+msgstr ""
+
+#: usr/share/gnome-shell/extensions/big-launcher@communitybig.org/sources.js
+msgid "enter copies"
+msgstr ""
+
+#: usr/share/gnome-shell/extensions/big-launcher@communitybig.org/sources.js
+msgid "workspace %d"
+msgstr ""
+
+#: usr/share/gnome-shell/extensions/big-launcher@communitybig.org/sources.js
+msgid "Organize or release windows"
+msgstr ""
+
+#: usr/share/gnome-shell/extensions/big-launcher@communitybig.org/sources.js
+msgid "command"
+msgstr ""
+
+#: usr/share/gnome-shell/extensions/big-launcher@communitybig.org/sources.js
+msgid "tiling;windows;organize"
+msgstr ""
+
+#: usr/share/gnome-shell/extensions/big-launcher@communitybig.org/sources.js
+msgid "Lock screen"
+msgstr ""
+
+#: usr/share/gnome-shell/extensions/big-launcher@communitybig.org/sources.js
+msgid "lock;screen"
+msgstr ""
+
+#: usr/share/gnome-shell/extensions/big-launcher@communitybig.org/sources.js
+msgid "Log out"
+msgstr ""
+
+#: usr/share/gnome-shell/extensions/big-launcher@communitybig.org/sources.js
+msgid "log out;session;leave"
+msgstr ""
+
+#: usr/share/gnome-shell/extensions/big-launcher@communitybig.org/sources.js
+msgid "Suspend"
+msgstr ""
+
+#: usr/share/gnome-shell/extensions/big-launcher@communitybig.org/sources.js
+msgid "suspend;sleep"
+msgstr ""
+
+#: usr/share/gnome-shell/extensions/big-launcher@communitybig.org/sources.js
+msgid "Restart"
+msgstr ""
+
+#: usr/share/gnome-shell/extensions/big-launcher@communitybig.org/sources.js
+msgid "restart;reboot"
+msgstr ""
+
+#: usr/share/gnome-shell/extensions/big-launcher@communitybig.org/sources.js
+msgid "Power off"
+msgstr ""
+
+#: usr/share/gnome-shell/extensions/big-launcher@communitybig.org/sources.js
+msgid "power off;shut down"
+msgstr ""
+
+#: usr/share/gnome-shell/extensions/big-launcher@communitybig.org/sources.js
+msgid "Take a screenshot"
+msgstr ""
+
+#: usr/share/gnome-shell/extensions/big-launcher@communitybig.org/sources.js
+msgid "screenshot;capture"
+msgstr ""
+
+#: usr/share/gnome-shell/extensions/big-launcher@communitybig.org/sources.js
+msgid "settings"
+msgstr ""
+
+#: usr/share/gnome-shell/extensions/big-launcher@communitybig.org/sources.js
+msgid "Wi-Fi"
+msgstr ""
+
+#: usr/share/gnome-shell/extensions/big-launcher@communitybig.org/sources.js
+msgid "network;internet"
+msgstr ""
+
+#: usr/share/gnome-shell/extensions/big-launcher@communitybig.org/sources.js
+msgid "Bluetooth"
+msgstr ""
+
+#: usr/share/gnome-shell/extensions/big-launcher@communitybig.org/sources.js
+msgid "headphones;devices"
+msgstr ""
+
+#: usr/share/gnome-shell/extensions/big-launcher@communitybig.org/sources.js
+msgid "Sound"
+msgstr ""
+
+#: usr/share/gnome-shell/extensions/big-launcher@communitybig.org/sources.js
+msgid "sound;audio;volume"
+msgstr ""
+
+#: usr/share/gnome-shell/extensions/big-launcher@communitybig.org/sources.js
+msgid "Displays"
+msgstr ""
+
+#: usr/share/gnome-shell/extensions/big-launcher@communitybig.org/sources.js
+msgid "screen;monitor;resolution"
+msgstr ""
+
+#: usr/share/gnome-shell/extensions/big-launcher@communitybig.org/sources.js
+msgid "Power"
+msgstr ""
+
+#: usr/share/gnome-shell/extensions/big-launcher@communitybig.org/sources.js
+msgid "power;battery"
+msgstr ""
+
+#: usr/share/gnome-shell/extensions/big-launcher@communitybig.org/sources.js
+msgid "Keyboard"
+msgstr ""
+
+#: usr/share/gnome-shell/extensions/big-launcher@communitybig.org/sources.js
+msgid "keyboard;shortcuts"
 msgstr ""

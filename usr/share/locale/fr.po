@@ -2395,6 +2395,75 @@ msgstr "Déjà utilisé par : {what}"
 msgid "Free. Press Enter or Save."
 msgstr "Libre. Appuyez sur Enter ou Enregistrer."
 
+msgid "Install or update Big Gnome Center to make Big Launcher settings available."
+msgstr "Installez ou mettez à jour Big Gnome Center pour rendre disponibles les paramètres de Big Launcher."
+
+msgid "Launcher"
+msgstr "Lanceur"
+
+msgid "Open apps, run commands and do quick math without leaving the keyboard"
+msgstr "Ouvrez des applications, lancez des commandes et faites des calculs rapides sans quitter le clavier"
+
+msgid "While it is on, Super+Space opens the launcher; Shift+Super+Space still switches the keyboard layout."
+msgstr "Lorsqu'il est actif, Super+Space ouvre le lanceur;Shift+Super+Space change toujours la disposition du clavier."
+
+msgid "Enable Big Launcher"
+msgstr "Activer Big Launcher"
+
+msgid "Built into GNOME Shell: no extra process, opens instantly"
+msgstr "Intégré à GNOME Shell : aucun processus supplémentaire, ouverture instantanée"
+
+msgid "Open the launcher"
+msgstr "Ouvrir le lanceur"
+
+msgid "Search"
+msgstr "Recherche"
+
+msgid "Commands"
+msgstr "Commandes"
+
+msgid "Organize windows, lock, log out, power and settings panels"
+msgstr "Organiser les fenêtres, verrouiller, se déconnecter, alimentation et panneaux de paramètres"
+
+msgid "Calculator"
+msgstr "Calculatrice"
+
+msgid "Type 2+2 to see the result; Enter copies it"
+msgstr "Tapez 2+2 pour voir le résultat;Enter le copie"
+
+msgid "Lines shown"
+msgstr "Lignes affichées"
+
+msgid "The other results scroll with the arrow keys"
+msgstr "Les autres résultats défilent avec les flèches"
+
+msgid "Look"
+msgstr "Apparence"
+
+msgid "Read again whenever the wallpaper changes"
+msgstr "Mises à jour à chaque changement de fond d'écran"
+
+msgid "From the wallpaper"
+msgstr "Du fond d'écran"
+
+msgid "From the window tiling glow"
+msgstr "De la lueur de l'organisation des fenêtres"
+
+msgid "Cursor trail"
+msgstr "Traînée du curseur"
+
+msgid "The selection and the text cursor leave a short glowing trail as they move"
+msgstr "La sélection et le curseur de texte laissent une courte traînée lumineuse en se déplaçant"
+
+msgid "Big Launcher enabled"
+msgstr "Big Launcher activé"
+
+msgid "Big Launcher disabled"
+msgstr "Big Launcher désactivé"
+
+msgid "Could not change Big Launcher: {message}"
+msgstr "Impossible de modifier Big Launcher : {message}"
+
 msgid "Install or update Big Gnome Center to make Big Tiling settings available."
 msgstr "Installez ou mettez à jour Big Gnome Center pour rendre disponibles les paramètres de Big Tiling."
 
@@ -2655,3 +2724,99 @@ msgstr "Fenêtre en mode focus"
 
 msgid "Window back in the layout"
 msgstr "Fenêtre de retour dans la disposition"
+
+msgid "apps, windows, commands, math"
+msgstr "applications, fenêtres, commandes, calculs"
+
+msgid "nothing found"
+msgstr "aucun résultat"
+
+msgid "enter copies"
+msgstr "enter copie"
+
+msgid "workspace %d"
+msgstr "espace %d"
+
+msgid "Organize or release windows"
+msgstr "Organiser ou libérer les fenêtres"
+
+msgid "command"
+msgstr "commande"
+
+msgid "tiling;windows;organize"
+msgstr "tuiles;fenêtres;organiser;mosaïque"
+
+msgid "Lock screen"
+msgstr "Verrouiller l'écran"
+
+msgid "lock;screen"
+msgstr "verrouiller;écran"
+
+msgid "Log out"
+msgstr "Se déconnecter"
+
+msgid "log out;session;leave"
+msgstr "déconnexion;session;quitter"
+
+msgid "Suspend"
+msgstr "Mettre en veille"
+
+msgid "suspend;sleep"
+msgstr "veille;suspendre"
+
+msgid "Restart"
+msgstr "Redémarrer"
+
+msgid "restart;reboot"
+msgstr "redémarrer;relancer"
+
+msgid "Power off"
+msgstr "Éteindre"
+
+msgid "power off;shut down"
+msgstr "éteindre;arrêter"
+
+msgid "Take a screenshot"
+msgstr "Faire une capture d'écran"
+
+msgid "screenshot;capture"
+msgstr "capture;écran"
+
+msgid "settings"
+msgstr "paramètres"
+
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+msgid "network;internet"
+msgstr "réseau;internet"
+
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+msgid "headphones;devices"
+msgstr "casque;écouteurs;appareils"
+
+msgid "Sound"
+msgstr "Son"
+
+msgid "sound;audio;volume"
+msgstr "son;audio;volume"
+
+msgid "Displays"
+msgstr "Écrans"
+
+msgid "screen;monitor;resolution"
+msgstr "écran;moniteur;résolution"
+
+msgid "Power"
+msgstr "Énergie"
+
+msgid "power;battery"
+msgstr "énergie;batterie"
+
+msgid "Keyboard"
+msgstr "Clavier"
+
+msgid "keyboard;shortcuts"
+msgstr "clavier;raccourcis"

@@ -2353,6 +2353,75 @@ msgstr "Juba kasutusel: {what}"
 msgid "Free. Press Enter or Save."
 msgstr "Vaba. Vajuta Enter või Salvesta."
 
+msgid "Install or update Big Gnome Center to make Big Launcher settings available."
+msgstr "Paigalda või uuenda Big Gnome Center, et Big Launcheri seaded oleksid saadaval."
+
+msgid "Launcher"
+msgstr "Käivitaja"
+
+msgid "Open apps, run commands and do quick math without leaving the keyboard"
+msgstr "Ava rakendusi, käivita käske ja arvuta kiiresti, ilma klaviatuurilt käsi tõstmata"
+
+msgid "While it is on, Super+Space opens the launcher; Shift+Super+Space still switches the keyboard layout."
+msgstr "Kui see on sees, avab Super+Space käivitaja; Shift+Super+Space vahetab endiselt klaviatuuripaigutust."
+
+msgid "Enable Big Launcher"
+msgstr "Luba Big Launcher"
+
+msgid "Built into GNOME Shell: no extra process, opens instantly"
+msgstr "Sisseehitatud GNOME Shelli: pole lisaprotsessi, avaneb kohe"
+
+msgid "Open the launcher"
+msgstr "Ava käivitaja"
+
+msgid "Search"
+msgstr "Otsing"
+
+msgid "Commands"
+msgstr "Käsud"
+
+msgid "Organize windows, lock, log out, power and settings panels"
+msgstr "Akende korraldamine, lukustamine, väljalogimine, toide ja seadete paneelid"
+
+msgid "Calculator"
+msgstr "Kalkulaator"
+
+msgid "Type 2+2 to see the result; Enter copies it"
+msgstr "Kirjuta 2+2, et tulemust näha; Enter kopeerib selle"
+
+msgid "Lines shown"
+msgstr "Näidatavad read"
+
+msgid "The other results scroll with the arrow keys"
+msgstr "Ülejäänud tulemusi saab kerida nooleklahvidega"
+
+msgid "Look"
+msgstr "Välimus"
+
+msgid "Read again whenever the wallpaper changes"
+msgstr "Loetakse uuesti iga kord, kui taustapilt muutub"
+
+msgid "From the wallpaper"
+msgstr "Taustapildist"
+
+msgid "From the window tiling glow"
+msgstr "Akende korraldamise kumast"
+
+msgid "Cursor trail"
+msgstr "Kursori jälg"
+
+msgid "The selection and the text cursor leave a short glowing trail as they move"
+msgstr "Valik ja tekstikursor jätavad liikudes lühikese helendava jälje"
+
+msgid "Big Launcher enabled"
+msgstr "Big Launcher on lubatud"
+
+msgid "Big Launcher disabled"
+msgstr "Big Launcher on keelatud"
+
+msgid "Could not change Big Launcher: {message}"
+msgstr "Big Launcherit ei õnnestunud muuta: {message}"
+
 msgid "Install or update Big Gnome Center to make Big Tiling settings available."
 msgstr "Paigalda või uuenda Big Gnome Center, et Big Tilingu seaded oleksid saadaval."
 
@@ -2613,3 +2682,99 @@ msgstr "Aken fookusrežiimis"
 
 msgid "Window back in the layout"
 msgstr "Aken tagasi paigutuses"
+
+msgid "apps, windows, commands, math"
+msgstr "rakendused, aknad, käsud, arvutused"
+
+msgid "nothing found"
+msgstr "midagi ei leitud"
+
+msgid "enter copies"
+msgstr "enter kopeerib"
+
+msgid "workspace %d"
+msgstr "tööruum %d"
+
+msgid "Organize or release windows"
+msgstr "Korralda või vabasta aknad"
+
+msgid "command"
+msgstr "käsk"
+
+msgid "tiling;windows;organize"
+msgstr "paanimine;aknad;korraldamine"
+
+msgid "Lock screen"
+msgstr "Lukusta ekraan"
+
+msgid "lock;screen"
+msgstr "lukusta;ekraan"
+
+msgid "Log out"
+msgstr "Logi välja"
+
+msgid "log out;session;leave"
+msgstr "logi välja;seanss;lahku"
+
+msgid "Suspend"
+msgstr "Uinak"
+
+msgid "suspend;sleep"
+msgstr "uinak;peata;uni"
+
+msgid "Restart"
+msgstr "Taaskäivita"
+
+msgid "restart;reboot"
+msgstr "taaskäivita;restart"
+
+msgid "Power off"
+msgstr "Lülita välja"
+
+msgid "power off;shut down"
+msgstr "lülita välja;sulge"
+
+msgid "Take a screenshot"
+msgstr "Tee ekraanipilt"
+
+msgid "screenshot;capture"
+msgstr "ekraanipilt;kuvatõmmis;jäädvusta"
+
+msgid "settings"
+msgstr "seaded"
+
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+msgid "network;internet"
+msgstr "võrk;internet"
+
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+msgid "headphones;devices"
+msgstr "kõrvaklapid;seadmed"
+
+msgid "Sound"
+msgstr "Heli"
+
+msgid "sound;audio;volume"
+msgstr "heli;audio;helitugevus"
+
+msgid "Displays"
+msgstr "Kuvarid"
+
+msgid "screen;monitor;resolution"
+msgstr "ekraan;monitor;eraldusvõime"
+
+msgid "Power"
+msgstr "Toide"
+
+msgid "power;battery"
+msgstr "toide;aku"
+
+msgid "Keyboard"
+msgstr "Klaviatuur"
+
+msgid "keyboard;shortcuts"
+msgstr "klaviatuur;kiirklahvid"

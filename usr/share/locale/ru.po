@@ -2365,6 +2365,75 @@ msgstr "Уже используется: {what}"
 msgid "Free. Press Enter or Save."
 msgstr "Свободно. Нажмите Enter или «Сохранить»."
 
+msgid "Install or update Big Gnome Center to make Big Launcher settings available."
+msgstr "Установите или обновите Big Gnome Center, чтобы сделать настройки Big Launcher доступными."
+
+msgid "Launcher"
+msgstr "Лаунчер"
+
+msgid "Open apps, run commands and do quick math without leaving the keyboard"
+msgstr "Открывайте приложения, выполняйте команды и считайте, не отрываясь от клавиатуры"
+
+msgid "While it is on, Super+Space opens the launcher; Shift+Super+Space still switches the keyboard layout."
+msgstr "Пока он включён, Super+Space открывает лаунчер; Shift+Super+Space по-прежнему переключает раскладку клавиатуры."
+
+msgid "Enable Big Launcher"
+msgstr "Включить Big Launcher"
+
+msgid "Built into GNOME Shell: no extra process, opens instantly"
+msgstr "Встроен в GNOME Shell: без отдельного процесса, открывается мгновенно"
+
+msgid "Open the launcher"
+msgstr "Открыть лаунчер"
+
+msgid "Search"
+msgstr "Поиск"
+
+msgid "Commands"
+msgstr "Команды"
+
+msgid "Organize windows, lock, log out, power and settings panels"
+msgstr "Упорядочивание окон, блокировка, выход, питание и панели настроек"
+
+msgid "Calculator"
+msgstr "Калькулятор"
+
+msgid "Type 2+2 to see the result; Enter copies it"
+msgstr "Введите 2+2, чтобы увидеть результат; Enter копирует его"
+
+msgid "Lines shown"
+msgstr "Число строк"
+
+msgid "The other results scroll with the arrow keys"
+msgstr "Остальные результаты прокручиваются стрелками"
+
+msgid "Look"
+msgstr "Вид"
+
+msgid "Read again whenever the wallpaper changes"
+msgstr "Считываются заново при каждой смене обоев"
+
+msgid "From the wallpaper"
+msgstr "Из обоев"
+
+msgid "From the window tiling glow"
+msgstr "Из подсветки упорядочивания окон"
+
+msgid "Cursor trail"
+msgstr "След курсора"
+
+msgid "The selection and the text cursor leave a short glowing trail as they move"
+msgstr "Выделение и текстовый курсор оставляют при движении короткий светящийся след"
+
+msgid "Big Launcher enabled"
+msgstr "Big Launcher включён"
+
+msgid "Big Launcher disabled"
+msgstr "Big Launcher отключён"
+
+msgid "Could not change Big Launcher: {message}"
+msgstr "Не удалось изменить Big Launcher: {message}"
+
 msgid "Install or update Big Gnome Center to make Big Tiling settings available."
 msgstr "Установите или обновите Big Gnome Center, чтобы сделать настройки Big Tiling доступными."
 
@@ -2625,3 +2694,99 @@ msgstr "Окно в режиме фокуса"
 
 msgid "Window back in the layout"
 msgstr "Окно вернулось в макет"
+
+msgid "apps, windows, commands, math"
+msgstr "приложения, окна, команды, расчёты"
+
+msgid "nothing found"
+msgstr "ничего не найдено"
+
+msgid "enter copies"
+msgstr "enter копирует"
+
+msgid "workspace %d"
+msgstr "рабочий стол %d"
+
+msgid "Organize or release windows"
+msgstr "Упорядочить или освободить окна"
+
+msgid "command"
+msgstr "команда"
+
+msgid "tiling;windows;organize"
+msgstr "упорядочить;окна;плитка;мозаика"
+
+msgid "Lock screen"
+msgstr "Заблокировать экран"
+
+msgid "lock;screen"
+msgstr "заблокировать;экран;блокировка"
+
+msgid "Log out"
+msgstr "Выйти из системы"
+
+msgid "log out;session;leave"
+msgstr "выйти;сеанс;выход"
+
+msgid "Suspend"
+msgstr "Ждущий режим"
+
+msgid "suspend;sleep"
+msgstr "ждущий;сон;приостановить"
+
+msgid "Restart"
+msgstr "Перезагрузить"
+
+msgid "restart;reboot"
+msgstr "перезагрузить;перезапуск"
+
+msgid "Power off"
+msgstr "Выключить"
+
+msgid "power off;shut down"
+msgstr "выключить;выключение"
+
+msgid "Take a screenshot"
+msgstr "Сделать снимок экрана"
+
+msgid "screenshot;capture"
+msgstr "снимок;скриншот;экран"
+
+msgid "settings"
+msgstr "настройки"
+
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+msgid "network;internet"
+msgstr "сеть;интернет"
+
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+msgid "headphones;devices"
+msgstr "наушники;устройства"
+
+msgid "Sound"
+msgstr "Звук"
+
+msgid "sound;audio;volume"
+msgstr "звук;аудио;громкость"
+
+msgid "Displays"
+msgstr "Дисплеи"
+
+msgid "screen;monitor;resolution"
+msgstr "экран;монитор;разрешение"
+
+msgid "Power"
+msgstr "Электропитание"
+
+msgid "power;battery"
+msgstr "питание;батарея"
+
+msgid "Keyboard"
+msgstr "Клавиатура"
+
+msgid "keyboard;shortcuts"
+msgstr "клавиатура;сочетания"

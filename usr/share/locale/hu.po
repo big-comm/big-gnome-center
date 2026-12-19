@@ -2379,6 +2379,75 @@ msgstr "Már használja: {what}"
 msgid "Free. Press Enter or Save."
 msgstr "Szabad. Nyomja meg az Enter billentyűt vagy a Mentés gombot."
 
+msgid "Install or update Big Gnome Center to make Big Launcher settings available."
+msgstr "Telepítse vagy frissítse a Big Gnome Center alkalmazást, hogy a Big Launcher beállításai elérhetők legyenek."
+
+msgid "Launcher"
+msgstr "Indító"
+
+msgid "Open apps, run commands and do quick math without leaving the keyboard"
+msgstr "Nyisson meg alkalmazásokat, futtasson parancsokat és számoljon gyorsan anélkül, hogy levenné a kezét a billentyűzetről"
+
+msgid "While it is on, Super+Space opens the launcher; Shift+Super+Space still switches the keyboard layout."
+msgstr "Amíg be van kapcsolva, a Super+Space megnyitja az indítót; a Shift+Super+Space továbbra is a billentyűzetkiosztást váltja."
+
+msgid "Enable Big Launcher"
+msgstr "Big Launcher engedélyezése"
+
+msgid "Built into GNOME Shell: no extra process, opens instantly"
+msgstr "A GNOME Shell része: nincs külön folyamat, azonnal megnyílik"
+
+msgid "Open the launcher"
+msgstr "Az indító megnyitása"
+
+msgid "Search"
+msgstr "Keresés"
+
+msgid "Commands"
+msgstr "Parancsok"
+
+msgid "Organize windows, lock, log out, power and settings panels"
+msgstr "Ablakok rendezése, zárolás, kijelentkezés, energiaellátás és beállítópanelek"
+
+msgid "Calculator"
+msgstr "Számológép"
+
+msgid "Type 2+2 to see the result; Enter copies it"
+msgstr "Írja be: 2+2, és megjelenik az eredmény; az Enter másolja"
+
+msgid "Lines shown"
+msgstr "Megjelenített sorok"
+
+msgid "The other results scroll with the arrow keys"
+msgstr "A többi találat a nyílbillentyűkkel görgethető"
+
+msgid "Look"
+msgstr "Megjelenés"
+
+msgid "Read again whenever the wallpaper changes"
+msgstr "Újraolvasva a háttérkép minden változásakor"
+
+msgid "From the wallpaper"
+msgstr "A háttérképből"
+
+msgid "From the window tiling glow"
+msgstr "Az ablakrendezés ragyogásából"
+
+msgid "Cursor trail"
+msgstr "Kurzorcsóva"
+
+msgid "The selection and the text cursor leave a short glowing trail as they move"
+msgstr "A kijelölés és a szövegkurzor mozgás közben rövid, izzó csóvát húz maga után"
+
+msgid "Big Launcher enabled"
+msgstr "Big Launcher engedélyezve"
+
+msgid "Big Launcher disabled"
+msgstr "Big Launcher letiltva"
+
+msgid "Could not change Big Launcher: {message}"
+msgstr "A Big Launcher módosítása nem sikerült: {message}"
+
 msgid "Install or update Big Gnome Center to make Big Tiling settings available."
 msgstr "Telepítse vagy frissítse a Big Gnome Center alkalmazást, hogy a Big Tiling beállításai elérhetők legyenek."
 
@@ -2639,3 +2708,99 @@ msgstr "Ablak fókusz módban"
 
 msgid "Window back in the layout"
 msgstr "Ablak vissza az elrendezésben"
+
+msgid "apps, windows, commands, math"
+msgstr "alkalmazások, ablakok, parancsok, számolás"
+
+msgid "nothing found"
+msgstr "nincs találat"
+
+msgid "enter copies"
+msgstr "enter másol"
+
+msgid "workspace %d"
+msgstr "%d. munkaterület"
+
+msgid "Organize or release windows"
+msgstr "Ablakok rendezése vagy feloldása"
+
+msgid "command"
+msgstr "parancs"
+
+msgid "tiling;windows;organize"
+msgstr "csempézés;ablakok;rendezés"
+
+msgid "Lock screen"
+msgstr "Képernyő zárolása"
+
+msgid "lock;screen"
+msgstr "zárolás;képernyő"
+
+msgid "Log out"
+msgstr "Kijelentkezés"
+
+msgid "log out;session;leave"
+msgstr "kijelentkezés;munkamenet;kilépés"
+
+msgid "Suspend"
+msgstr "Felfüggesztés"
+
+msgid "suspend;sleep"
+msgstr "felfüggesztés;alvás"
+
+msgid "Restart"
+msgstr "Újraindítás"
+
+msgid "restart;reboot"
+msgstr "újraindítás"
+
+msgid "Power off"
+msgstr "Kikapcsolás"
+
+msgid "power off;shut down"
+msgstr "kikapcsolás;leállítás"
+
+msgid "Take a screenshot"
+msgstr "Képernyőkép készítése"
+
+msgid "screenshot;capture"
+msgstr "képernyőkép;rögzítés"
+
+msgid "settings"
+msgstr "beállítások"
+
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+msgid "network;internet"
+msgstr "hálózat;internet"
+
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+msgid "headphones;devices"
+msgstr "fejhallgató;eszközök"
+
+msgid "Sound"
+msgstr "Hang"
+
+msgid "sound;audio;volume"
+msgstr "hang;audió;hangerő"
+
+msgid "Displays"
+msgstr "Kijelzők"
+
+msgid "screen;monitor;resolution"
+msgstr "képernyő;monitor;felbontás"
+
+msgid "Power"
+msgstr "Energiagazdálkodás"
+
+msgid "power;battery"
+msgstr "energia;akkumulátor"
+
+msgid "Keyboard"
+msgstr "Billentyűzet"
+
+msgid "keyboard;shortcuts"
+msgstr "billentyűzet;gyorsbillentyűk"

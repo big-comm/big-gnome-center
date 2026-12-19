@@ -2349,6 +2349,75 @@ msgstr "이미 사용 중: {what}"
 msgid "Free. Press Enter or Save."
 msgstr "사용할 수 있습니다. Enter 또는 저장을 누르세요."
 
+msgid "Install or update Big Gnome Center to make Big Launcher settings available."
+msgstr "Big Launcher 설정을 사용하려면 Big Gnome Center를 설치하거나 업데이트하세요."
+
+msgid "Launcher"
+msgstr "런처"
+
+msgid "Open apps, run commands and do quick math without leaving the keyboard"
+msgstr "키보드에서 손을 떼지 않고 앱을 열고, 명령을 실행하고, 간단한 계산을 합니다"
+
+msgid "While it is on, Super+Space opens the launcher; Shift+Super+Space still switches the keyboard layout."
+msgstr "켜져 있는 동안 Super+Space는 런처를 열고, Shift+Super+Space는 계속 키보드 레이아웃을 전환합니다."
+
+msgid "Enable Big Launcher"
+msgstr "Big Launcher 활성화"
+
+msgid "Built into GNOME Shell: no extra process, opens instantly"
+msgstr "GNOME Shell에 내장: 별도 프로세스 없이 바로 열립니다"
+
+msgid "Open the launcher"
+msgstr "런처 열기"
+
+msgid "Search"
+msgstr "검색"
+
+msgid "Commands"
+msgstr "명령"
+
+msgid "Organize windows, lock, log out, power and settings panels"
+msgstr "창 정리, 잠금, 로그아웃, 전원 및 설정 패널"
+
+msgid "Calculator"
+msgstr "계산기"
+
+msgid "Type 2+2 to see the result; Enter copies it"
+msgstr "2+2를 입력하면 결과가 표시되고 Enter를 누르면 복사됩니다"
+
+msgid "Lines shown"
+msgstr "표시할 줄 수"
+
+msgid "The other results scroll with the arrow keys"
+msgstr "나머지 결과는 화살표 키로 스크롤합니다"
+
+msgid "Look"
+msgstr "모양"
+
+msgid "Read again whenever the wallpaper changes"
+msgstr "배경화면이 바뀔 때마다 다시 읽습니다"
+
+msgid "From the wallpaper"
+msgstr "배경화면에서"
+
+msgid "From the window tiling glow"
+msgstr "창 타일링 빛에서"
+
+msgid "Cursor trail"
+msgstr "커서 잔상"
+
+msgid "The selection and the text cursor leave a short glowing trail as they move"
+msgstr "선택 항목과 텍스트 커서가 움직일 때 짧게 빛나는 잔상을 남깁니다"
+
+msgid "Big Launcher enabled"
+msgstr "Big Launcher 사용"
+
+msgid "Big Launcher disabled"
+msgstr "Big Launcher 사용 안 함"
+
+msgid "Could not change Big Launcher: {message}"
+msgstr "Big Launcher를 변경할 수 없음: {message}"
+
 msgid "Install or update Big Gnome Center to make Big Tiling settings available."
 msgstr "Big Tiling 설정을 사용하려면 Big Gnome Center를 설치하거나 업데이트하세요."
 
@@ -2609,3 +2678,99 @@ msgstr "창 집중 모드"
 
 msgid "Window back in the layout"
 msgstr "창이 레이아웃으로 돌아감"
+
+msgid "apps, windows, commands, math"
+msgstr "앱, 창, 명령, 계산"
+
+msgid "nothing found"
+msgstr "결과 없음"
+
+msgid "enter copies"
+msgstr "enter로 복사"
+
+msgid "workspace %d"
+msgstr "작업 공간 %d"
+
+msgid "Organize or release windows"
+msgstr "창 정리 또는 해제"
+
+msgid "command"
+msgstr "명령"
+
+msgid "tiling;windows;organize"
+msgstr "타일링;창;정리;배치"
+
+msgid "Lock screen"
+msgstr "화면 잠금"
+
+msgid "lock;screen"
+msgstr "잠금;화면"
+
+msgid "Log out"
+msgstr "로그아웃"
+
+msgid "log out;session;leave"
+msgstr "로그아웃;세션;나가기"
+
+msgid "Suspend"
+msgstr "절전"
+
+msgid "suspend;sleep"
+msgstr "절전;대기;잠자기"
+
+msgid "Restart"
+msgstr "다시 시작"
+
+msgid "restart;reboot"
+msgstr "다시 시작;재부팅"
+
+msgid "Power off"
+msgstr "전원 끄기"
+
+msgid "power off;shut down"
+msgstr "전원 끄기;종료"
+
+msgid "Take a screenshot"
+msgstr "스크린샷 찍기"
+
+msgid "screenshot;capture"
+msgstr "스크린샷;캡처"
+
+msgid "settings"
+msgstr "설정"
+
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+msgid "network;internet"
+msgstr "네트워크;인터넷"
+
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+msgid "headphones;devices"
+msgstr "헤드폰;장치"
+
+msgid "Sound"
+msgstr "소리"
+
+msgid "sound;audio;volume"
+msgstr "소리;오디오;볼륨"
+
+msgid "Displays"
+msgstr "디스플레이"
+
+msgid "screen;monitor;resolution"
+msgstr "화면;모니터;해상도"
+
+msgid "Power"
+msgstr "전원"
+
+msgid "power;battery"
+msgstr "전원;배터리"
+
+msgid "Keyboard"
+msgstr "키보드"
+
+msgid "keyboard;shortcuts"
+msgstr "키보드;단축키"

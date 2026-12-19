@@ -2357,6 +2357,75 @@ msgstr "Þegar í notkun hjá: {what}"
 msgid "Free. Press Enter or Save."
 msgstr "Laust. Ýttu á Enter eða Vista."
 
+msgid "Install or update Big Gnome Center to make Big Launcher settings available."
+msgstr "Settu upp eða uppfærðu Big Gnome Center til að fá stillingar Big Launcher."
+
+msgid "Launcher"
+msgstr "Ræsir"
+
+msgid "Open apps, run commands and do quick math without leaving the keyboard"
+msgstr "Opnaðu forrit, keyrðu skipanir og reiknaðu hratt án þess að sleppa lyklaborðinu"
+
+msgid "While it is on, Super+Space opens the launcher; Shift+Super+Space still switches the keyboard layout."
+msgstr "Meðan hann er virkur opnar Super+Space ræsinn; Shift+Super+Space skiptir enn um lyklaborðsuppsetningu."
+
+msgid "Enable Big Launcher"
+msgstr "Virkja Big Launcher"
+
+msgid "Built into GNOME Shell: no extra process, opens instantly"
+msgstr "Innbyggt í GNOME Shell: ekkert aukaferli, opnast samstundis"
+
+msgid "Open the launcher"
+msgstr "Opna ræsinn"
+
+msgid "Search"
+msgstr "Leit"
+
+msgid "Commands"
+msgstr "Skipanir"
+
+msgid "Organize windows, lock, log out, power and settings panels"
+msgstr "Raða gluggum, læsa, skrá út, orka og stillingaspjöld"
+
+msgid "Calculator"
+msgstr "Reiknivél"
+
+msgid "Type 2+2 to see the result; Enter copies it"
+msgstr "Sláðu inn 2+2 til að sjá niðurstöðuna; Enter afritar hana"
+
+msgid "Lines shown"
+msgstr "Línur sem birtast"
+
+msgid "The other results scroll with the arrow keys"
+msgstr "Aðrar niðurstöður skrunast með örvalyklunum"
+
+msgid "Look"
+msgstr "Útlit"
+
+msgid "Read again whenever the wallpaper changes"
+msgstr "Lesið aftur í hvert sinn sem bakgrunnsmyndin breytist"
+
+msgid "From the wallpaper"
+msgstr "Úr bakgrunnsmyndinni"
+
+msgid "From the window tiling glow"
+msgstr "Úr ljóma gluggaröðunarinnar"
+
+msgid "Cursor trail"
+msgstr "Slóð bendils"
+
+msgid "The selection and the text cursor leave a short glowing trail as they move"
+msgstr "Valið og textabendillinn skilja eftir stutta glóandi slóð þegar þau hreyfast"
+
+msgid "Big Launcher enabled"
+msgstr "Big Launcher virkt"
+
+msgid "Big Launcher disabled"
+msgstr "Big Launcher óvirkt"
+
+msgid "Could not change Big Launcher: {message}"
+msgstr "Ekki tókst að breyta Big Launcher: {message}"
+
 msgid "Install or update Big Gnome Center to make Big Tiling settings available."
 msgstr "Settu upp eða uppfærðu Big Gnome Center til að fá stillingar Big Tiling."
 
@@ -2617,3 +2686,99 @@ msgstr "Gluggi í fókusham"
 
 msgid "Window back in the layout"
 msgstr "Gluggi aftur í uppsetningunni"
+
+msgid "apps, windows, commands, math"
+msgstr "forrit, gluggar, skipanir, reikningur"
+
+msgid "nothing found"
+msgstr "ekkert fannst"
+
+msgid "enter copies"
+msgstr "enter afritar"
+
+msgid "workspace %d"
+msgstr "vinnusvæði %d"
+
+msgid "Organize or release windows"
+msgstr "Raða eða losa glugga"
+
+msgid "command"
+msgstr "skipun"
+
+msgid "tiling;windows;organize"
+msgstr "gluggaröðun;gluggar;raða"
+
+msgid "Lock screen"
+msgstr "Læsa skjánum"
+
+msgid "lock;screen"
+msgstr "læsa;skjár"
+
+msgid "Log out"
+msgstr "Skrá út"
+
+msgid "log out;session;leave"
+msgstr "skrá út;lota;hætta"
+
+msgid "Suspend"
+msgstr "Svæfa"
+
+msgid "suspend;sleep"
+msgstr "svæfa;biðstaða;svefn"
+
+msgid "Restart"
+msgstr "Endurræsa"
+
+msgid "restart;reboot"
+msgstr "endurræsa;endurræsing"
+
+msgid "Power off"
+msgstr "Slökkva"
+
+msgid "power off;shut down"
+msgstr "slökkva;lokun"
+
+msgid "Take a screenshot"
+msgstr "Taka skjámynd"
+
+msgid "screenshot;capture"
+msgstr "skjámynd;skjáskot"
+
+msgid "settings"
+msgstr "stillingar"
+
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+msgid "network;internet"
+msgstr "net;internet"
+
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+msgid "headphones;devices"
+msgstr "heyrnartól;tæki"
+
+msgid "Sound"
+msgstr "Hljóð"
+
+msgid "sound;audio;volume"
+msgstr "hljóð;hljóðstyrkur"
+
+msgid "Displays"
+msgstr "Skjáir"
+
+msgid "screen;monitor;resolution"
+msgstr "skjár;upplausn"
+
+msgid "Power"
+msgstr "Orka"
+
+msgid "power;battery"
+msgstr "orka;rafhlaða"
+
+msgid "Keyboard"
+msgstr "Lyklaborð"
+
+msgid "keyboard;shortcuts"
+msgstr "lyklaborð;flýtilyklar"

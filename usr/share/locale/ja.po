@@ -2360,6 +2360,75 @@ msgstr "使用中: {what}"
 msgid "Free. Press Enter or Save."
 msgstr "使用できます。Enter または「保存」を押してください。"
 
+msgid "Install or update Big Gnome Center to make Big Launcher settings available."
+msgstr "Big Launcher の設定を利用するには、Big Gnome Center をインストールまたは更新してください。"
+
+msgid "Launcher"
+msgstr "ランチャー"
+
+msgid "Open apps, run commands and do quick math without leaving the keyboard"
+msgstr "キーボードから手を離さずに、アプリの起動、コマンドの実行、簡単な計算ができます"
+
+msgid "While it is on, Super+Space opens the launcher; Shift+Super+Space still switches the keyboard layout."
+msgstr "有効な間は Super+Space でランチャーが開きます。Shift+Super+Space では引き続きキーボードレイアウトを切り替えます。"
+
+msgid "Enable Big Launcher"
+msgstr "Big Launcher を有効にする"
+
+msgid "Built into GNOME Shell: no extra process, opens instantly"
+msgstr "GNOME Shell に組み込み: 追加のプロセスなしですぐに開きます"
+
+msgid "Open the launcher"
+msgstr "ランチャーを開く"
+
+msgid "Search"
+msgstr "検索"
+
+msgid "Commands"
+msgstr "コマンド"
+
+msgid "Organize windows, lock, log out, power and settings panels"
+msgstr "ウィンドウの整列、ロック、ログアウト、電源、設定パネル"
+
+msgid "Calculator"
+msgstr "計算機"
+
+msgid "Type 2+2 to see the result; Enter copies it"
+msgstr "2+2 と入力すると結果が表示され、Enter でコピーします"
+
+msgid "Lines shown"
+msgstr "表示する行数"
+
+msgid "The other results scroll with the arrow keys"
+msgstr "残りの結果は矢印キーでスクロールします"
+
+msgid "Look"
+msgstr "外観"
+
+msgid "Read again whenever the wallpaper changes"
+msgstr "壁紙が変わるたびに読み込み直します"
+
+msgid "From the wallpaper"
+msgstr "壁紙から"
+
+msgid "From the window tiling glow"
+msgstr "ウィンドウタイリングの光彩から"
+
+msgid "Cursor trail"
+msgstr "カーソルの軌跡"
+
+msgid "The selection and the text cursor leave a short glowing trail as they move"
+msgstr "選択項目とテキストカーソルが移動するときに、短く光る軌跡を残します"
+
+msgid "Big Launcher enabled"
+msgstr "Big Launcher が有効です"
+
+msgid "Big Launcher disabled"
+msgstr "Big Launcher が無効です"
+
+msgid "Could not change Big Launcher: {message}"
+msgstr "Big Launcher を変更できませんでした: {message}"
+
 msgid "Install or update Big Gnome Center to make Big Tiling settings available."
 msgstr "Big Tiling の設定を利用するには、Big Gnome Center をインストールまたは更新してください。"
 
@@ -2620,3 +2689,99 @@ msgstr "ウィンドウをフォーカスモードにしました"
 
 msgid "Window back in the layout"
 msgstr "ウィンドウをレイアウトに戻しました"
+
+msgid "apps, windows, commands, math"
+msgstr "アプリ、ウィンドウ、コマンド、計算"
+
+msgid "nothing found"
+msgstr "見つかりません"
+
+msgid "enter copies"
+msgstr "enter でコピー"
+
+msgid "workspace %d"
+msgstr "ワークスペース %d"
+
+msgid "Organize or release windows"
+msgstr "ウィンドウを整列または解除"
+
+msgid "command"
+msgstr "コマンド"
+
+msgid "tiling;windows;organize"
+msgstr "タイリング;ウィンドウ;整列;並べる"
+
+msgid "Lock screen"
+msgstr "画面をロック"
+
+msgid "lock;screen"
+msgstr "ロック;画面"
+
+msgid "Log out"
+msgstr "ログアウト"
+
+msgid "log out;session;leave"
+msgstr "ログアウト;セッション;終了"
+
+msgid "Suspend"
+msgstr "サスペンド"
+
+msgid "suspend;sleep"
+msgstr "サスペンド;スリープ"
+
+msgid "Restart"
+msgstr "再起動"
+
+msgid "restart;reboot"
+msgstr "再起動;リブート"
+
+msgid "Power off"
+msgstr "電源オフ"
+
+msgid "power off;shut down"
+msgstr "電源オフ;シャットダウン"
+
+msgid "Take a screenshot"
+msgstr "スクリーンショットを撮る"
+
+msgid "screenshot;capture"
+msgstr "スクリーンショット;キャプチャ"
+
+msgid "settings"
+msgstr "設定"
+
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+msgid "network;internet"
+msgstr "ネットワーク;インターネット"
+
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+msgid "headphones;devices"
+msgstr "ヘッドホン;デバイス"
+
+msgid "Sound"
+msgstr "サウンド"
+
+msgid "sound;audio;volume"
+msgstr "サウンド;オーディオ;音量"
+
+msgid "Displays"
+msgstr "ディスプレイ"
+
+msgid "screen;monitor;resolution"
+msgstr "画面;モニター;解像度"
+
+msgid "Power"
+msgstr "電源"
+
+msgid "power;battery"
+msgstr "電源;バッテリー"
+
+msgid "Keyboard"
+msgstr "キーボード"
+
+msgid "keyboard;shortcuts"
+msgstr "キーボード;ショートカット"

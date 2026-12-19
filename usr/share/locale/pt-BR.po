@@ -2495,6 +2495,132 @@ msgstr "{name} redimensionado"
 msgid "{name} swapped places"
 msgstr "{name} trocou de lugar"
 
+msgid "enter copies"
+msgstr "enter copia"
+
+msgid "workspace %d"
+msgstr "espaço %d"
+
+msgid "settings"
+msgstr "configurações"
+
+msgid "command"
+msgstr "comando"
+
+msgid "Organize or release windows"
+msgstr "Organizar ou soltar janelas"
+
+msgid "Lock screen"
+msgstr "Bloquear a tela"
+
+msgid "Log out"
+msgstr "Encerrar a sessão"
+
+msgid "Suspend"
+msgstr "Suspender"
+
+msgid "Restart"
+msgstr "Reiniciar"
+
+msgid "Power off"
+msgstr "Desligar"
+
+msgid "Take a screenshot"
+msgstr "Capturar a tela"
+
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+msgid "Sound"
+msgstr "Som"
+
+msgid "Displays"
+msgstr "Telas"
+
+msgid "Power"
+msgstr "Energia"
+
+msgid "Keyboard"
+msgstr "Teclado"
+
+msgid "apps, windows, commands, math"
+msgstr "apps, janelas, comandos, contas"
+
+msgid "nothing found"
+msgstr "nada encontrado"
+
+msgid "Launcher"
+msgstr "Launcher"
+
+msgid "Open apps, run commands and do quick math without leaving the keyboard"
+msgstr "Abra apps, execute comandos e faça contas rápidas sem tirar as mãos do teclado"
+
+msgid "While it is on, Super+Space opens the launcher; Shift+Super+Space still switches the keyboard layout."
+msgstr "Enquanto estiver ativo, Super+Espaço abre o launcher; Shift+Super+Espaço continua trocando o layout do teclado."
+
+msgid "Enable Big Launcher"
+msgstr "Ativar o Big Launcher"
+
+msgid "Built into GNOME Shell: no extra process, opens instantly"
+msgstr "Embutido no GNOME Shell: sem processo extra, abre na hora"
+
+msgid "Open the launcher"
+msgstr "Abrir o launcher"
+
+msgid "Search"
+msgstr "Busca"
+
+msgid "Commands"
+msgstr "Comandos"
+
+msgid "Organize windows, lock, log out, power and settings panels"
+msgstr "Organizar janelas, bloquear, sair, energia e painéis de configuração"
+
+msgid "Calculator"
+msgstr "Calculadora"
+
+msgid "Type 2+2 to see the result; Enter copies it"
+msgstr "Digite 2+2 para ver o resultado; Enter copia"
+
+msgid "Lines shown"
+msgstr "Linhas exibidas"
+
+msgid "The other results scroll with the arrow keys"
+msgstr "Os demais resultados rolam com as setas"
+
+msgid "Look"
+msgstr "Aparência"
+
+msgid "Read again whenever the wallpaper changes"
+msgstr "Lidas de novo sempre que o papel de parede muda"
+
+msgid "From the wallpaper"
+msgstr "Do papel de parede"
+
+msgid "From the window tiling glow"
+msgstr "Do brilho da organização de janelas"
+
+msgid "Cursor trail"
+msgstr "Rastro do cursor"
+
+msgid "The selection and the text cursor leave a short glowing trail as they move"
+msgstr "A seleção e o cursor do texto deixam um rastro curto e brilhante ao se mover"
+
+msgid "Big Launcher enabled"
+msgstr "Big Launcher ligado"
+
+msgid "Big Launcher disabled"
+msgstr "Big Launcher desligado"
+
+msgid "Could not change Big Launcher: {message}"
+msgstr "Não foi possível alterar o Big Launcher: {message}"
+
+msgid "Install or update Big Gnome Center to make Big Launcher settings available."
+msgstr "Instale ou atualize o Big Gnome Center para disponibilizar as configurações do Big Launcher."
+
 msgid "Windows organized"
 msgstr "Janelas organizadas"
 
@@ -2655,3 +2781,42 @@ msgstr "Arrastar janelas para encaixar"
 
 msgid "A preview shows where the window lands: its place in the layout, on any monitor, or half, a quarter or the whole screen on a free workspace"
 msgstr "Uma prévia mostra onde a janela vai ficar: o lugar dela na organização, em qualquer monitor, ou metade, um quarto ou a tela inteira num espaço de trabalho livre"
+
+msgid "tiling;windows;organize"
+msgstr "organizar;janelas;mosaico;lado a lado"
+
+msgid "lock;screen"
+msgstr "bloquear;tela"
+
+msgid "log out;session;leave"
+msgstr "sair;sessão;encerrar"
+
+msgid "suspend;sleep"
+msgstr "suspender;dormir"
+
+msgid "restart;reboot"
+msgstr "reiniciar"
+
+msgid "power off;shut down"
+msgstr "desligar"
+
+msgid "screenshot;capture"
+msgstr "captura;print;tela"
+
+msgid "network;internet"
+msgstr "rede;internet"
+
+msgid "headphones;devices"
+msgstr "fone;dispositivos"
+
+msgid "sound;audio;volume"
+msgstr "som;áudio;volume"
+
+msgid "screen;monitor;resolution"
+msgstr "tela;monitor;resolução"
+
+msgid "power;battery"
+msgstr "energia;bateria"
+
+msgid "keyboard;shortcuts"
+msgstr "teclado;atalhos"

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.communitybig.big-launcher" path="/org/communitybig/big-launcher/">
+    <key name="open-launcher" type="as">
+      <default><![CDATA[['<Super>space']]]></default>
+      <summary>Open the launcher</summary>
+    </key>
+    <key name="max-results" type="i">
+      <range min="3" max="15"/>
+      <default>8</default>
+      <summary>How many result lines to show; the rest scroll</summary>
+    </key>
+    <key name="color-source" type="s">
+      <choices>
+        <choice value="wallpaper"/>
+        <choice value="tiling"/>
+      </choices>
+      <default>'wallpaper'</default>
+      <summary>Where the launcher colors come from</summary>
+      <description>wallpaper: a palette read from the current wallpaper; tiling: built around the window tiling glow color (or accent-color when set).</description>
+    </key>
+    <key name="cursor-trail" type="b">
+      <default>true</default>
+      <summary>Leave a short trail when the selection or the cursor moves</summary>
+    </key>
+    <key name="show-commands" type="b">
+      <default>true</default>
+      <summary>Include system and desktop commands in the results</summary>
+    </key>
+    <key name="show-calculator" type="b">
+      <default>true</default>
+      <summary>Show the result of calculations typed in the search</summary>
+    </key>
+    <key name="accent-color" type="s">
+      <default>''</default>
+      <summary>Accent color when colors do not come from the wallpaper; empty follows Big Tiling, or lilac</summary>
+    </key>
+    <key name="saved-conflicts" type="s">
+      <default>''</default>
+      <summary>Internal: GNOME shortcuts released while the extension is on</summary>
+    </key>
+  </schema>
+</schemalist>

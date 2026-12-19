@@ -2336,6 +2336,75 @@ msgstr "已被占用：{what}"
 msgid "Free. Press Enter or Save."
 msgstr "可用。按 Enter 或“保存”。"
 
+msgid "Install or update Big Gnome Center to make Big Launcher settings available."
+msgstr "安装或更新 Big Gnome Center 以启用 Big Launcher 设置。"
+
+msgid "Launcher"
+msgstr "启动器"
+
+msgid "Open apps, run commands and do quick math without leaving the keyboard"
+msgstr "无需离开键盘即可打开应用、运行命令和快速计算"
+
+msgid "While it is on, Super+Space opens the launcher; Shift+Super+Space still switches the keyboard layout."
+msgstr "启用后，Super+Space 打开启动器；Shift+Super+Space 仍用于切换键盘布局。"
+
+msgid "Enable Big Launcher"
+msgstr "启用 Big Launcher"
+
+msgid "Built into GNOME Shell: no extra process, opens instantly"
+msgstr "内置于 GNOME Shell：无额外进程，即时打开"
+
+msgid "Open the launcher"
+msgstr "打开启动器"
+
+msgid "Search"
+msgstr "搜索"
+
+msgid "Commands"
+msgstr "命令"
+
+msgid "Organize windows, lock, log out, power and settings panels"
+msgstr "整理窗口、锁定、注销、电源和设置面板"
+
+msgid "Calculator"
+msgstr "计算器"
+
+msgid "Type 2+2 to see the result; Enter copies it"
+msgstr "输入 2+2 查看结果；按 Enter 复制"
+
+msgid "Lines shown"
+msgstr "显示行数"
+
+msgid "The other results scroll with the arrow keys"
+msgstr "其余结果可用方向键滚动"
+
+msgid "Look"
+msgstr "外观"
+
+msgid "Read again whenever the wallpaper changes"
+msgstr "每次更换壁纸时重新读取"
+
+msgid "From the wallpaper"
+msgstr "来自壁纸"
+
+msgid "From the window tiling glow"
+msgstr "来自窗口平铺的光晕"
+
+msgid "Cursor trail"
+msgstr "光标拖尾"
+
+msgid "The selection and the text cursor leave a short glowing trail as they move"
+msgstr "选中项和文本光标移动时会留下短暂的发光拖尾"
+
+msgid "Big Launcher enabled"
+msgstr "Big Launcher 已启用"
+
+msgid "Big Launcher disabled"
+msgstr "Big Launcher 已禁用"
+
+msgid "Could not change Big Launcher: {message}"
+msgstr "无法更改 Big Launcher：{message}"
+
 msgid "Install or update Big Gnome Center to make Big Tiling settings available."
 msgstr "安装或更新 Big Gnome Center 以启用 Big Tiling 设置。"
 
@@ -2596,3 +2665,99 @@ msgstr "窗口进入专注模式"
 
 msgid "Window back in the layout"
 msgstr "窗口已回到布局"
+
+msgid "apps, windows, commands, math"
+msgstr "应用、窗口、命令、计算"
+
+msgid "nothing found"
+msgstr "未找到结果"
+
+msgid "enter copies"
+msgstr "enter 复制"
+
+msgid "workspace %d"
+msgstr "工作区 %d"
+
+msgid "Organize or release windows"
+msgstr "整理或释放窗口"
+
+msgid "command"
+msgstr "命令"
+
+msgid "tiling;windows;organize"
+msgstr "平铺;窗口;整理"
+
+msgid "Lock screen"
+msgstr "锁定屏幕"
+
+msgid "lock;screen"
+msgstr "锁定;屏幕;锁屏"
+
+msgid "Log out"
+msgstr "注销"
+
+msgid "log out;session;leave"
+msgstr "注销;会话;退出"
+
+msgid "Suspend"
+msgstr "挂起"
+
+msgid "suspend;sleep"
+msgstr "挂起;睡眠;休眠"
+
+msgid "Restart"
+msgstr "重启"
+
+msgid "restart;reboot"
+msgstr "重启;重新启动"
+
+msgid "Power off"
+msgstr "关机"
+
+msgid "power off;shut down"
+msgstr "关机;关闭"
+
+msgid "Take a screenshot"
+msgstr "截取屏幕"
+
+msgid "screenshot;capture"
+msgstr "截图;截屏;捕获"
+
+msgid "settings"
+msgstr "设置"
+
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+msgid "network;internet"
+msgstr "网络;互联网"
+
+msgid "Bluetooth"
+msgstr "蓝牙"
+
+msgid "headphones;devices"
+msgstr "耳机;设备;蓝牙"
+
+msgid "Sound"
+msgstr "声音"
+
+msgid "sound;audio;volume"
+msgstr "声音;音频;音量"
+
+msgid "Displays"
+msgstr "显示器"
+
+msgid "screen;monitor;resolution"
+msgstr "屏幕;显示器;分辨率"
+
+msgid "Power"
+msgstr "电源"
+
+msgid "power;battery"
+msgstr "电源;电池"
+
+msgid "Keyboard"
+msgstr "键盘"
+
+msgid "keyboard;shortcuts"
+msgstr "键盘;快捷键"

@@ -27,6 +27,10 @@ GNOME_SCHEMAS = (
     "org.gnome.settings-daemon.plugins.media-keys",
 )
 CUSTOM_SCHEMA = "org.gnome.settings-daemon.plugins.media-keys.custom-keybinding"
+LAUNCHER_UUID = "big-launcher@communitybig.org"
+LAUNCHER_SCHEMA = "org.communitybig.big-launcher"
+# GNOME keys Big Launcher takes while they equal its own.
+LAUNCHER_TAKES = {"org.gnome.desktop.wm.keybindings": ("switch-input-source",)}
 # Dock and panel extensions whose Super+number keys open apps while their
 # "hot-keys" option is on. Their schemas ship only inside the extension.
 HOTKEY_SCHEMAS = (
@@ -175,15 +179,19 @@ def load_extension_settings(uuid: str, schema_id: str) -> Optional[Gio.Settings]
     return Gio.Settings.new_full(schema, None, None) if schema else None
 
 
-def system_bindings(tiling: Optional[Gio.Settings] = None) -> List[Tuple[str, str]]:
-    """(accelerator, what it does) for the GNOME and Big Tiling shortcuts.
-    The app shortcuts are not included."""
+def system_bindings(
+    tiling: Optional[Gio.Settings] = None, leave_out: Optional[Dict[str, Iterable[str]]] = None
+) -> List[Tuple[str, str]]:
+    """(accelerator, what it does) for the GNOME, Big Tiling and Big
+    Launcher shortcuts. The app shortcuts are not included. `leave_out`
+    maps a GNOME schema to keys not to count."""
+    leave_out = leave_out or {}
     found: List[Tuple[str, str]] = []
     for schema_id in GNOME_SCHEMAS:
         if _lookup(schema_id) is None:
             continue
         settings = Gio.Settings.new(schema_id)
-        found += _schema_bindings(settings)
+        found += _schema_bindings(settings, skip=leave_out.get(schema_id, ()))
         if schema_id.endswith("media-keys") and _lookup(CUSTOM_SCHEMA) is not None:
             for path in settings.get_strv("custom-keybindings"):
                 custom = Gio.Settings.new_with_path(CUSTOM_SCHEMA, path)
@@ -192,6 +200,9 @@ def system_bindings(tiling: Optional[Gio.Settings] = None) -> List[Tuple[str, st
                     found.append((accel, custom.get_string("name") or accel))
     if tiling is not None:
         found += _schema_bindings(tiling, owner="Big Tiling")
+    launcher = load_extension_settings(LAUNCHER_UUID, LAUNCHER_SCHEMA)
+    if launcher is not None:
+        found += _schema_bindings(launcher, owner="Big Launcher")
     for uuid, schema_id, owner in HOTKEY_SCHEMAS:
         settings = load_extension_settings(uuid, schema_id)
         if settings is None or not settings.props.settings_schema.has_key("hot-keys"):
@@ -216,3 +227,32 @@ def find_conflict(
         if same(accel, other):
             return label
     return None
+
+
+# ── Big Launcher's own key ──────────────────────────────────────────────────
+
+LAUNCHER_DEFAULT = "<Super>space"
+
+
+def is_launcher_default(accels: Iterable[str]) -> bool:
+    """Whether the launcher still opens with the default Super+Space."""
+    accels = [a for a in accels if a]
+    return len(accels) == 1 and same(accels[0], LAUNCHER_DEFAULT)
+
+
+def launcher_conflict(
+    accel: str,
+    bindings: Iterable[Tuple[str, str]],
+    shortcuts: Dict[str, str],
+    current: Iterable[str],
+    app_name=lambda app_id: app_id,
+) -> Optional[str]:
+    """What already uses `accel`, leaving out the launcher's current keys,
+    which the new choice replaces."""
+    current = [a for a in current if a]
+    others = [
+        (other, label)
+        for other, label in bindings
+        if not (label == "Big Launcher" and any(same(other, c) for c in current))
+    ]
+    return find_conflict(accel, others, shortcuts, "", app_name)

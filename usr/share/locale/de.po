@@ -2390,6 +2390,75 @@ msgstr "Bereits belegt durch: {what}"
 msgid "Free. Press Enter or Save."
 msgstr "Frei. Drücken Sie Enter oder Speichern."
 
+msgid "Install or update Big Gnome Center to make Big Launcher settings available."
+msgstr "Installieren oder aktualisieren Sie Big Gnome Center, um die Einstellungen von Big Launcher verfügbar zu machen."
+
+msgid "Launcher"
+msgstr "Starter"
+
+msgid "Open apps, run commands and do quick math without leaving the keyboard"
+msgstr "Apps öffnen, Befehle ausführen und schnell rechnen, ohne die Tastatur zu verlassen"
+
+msgid "While it is on, Super+Space opens the launcher; Shift+Super+Space still switches the keyboard layout."
+msgstr "Solange er aktiv ist, öffnet Super+Space den Starter; Shift+Super+Space wechselt weiterhin das Tastaturlayout."
+
+msgid "Enable Big Launcher"
+msgstr "Big Launcher aktivieren"
+
+msgid "Built into GNOME Shell: no extra process, opens instantly"
+msgstr "In GNOME Shell integriert: kein zusätzlicher Prozess, öffnet sofort"
+
+msgid "Open the launcher"
+msgstr "Starter öffnen"
+
+msgid "Search"
+msgstr "Suche"
+
+msgid "Commands"
+msgstr "Befehle"
+
+msgid "Organize windows, lock, log out, power and settings panels"
+msgstr "Fenster anordnen, sperren, abmelden, Energie und Einstellungsbereiche"
+
+msgid "Calculator"
+msgstr "Rechner"
+
+msgid "Type 2+2 to see the result; Enter copies it"
+msgstr "Tippen Sie 2+2, um das Ergebnis zu sehen; Enter kopiert es"
+
+msgid "Lines shown"
+msgstr "Angezeigte Zeilen"
+
+msgid "The other results scroll with the arrow keys"
+msgstr "Die übrigen Ergebnisse scrollen mit den Pfeiltasten"
+
+msgid "Look"
+msgstr "Erscheinungsbild"
+
+msgid "Read again whenever the wallpaper changes"
+msgstr "Wird bei jedem Wechsel des Hintergrundbilds neu ausgelesen"
+
+msgid "From the wallpaper"
+msgstr "Aus dem Hintergrundbild"
+
+msgid "From the window tiling glow"
+msgstr "Vom Leuchten der Fensteranordnung"
+
+msgid "Cursor trail"
+msgstr "Cursorspur"
+
+msgid "The selection and the text cursor leave a short glowing trail as they move"
+msgstr "Auswahl und Textcursor ziehen beim Bewegen eine kurze leuchtende Spur nach"
+
+msgid "Big Launcher enabled"
+msgstr "Big Launcher aktiviert"
+
+msgid "Big Launcher disabled"
+msgstr "Big Launcher deaktiviert"
+
+msgid "Could not change Big Launcher: {message}"
+msgstr "Big Launcher konnte nicht geändert werden: {message}"
+
 msgid "Install or update Big Gnome Center to make Big Tiling settings available."
 msgstr "Installieren oder aktualisieren Sie Big Gnome Center, um die Einstellungen von Big Tiling verfügbar zu machen."
 
@@ -2650,3 +2719,99 @@ msgstr "Fenster im Fokusmodus"
 
 msgid "Window back in the layout"
 msgstr "Fenster zurück in der Anordnung"
+
+msgid "apps, windows, commands, math"
+msgstr "apps, fenster, befehle, rechnen"
+
+msgid "nothing found"
+msgstr "nichts gefunden"
+
+msgid "enter copies"
+msgstr "enter kopiert"
+
+msgid "workspace %d"
+msgstr "arbeitsfläche %d"
+
+msgid "Organize or release windows"
+msgstr "Fenster anordnen oder lösen"
+
+msgid "command"
+msgstr "befehl"
+
+msgid "tiling;windows;organize"
+msgstr "kacheln;fenster;anordnen;tiling"
+
+msgid "Lock screen"
+msgstr "Bildschirm sperren"
+
+msgid "lock;screen"
+msgstr "sperren;bildschirm"
+
+msgid "Log out"
+msgstr "Abmelden"
+
+msgid "log out;session;leave"
+msgstr "abmelden;sitzung;verlassen"
+
+msgid "Suspend"
+msgstr "Bereitschaft"
+
+msgid "suspend;sleep"
+msgstr "bereitschaft;ruhezustand;schlafen"
+
+msgid "Restart"
+msgstr "Neu starten"
+
+msgid "restart;reboot"
+msgstr "neustart;neu starten"
+
+msgid "Power off"
+msgstr "Ausschalten"
+
+msgid "power off;shut down"
+msgstr "ausschalten;herunterfahren"
+
+msgid "Take a screenshot"
+msgstr "Bildschirmfoto aufnehmen"
+
+msgid "screenshot;capture"
+msgstr "bildschirmfoto;screenshot;aufnahme"
+
+msgid "settings"
+msgstr "einstellungen"
+
+msgid "Wi-Fi"
+msgstr "WLAN"
+
+msgid "network;internet"
+msgstr "netzwerk;internet;wlan"
+
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+msgid "headphones;devices"
+msgstr "kopfhörer;geräte"
+
+msgid "Sound"
+msgstr "Klang"
+
+msgid "sound;audio;volume"
+msgstr "klang;audio;lautstärke"
+
+msgid "Displays"
+msgstr "Bildschirme"
+
+msgid "screen;monitor;resolution"
+msgstr "bildschirm;monitor;auflösung"
+
+msgid "Power"
+msgstr "Energie"
+
+msgid "power;battery"
+msgstr "energie;akku;batterie"
+
+msgid "Keyboard"
+msgstr "Tastatur"
+
+msgid "keyboard;shortcuts"
+msgstr "tastatur;tastenkürzel"

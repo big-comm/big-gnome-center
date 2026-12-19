@@ -2371,6 +2371,75 @@ msgstr "Jo käytössä: {what}"
 msgid "Free. Press Enter or Save."
 msgstr "Vapaa. Paina Enter tai Tallenna."
 
+msgid "Install or update Big Gnome Center to make Big Launcher settings available."
+msgstr "Asenna tai päivitä Big Gnome Center, jotta Big Launcher -laajennuksen asetukset ovat käytettävissä."
+
+msgid "Launcher"
+msgstr "Käynnistin"
+
+msgid "Open apps, run commands and do quick math without leaving the keyboard"
+msgstr "Avaa sovelluksia, suorita komentoja ja laske nopeasti irrottamatta käsiä näppäimistöltä"
+
+msgid "While it is on, Super+Space opens the launcher; Shift+Super+Space still switches the keyboard layout."
+msgstr "Kun se on käytössä, Super+Space avaa käynnistimen; Shift+Super+Space vaihtaa edelleen näppäimistöasettelua."
+
+msgid "Enable Big Launcher"
+msgstr "Ota Big Launcher käyttöön"
+
+msgid "Built into GNOME Shell: no extra process, opens instantly"
+msgstr "Sisäänrakennettu GNOME Shelliin: ei erillistä prosessia, avautuu heti"
+
+msgid "Open the launcher"
+msgstr "Avaa käynnistin"
+
+msgid "Search"
+msgstr "Haku"
+
+msgid "Commands"
+msgstr "Komennot"
+
+msgid "Organize windows, lock, log out, power and settings panels"
+msgstr "Ikkunoiden järjestely, lukitus, uloskirjautuminen, virta ja asetuspaneelit"
+
+msgid "Calculator"
+msgstr "Laskin"
+
+msgid "Type 2+2 to see the result; Enter copies it"
+msgstr "Kirjoita 2+2 nähdäksesi tuloksen; Enter kopioi sen"
+
+msgid "Lines shown"
+msgstr "Näytettävät rivit"
+
+msgid "The other results scroll with the arrow keys"
+msgstr "Muut tulokset vierivät nuolinäppäimillä"
+
+msgid "Look"
+msgstr "Ulkoasu"
+
+msgid "Read again whenever the wallpaper changes"
+msgstr "Luetaan uudelleen aina, kun taustakuva vaihtuu"
+
+msgid "From the wallpaper"
+msgstr "Taustakuvasta"
+
+msgid "From the window tiling glow"
+msgstr "Ikkunoiden järjestelyn hehkusta"
+
+msgid "Cursor trail"
+msgstr "Kursorin vana"
+
+msgid "The selection and the text cursor leave a short glowing trail as they move"
+msgstr "Valinta ja tekstikursori jättävät liikkuessaan lyhyen hehkuvan vanan"
+
+msgid "Big Launcher enabled"
+msgstr "Big Launcher käytössä"
+
+msgid "Big Launcher disabled"
+msgstr "Big Launcher pois käytöstä"
+
+msgid "Could not change Big Launcher: {message}"
+msgstr "Big Launcher -laajennusta ei voitu muuttaa: {message}"
+
 msgid "Install or update Big Gnome Center to make Big Tiling settings available."
 msgstr "Asenna tai päivitä Big Gnome Center, jotta Big Tiling -laajennuksen asetukset ovat käytettävissä."
 
@@ -2631,3 +2700,99 @@ msgstr "Ikkuna kohdistustilassa"
 
 msgid "Window back in the layout"
 msgstr "Ikkuna palasi asetteluun"
+
+msgid "apps, windows, commands, math"
+msgstr "sovellukset, ikkunat, komennot, laskut"
+
+msgid "nothing found"
+msgstr "ei tuloksia"
+
+msgid "enter copies"
+msgstr "enter kopioi"
+
+msgid "workspace %d"
+msgstr "työtila %d"
+
+msgid "Organize or release windows"
+msgstr "Järjestä tai vapauta ikkunat"
+
+msgid "command"
+msgstr "komento"
+
+msgid "tiling;windows;organize"
+msgstr "ikkunat;järjestä;ruudutus;tiling"
+
+msgid "Lock screen"
+msgstr "Lukitse näyttö"
+
+msgid "lock;screen"
+msgstr "lukitse;näyttö"
+
+msgid "Log out"
+msgstr "Kirjaudu ulos"
+
+msgid "log out;session;leave"
+msgstr "kirjaudu ulos;istunto;poistu"
+
+msgid "Suspend"
+msgstr "Valmiustila"
+
+msgid "suspend;sleep"
+msgstr "valmiustila;lepotila"
+
+msgid "Restart"
+msgstr "Käynnistä uudelleen"
+
+msgid "restart;reboot"
+msgstr "käynnistä uudelleen;uudelleenkäynnistys"
+
+msgid "Power off"
+msgstr "Sammuta"
+
+msgid "power off;shut down"
+msgstr "sammuta;virta pois"
+
+msgid "Take a screenshot"
+msgstr "Ota kuvakaappaus"
+
+msgid "screenshot;capture"
+msgstr "kuvakaappaus;kaappaus"
+
+msgid "settings"
+msgstr "asetukset"
+
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+msgid "network;internet"
+msgstr "verkko;internet"
+
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+msgid "headphones;devices"
+msgstr "kuulokkeet;laitteet"
+
+msgid "Sound"
+msgstr "Ääni"
+
+msgid "sound;audio;volume"
+msgstr "ääni;audio;äänenvoimakkuus"
+
+msgid "Displays"
+msgstr "Näytöt"
+
+msgid "screen;monitor;resolution"
+msgstr "näyttö;monitori;resoluutio"
+
+msgid "Power"
+msgstr "Virta"
+
+msgid "power;battery"
+msgstr "virta;akku"
+
+msgid "Keyboard"
+msgstr "Näppäimistö"
+
+msgid "keyboard;shortcuts"
+msgstr "näppäimistö;pikanäppäimet"
