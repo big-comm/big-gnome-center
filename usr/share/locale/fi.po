@@ -2461,6 +2461,12 @@ msgstr "Vedä ikkunat paikoilleen"
 msgid "A preview shows where the window lands: its place in the layout, on any monitor, or half, a quarter or the whole screen on a free workspace"
 msgstr "Esikatselu näyttää, mihin ikkuna asettuu: sen paikka asettelussa, millä tahansa näytöllä, tai puolikas, neljännes tai koko näyttö vapaassa työtilassa"
 
+msgid "Organize every monitor"
+msgstr "Järjestä kaikki näytöt"
+
+msgid "GNOME keeps the workspaces on the main monitor, so windows on the others stay free. When on, every monitor has the workspaces."
+msgstr "GNOME pitää työtilat päänäytöllä, joten muiden näyttöjen ikkunat jäävät vapaiksi. Kun tämä on käytössä, työtilat ovat kaikilla näytöillä."
+
 msgid "Workspaces start"
 msgstr "Työtilat alkavat"
 

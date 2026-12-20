@@ -10,6 +10,7 @@ import Shell from 'gi://Shell';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 
+import {giveBack} from './labels.js';
 import {Launcher} from './launcher.js';
 import {paletteFromAccent} from './palette.js';
 import {Sources} from './sources.js';
@@ -84,11 +85,12 @@ export default class BigLauncherExtension extends Extension {
                 const taken = current.filter(a => ours.has(a.toLowerCase()));
                 if (!taken.length)
                     continue;
+                // Recorded before the key is taken, so it can always come back.
+                saved[`${schema}|${key}`] = {taken, order: current};
+                this._settings.set_string('saved-conflicts', JSON.stringify(saved));
                 settings.set_strv(key, current.filter(a => !ours.has(a.toLowerCase())));
-                saved[`${schema}|${key}`] = taken;
             }
         }
-        this._settings.set_string('saved-conflicts', JSON.stringify(saved));
     }
 
     _restoreConflicts() {
@@ -101,13 +103,12 @@ export default class BigLauncherExtension extends Extension {
         // Only keys this extension takes are given back: the stored text is
         // not trusted to name a schema that exists.
         const known = new Set(CONFLICTS.flatMap(([schema, keys]) => keys.map(key => `${schema}|${key}`)));
-        for (const [id, taken] of Object.entries(saved ?? {})) {
-            if (!known.has(id) || !Array.isArray(taken))
+        for (const [id, entry] of Object.entries(saved ?? {})) {
+            if (!known.has(id))
                 continue;
             const [schema, key] = id.split('|');
             const settings = new Gio.Settings({schema_id: schema});
-            const current = settings.get_strv(key);
-            settings.set_strv(key, [...current, ...taken.filter(a => typeof a === 'string' && !current.includes(a))]);
+            settings.set_strv(key, giveBack(settings.get_strv(key), entry));
         }
         this._settings.set_string('saved-conflicts', '');
     }

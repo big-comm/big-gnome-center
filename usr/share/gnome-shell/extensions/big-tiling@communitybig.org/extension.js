@@ -24,7 +24,7 @@ import {Animator} from './animator.js';
 import {AppShortcuts} from './appShortcuts.js';
 import {SizeKeeper} from './sizeKeeper.js';
 import {DragSnap} from './dragSnap.js';
-import {accelKey} from './shortcutRules.js';
+import {accelKey, giveBack} from './shortcutRules.js';
 import {isMaximized, sameRect, clampInto} from './util.js';
 
 const DIRS = ['left', 'right', 'up', 'down'];
@@ -210,8 +210,10 @@ export default class BigTilingExtension extends Extension {
                 if (!taken.length)
                     continue;
                 const id = `${schema}|${key}`;
-                const before = Array.isArray(saved[id]) ? saved[id] : [];
-                saved[id] = [...new Set([...before, ...taken])];
+                saved[id] = {
+                    taken: [...new Set([...giveBack([], saved[id]), ...taken])],
+                    order: saved[id]?.order ?? current,
+                };
                 // Recorded before the key is taken, so it can always come back.
                 this._settings.set_string('saved-conflicts', JSON.stringify(saved));
                 settings.set_strv(key, current.filter(a => !ours.has(accelKey(a))));
@@ -241,7 +243,7 @@ export default class BigTilingExtension extends Extension {
         // not trusted to name a schema or a key that exists.
         const known = new Set([EDGE_TILING,
             ...CONFLICTS.flatMap(([schema, keys]) => keys.map(key => `${schema}|${key}`))]);
-        for (const [id, taken] of Object.entries(this._savedConflicts())) {
+        for (const [id, entry] of Object.entries(this._savedConflicts())) {
             if (!known.has(id))
                 continue;
             const [schema, key] = id.split('|');
@@ -249,15 +251,11 @@ export default class BigTilingExtension extends Extension {
             if (!settings?.settings_schema.has_key(key))
                 continue;
             if (id === EDGE_TILING) {
-                if (typeof taken === 'boolean')
-                    settings.set_boolean(key, taken);
+                if (typeof entry === 'boolean')
+                    settings.set_boolean(key, entry);
                 continue;
             }
-            if (!Array.isArray(taken))
-                continue;
-            const current = settings.get_strv(key);
-            settings.set_strv(key, [...current,
-                ...taken.filter(a => typeof a === 'string' && !current.includes(a))]);
+            settings.set_strv(key, giveBack(settings.get_strv(key), entry));
             if (schema === MEDIA_KEYS && key.endsWith('-static'))
                 staticMediaKey = true;
         }

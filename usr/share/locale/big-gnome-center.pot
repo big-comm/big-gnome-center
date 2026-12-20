@@ -2466,6 +2466,14 @@ msgid "A preview shows where the window lands: its place in the layout, on any m
 msgstr ""
 
 #: usr/share/big-gnome-center/ui/page_tiling.py
+msgid "Organize every monitor"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling.py
+msgid "GNOME keeps the workspaces on the main monitor, so windows on the others stay free. When on, every monitor has the workspaces."
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling.py
 msgid "Workspaces start"
 msgstr ""
 

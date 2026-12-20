@@ -261,6 +261,20 @@ scenario('names are escaped and an emoji does not move the highlight', () => {
         evil.includes('&lt;') && evil.includes('&amp;'));
 });
 
+scenario('GNOME shortcuts come back in the order they had', () => {
+    const order = ['<Super>Down', '<Alt>F5'];
+    const saved = {taken: ['<Super>Down'], order};
+    assert.deepEqual(Labels.giveBack(['<Alt>F5'], saved), order);
+    assert.deepEqual(Labels.giveBack([], {taken: order, order}), order);
+    // Changed meanwhile: that choice stays first.
+    assert.deepEqual(Labels.giveBack(['<Super>m'], saved), ['<Super>m', '<Super>Down']);
+    assert.deepEqual(Labels.giveBack(order, saved), order, 'nothing twice');
+    // Without the order, or not what was stored.
+    assert.deepEqual(Labels.giveBack(['<Alt>F5'], ['<Super>Down']), ['<Alt>F5', '<Super>Down']);
+    for (const bad of [null, 'x', 7, {}, {taken: 'x', order: 3}, {taken: [1], order: [null]}])
+        assert.deepEqual(Labels.giveBack(['<Alt>F5'], bad), ['<Alt>F5']);
+});
+
 let failed = 0;
 for (const [name, fn] of scenarios) {
     try {

@@ -2446,6 +2446,12 @@ msgstr "Přetahování oken na místo"
 msgid "A preview shows where the window lands: its place in the layout, on any monitor, or half, a quarter or the whole screen on a free workspace"
 msgstr "Náhled ukazuje, kam okno dopadne: na jeho místo v rozvržení, na libovolný monitor, nebo na polovinu, čtvrtinu či celou obrazovku na volné pracovní ploše"
 
+msgid "Organize every monitor"
+msgstr "Uspořádat všechny monitory"
+
+msgid "GNOME keeps the workspaces on the main monitor, so windows on the others stay free. When on, every monitor has the workspaces."
+msgstr "GNOME drží pracovní plochy na hlavním monitoru, takže okna na ostatních zůstávají volná. Po zapnutí mají pracovní plochy všechny monitory."
+
 msgid "Workspaces start"
 msgstr "Pracovní plochy začínají"
 

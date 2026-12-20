@@ -57,6 +57,20 @@ scenario('what a key press does', () => {
     assert.equal(act({windows: 1, canOpenNew: false}), 'activate');
 });
 
+scenario('GNOME shortcuts come back in the order they had', () => {
+    const order = ['<Super>Down', '<Alt>F5'];
+    const saved = {taken: ['<Super>Down'], order};
+    assert.deepEqual(Rules.giveBack(['<Alt>F5'], saved), order);
+    assert.deepEqual(Rules.giveBack([], {taken: order, order}), order);
+    // Changed meanwhile: that choice stays first.
+    assert.deepEqual(Rules.giveBack(['<Super>m'], saved), ['<Super>m', '<Super>Down']);
+    assert.deepEqual(Rules.giveBack(order, saved), order, 'nothing twice');
+    // Without the order, or not what was stored.
+    assert.deepEqual(Rules.giveBack(['<Alt>F5'], ['<Super>Down']), ['<Alt>F5', '<Super>Down']);
+    for (const bad of [null, 'x', 7, {}, {taken: 'x', order: 3}, {taken: [1], order: [null]}])
+        assert.deepEqual(Rules.giveBack(['<Alt>F5'], bad), ['<Alt>F5']);
+});
+
 // ---- AppShortcuts on a fake GNOME ------------------------------------------
 
 function fakeGnome(stored) {

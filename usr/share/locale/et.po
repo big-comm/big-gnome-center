@@ -2443,6 +2443,12 @@ msgstr "Akende lohistamine paika"
 msgid "A preview shows where the window lands: its place in the layout, on any monitor, or half, a quarter or the whole screen on a free workspace"
 msgstr "Eelvaade näitab, kuhu aken jääb: oma kohale paigutuses, mis tahes monitorile või vabas tööruumis poolele, veerandile või tervele ekraanile"
 
+msgid "Organize every monitor"
+msgstr "Korralda kõik monitorid"
+
+msgid "GNOME keeps the workspaces on the main monitor, so windows on the others stay free. When on, every monitor has the workspaces."
+msgstr "GNOME hoiab tööruumid põhimonitoril, seega jäävad teiste monitoride aknad vabaks. Kui see on sees, on tööruumid kõigil monitoridel."
+
 msgid "Workspaces start"
 msgstr "Tööruumid algavad"
 

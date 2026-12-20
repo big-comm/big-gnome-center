@@ -2426,6 +2426,12 @@ msgstr "拖动窗口到位"
 msgid "A preview shows where the window lands: its place in the layout, on any monitor, or half, a quarter or the whole screen on a free workspace"
 msgstr "预览会显示窗口的落点：布局中的位置、任意显示器，或空闲工作区上的半屏、四分之一屏或全屏"
 
+msgid "Organize every monitor"
+msgstr "整理所有显示器"
+
+msgid "GNOME keeps the workspaces on the main monitor, so windows on the others stay free. When on, every monitor has the workspaces."
+msgstr "GNOME 只在主显示器上使用工作区，因此其他显示器上的窗口保持空闲。开启后，所有显示器都有工作区。"
+
 msgid "Workspaces start"
 msgstr "工作区初始状态"
 

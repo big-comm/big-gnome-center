@@ -2469,6 +2469,12 @@ msgstr "Ablakok helyre húzása"
 msgid "A preview shows where the window lands: its place in the layout, on any monitor, or half, a quarter or the whole screen on a free workspace"
 msgstr "Előnézet mutatja, hová kerül az ablak: a helyét az elrendezésben, bármelyik monitoron, vagy a képernyő felét, negyedét vagy egészét egy szabad munkaterületen"
 
+msgid "Organize every monitor"
+msgstr "Minden monitor rendezése"
+
+msgid "GNOME keeps the workspaces on the main monitor, so windows on the others stay free. When on, every monitor has the workspaces."
+msgstr "A GNOME a fő monitoron tartja a munkaterületeket, ezért a többi monitor ablakai szabadok maradnak. Bekapcsolva minden monitoron vannak munkaterületek."
+
 msgid "Workspaces start"
 msgstr "A munkaterületek kezdetben"
 

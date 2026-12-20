@@ -25,6 +25,25 @@ const MIN_SHARE = STRETCHED;
 // After monitors change, time for Mutter to move the windows of a monitor
 // that left.
 const MONITORS_SETTLE_MS = 300;
+// A window sent back to its own frame gets there within this time.
+const RETURN_MS = 1000;
+// Windows sent back to their own frame: Meta.Window -> {free, at, time}. The
+// client takes a new size later, so a workspace tiled again at once (a layout
+// switch turns the extension off and on) would record the tile as the
+// window's own frame. Kept here because it must outlive disable().
+const returning = new WeakMap();
+
+// The window's own frame: where it is, or where it was being sent back to.
+function ownFrame(w) {
+    const now = rectOf(w);
+    const back = returning.get(w);
+    returning.delete(w);
+    if (!back)
+        return now;
+    const recent = GLib.get_monotonic_time() - back.time < RETURN_MS * 1000;
+    return recent || sameRect(now, back.at) ? back.free : now;
+}
+
 const contains = (r, x, y) => x >= r.x && x < r.x + r.width && y >= r.y && y < r.y + r.height;
 
 export function isTileable(w) {
@@ -63,8 +82,8 @@ export class TilingManager {
         this._pending = new Map();
         // Windows waiting for their first frame; _onWindowCreated tiles them.
         this._newWindows = new WeakSet();
-        // actor -> id of its "first-frame" handler, cut on disable().
-        this._firstFrames = new Map();
+        // Their actors, to stop waiting on disable().
+        this._firstFrames = new Set();
     }
 
     enable() {
@@ -95,18 +114,17 @@ export class TilingManager {
         this._settings.disconnectObject(this);
         for (const [ws, st] of this._states) {
             this._disconnectWorkspace(ws);
-            for (const w of st.saved.keys())
+            // The windows go back to their own frames, without animation;
+            // the stored modes tile them again on enable().
+            for (const [w, r] of st.saved) {
                 this._disconnectWindow(w);
+                this._giveBack(w, r, () => w.move_resize_frame(false, r.x, r.y, r.width, r.height));
+            }
         }
         this._states.clear();
         this._pending.clear();
-        for (const [actor, id] of this._firstFrames) {
-            try {
-                actor.disconnect(id);
-            } catch {
-                // the window is already gone
-            }
-        }
+        for (const actor of this._firstFrames)
+            actor.disconnectObject(this);
         this._firstFrames.clear();
         this._lastFocus = null;
         if (this._relayoutId)
@@ -306,11 +324,18 @@ export class TilingManager {
         this._disconnectWorkspace(ws);
         for (const [w, r] of st.saved) {
             this._disconnectWindow(w);
-            if (!w.minimized && !isMaximized(w) && !w.is_fullscreen())
-                this._place(w, r);
-            this._keeper?.released(w);
+            this._giveBack(w, r, () => this._place(w, r));
         }
         this._onLayout();
+    }
+
+    // The window leaves the layout: move() sends it to its own frame r. A
+    // maximized or fullscreen window stays so.
+    _giveBack(w, r, move) {
+        returning.set(w, {free: r, at: rectOf(w), time: GLib.get_monotonic_time()});
+        if (!isMaximized(w) && !w.is_fullscreen())
+            move();
+        this._keeper?.released(w);
     }
 
     _newMonitor() {
@@ -332,7 +357,7 @@ export class TilingManager {
         else
             m.order.push(w);
         if (!st.saved.has(w))
-            st.saved.set(w, rectOf(w));
+            st.saved.set(w, ownFrame(w));
         this._keeper?.arranged(w, st.saved.get(w));
         // Mutter clears a closing window's workspace and says so
         // (workspace-changed) before "unmanaged": let go of it at "unmanaging".
@@ -430,9 +455,8 @@ export class TilingManager {
             // so it keeps its size.
             this._keeper?.released(w);
         } else if (saved) {
-            if (!w.minimized && !isMaximized(w) && !w.is_fullscreen())
-                w.move_resize_frame(false, saved.x, saved.y, saved.width, saved.height);
-            this._keeper?.released(w);
+            this._giveBack(w, saved, () =>
+                w.move_resize_frame(false, saved.x, saved.y, saved.width, saved.height));
         }
         this._queueRelayout();
     }
@@ -491,12 +515,19 @@ export class TilingManager {
         };
         const actor = w.get_compositor_private();
         if (actor) {
-            const id = actor.connect('first-frame', () => {
-                actor.disconnect(id);
+            const stop = () => {
                 this._firstFrames.delete(actor);
-                add();
-            });
-            this._firstFrames.set(actor, id);
+                actor.disconnectObject(this);
+            };
+            this._firstFrames.add(actor);
+            actor.connectObject(
+                'first-frame', () => {
+                    stop();
+                    add();
+                },
+                // A window closed before it was drawn.
+                'destroy', stop,
+                this);
         } else {
             this._later(0, add);
         }

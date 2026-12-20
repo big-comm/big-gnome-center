@@ -2460,6 +2460,12 @@ msgstr "Плъзгане на прозорци на място"
 msgid "A preview shows where the window lands: its place in the layout, on any monitor, or half, a quarter or the whole screen on a free workspace"
 msgstr "Преглед показва къде ще застане прозорецът: на мястото му в подредбата, на всеки монитор, или на половината, четвърт или целия екран в свободно работно пространство"
 
+msgid "Organize every monitor"
+msgstr "Подреждане на всички монитори"
+
+msgid "GNOME keeps the workspaces on the main monitor, so windows on the others stay free. When on, every monitor has the workspaces."
+msgstr "GNOME държи работните пространства на основния монитор и прозорците на другите остават свободни. Когато е включено, всички монитори имат работните пространства."
+
 msgid "Workspaces start"
 msgstr "Работните пространства започват"
 

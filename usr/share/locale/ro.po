@@ -2461,6 +2461,12 @@ msgstr "Trage ferestrele la locul lor"
 msgid "A preview shows where the window lands: its place in the layout, on any monitor, or half, a quarter or the whole screen on a free workspace"
 msgstr "O previzualizare arată unde ajunge fereastra: locul ei în aranjament, pe orice monitor, sau jumătate, un sfert ori tot ecranul pe un spațiu de lucru liber"
 
+msgid "Organize every monitor"
+msgstr "Organizează toate monitoarele"
+
+msgid "GNOME keeps the workspaces on the main monitor, so windows on the others stay free. When on, every monitor has the workspaces."
+msgstr "GNOME ține spațiile de lucru pe monitorul principal, așa că ferestrele de pe celelalte rămân libere. Când este activat, toate monitoarele au spațiile de lucru."
+
 msgid "Workspaces start"
 msgstr "Spațiile de lucru pornesc"
 

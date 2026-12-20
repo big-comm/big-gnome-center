@@ -2433,6 +2433,12 @@ msgstr "גרור חלונות למקומם"
 msgid "A preview shows where the window lands: its place in the layout, on any monitor, or half, a quarter or the whole screen on a free workspace"
 msgstr "תצוגה מקדימה מראה היכן החלון ימוקם: מקומו בפריסה, בכל צג, או חצי, רבע או כל המסך בסביבת עבודה חופשית"
 
+msgid "Organize every monitor"
+msgstr "סידור כל הצגים"
+
+msgid "GNOME keeps the workspaces on the main monitor, so windows on the others stay free. When on, every monitor has the workspaces."
+msgstr "GNOME שומר את סביבות העבודה בצג הראשי, ולכן חלונות בצגים האחרים נשארים חופשיים. כשהאפשרות פעילה, סביבות העבודה נמצאות בכל הצגים."
+
 msgid "Workspaces start"
 msgstr "סביבות העבודה מתחילות"
 

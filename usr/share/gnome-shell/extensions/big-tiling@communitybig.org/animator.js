@@ -16,7 +16,7 @@ const MODE = Clutter.AnimationMode.EASE_OUT_EXPO;
 export class Animator {
     constructor(settings) {
         this._settings = settings;
-        this._pending = new Map(); // actor -> {clone, before, timeoutId}
+        this._pending = new Map(); // actor -> {window, clone, before, timeoutId, frozen}
     }
 
     enable() {
@@ -81,8 +81,10 @@ export class Animator {
             this._finish(actor);
             return GLib.SOURCE_REMOVE;
         });
-        this._pending.set(actor, {clone, before: before.copy(), timeoutId, frozen: true});
-        actor.connectObject('destroy', () => this._finish(actor), this);
+        this._pending.set(actor, {window: w, clone, before: before.copy(), timeoutId, frozen: true});
+        // Let go before GNOME closes the window: thawing it, or ending its
+        // closing animation, destroys the actor.
+        w.connectObject('unmanaging', () => this._finish(actor), this);
         w.move_resize_frame(false, r.x, r.y, r.width, r.height);
     }
 
@@ -148,16 +150,12 @@ export class Animator {
         if (info.timeoutId)
             GLib.source_remove(info.timeoutId);
         info.clone.destroy();
-        try {
-            actor.disconnectObject(this);
-            this._thaw(actor, info);
-            actor.remove_all_transitions();
-            actor.scale_x = 1;
-            actor.scale_y = 1;
-            actor.translation_x = 0;
-            actor.translation_y = 0;
-        } catch {
-            // the actor is already gone
-        }
+        info.window.disconnectObject(this);
+        this._thaw(actor, info);
+        actor.remove_all_transitions();
+        actor.scale_x = 1;
+        actor.scale_y = 1;
+        actor.translation_x = 0;
+        actor.translation_y = 0;
     }
 }

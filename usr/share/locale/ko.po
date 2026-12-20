@@ -2439,6 +2439,12 @@ msgstr "창을 끌어서 배치"
 msgid "A preview shows where the window lands: its place in the layout, on any monitor, or half, a quarter or the whole screen on a free workspace"
 msgstr "창이 놓일 위치를 미리 보여 줍니다: 레이아웃 안의 자리, 모든 모니터, 또는 자유 작업 공간에서 화면의 절반, 4분의 1, 전체"
 
+msgid "Organize every monitor"
+msgstr "모든 모니터 정리"
+
+msgid "GNOME keeps the workspaces on the main monitor, so windows on the others stay free. When on, every monitor has the workspaces."
+msgstr "GNOME은 작업 공간을 주 모니터에만 두므로 다른 모니터의 창은 자유 상태로 남습니다. 켜면 모든 모니터에 작업 공간이 적용됩니다."
+
 msgid "Workspaces start"
 msgstr "작업 공간 시작 상태"
 

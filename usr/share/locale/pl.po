@@ -2457,6 +2457,12 @@ msgstr "Przeciąganie okien na miejsce"
 msgid "A preview shows where the window lands: its place in the layout, on any monitor, or half, a quarter or the whole screen on a free workspace"
 msgstr "Podgląd pokazuje, gdzie trafi okno: na jego miejsce w układzie, na dowolny monitor albo na połowę, ćwierć lub cały ekran w swobodnym obszarze roboczym"
 
+msgid "Organize every monitor"
+msgstr "Porządkuj wszystkie monitory"
+
+msgid "GNOME keeps the workspaces on the main monitor, so windows on the others stay free. When on, every monitor has the workspaces."
+msgstr "GNOME trzyma obszary robocze na głównym monitorze, więc okna na pozostałych pozostają swobodne. Po włączeniu wszystkie monitory mają obszary robocze."
+
 msgid "Workspaces start"
 msgstr "Początkowy stan obszarów roboczych"
 

@@ -2451,6 +2451,12 @@ msgstr "Pencereleri sürükleyerek yerleştir"
 msgid "A preview shows where the window lands: its place in the layout, on any monitor, or half, a quarter or the whole screen on a free workspace"
 msgstr "Bir önizleme pencerenin nereye yerleşeceğini gösterir: düzendeki yeri, herhangi bir monitör ya da boş bir çalışma alanında ekranın yarısı, çeyreği veya tamamı"
 
+msgid "Organize every monitor"
+msgstr "Tüm monitörleri düzenle"
+
+msgid "GNOME keeps the workspaces on the main monitor, so windows on the others stay free. When on, every monitor has the workspaces."
+msgstr "GNOME çalışma alanlarını ana monitörde tutar, bu yüzden diğerlerindeki pencereler serbest kalır. Açıkken çalışma alanları tüm monitörlerde bulunur."
+
 msgid "Workspaces start"
 msgstr "Çalışma alanlarının başlangıç durumu"
 

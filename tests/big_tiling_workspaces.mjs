@@ -59,6 +59,7 @@ function fakeGnome() {
     const timers = new Map();
     let nextTimer = 0;
     let time = 0;
+    const clock = {us: 0};
     const GLib = {
         PRIORITY_DEFAULT: 0,
         PRIORITY_DEFAULT_IDLE: 200,
@@ -66,6 +67,7 @@ function fakeGnome() {
         idle_add: (_p, fn) => (timers.set(++nextTimer, fn), nextTimer),
         timeout_add: (_p, _ms, fn) => (timers.set(++nextTimer, fn), nextTimer),
         source_remove: id => timers.delete(id),
+        get_monotonic_time: () => clock.us,
         Variant: class {
             constructor(type, value) {
                 this.type = type;
@@ -156,6 +158,8 @@ function fakeGnome() {
     class Window extends Emitter {
         constructor(workspace, {title, rect, type = Meta.WindowType.NORMAL, maxWidth = Infinity} = {}) {
             super();
+            // A Wayland client takes a new size later: see answer().
+            this.slow = false;
             this.maxWidth = maxWidth;
             this.id = ++nextWindow;
             this.title = title ?? `win${this.id}`;
@@ -197,7 +201,15 @@ function fakeGnome() {
         }
         move_resize_frame(_u, x, y, width, height) {
             this._placed();
-            this.rect = {x, y, width: Math.min(width, this.maxWidth), height};
+            const rect = {x, y, width: Math.min(width, this.maxWidth), height};
+            if (this.slow)
+                this.asked = rect;
+            else
+                this.rect = rect;
+        }
+        answer() {
+            this.rect = this.asked ?? this.rect;
+            this.asked = null;
         }
         unmaximize() {
             this.maximized_horizontally = false;
@@ -280,7 +292,7 @@ function fakeGnome() {
     vm.runInContext(`${tilerSource}\nthis.TilingManager = TilingManager;`, sandbox);
 
     const env = {
-        GLib, wm, display, settings, windows, AREA, AREA1, Meta, monitors,
+        GLib, wm, display, settings, windows, AREA, AREA1, Meta, monitors, clock,
         manager: null,
         newManager(options = {}) {
             env.manager = new sandbox.TilingManager(settings, animator, options);
@@ -920,6 +932,94 @@ scenario('a window moved between tiled workspaces is released to its own size', 
     m.toggle(); // release ws1
     g.flush();
     assert.deepEqual(a.rect, own, 'not the tile it had on the first workspace');
+});
+
+// What the Center does on a layout switch: the extension goes off and on.
+function tiledPair(g) {
+    const ws = g.wm.add();
+    g.newManager().enable();
+    const wins = [g.open(ws), g.open(ws)];
+    const own = wins.map(w => w.get_frame_rect());
+    g.manager.toggle();
+    g.flush();
+    const frames = () => wins.map(w => w.get_frame_rect());
+    assert.notDeepEqual(frames(), own);
+    return {ws, wins, own, frames};
+}
+
+scenario('disable gives the windows of a tiled workspace their own frames back', () => {
+    const g = fakeGnome();
+    const released = [];
+    const {wins, own, frames, ws} = tiledPair(g);
+    g.manager._keeper = {released: w => released.push(w)};
+    g.manager.disable();
+    assert.deepEqual(frames(), own);
+    assert.deepEqual(new Set(released), new Set(wins), 'their size is their own again');
+    assert.deepEqual(g.settings.modes(), {0: 'tiled'}, 'the choice is kept');
+    g.newManager().enable();
+    g.flush();
+    assert.equal(g.tiled(ws), true);
+    g.manager.toggle();
+    g.flush();
+    assert.deepEqual(frames(), own, 'released to the frames from before tiling');
+});
+
+scenario('the own frames survive off and on before the clients answer', () => {
+    const g = fakeGnome();
+    const {wins, own, frames} = tiledPair(g);
+    for (const w of wins)
+        w.slow = true;
+    for (let i = 0; i < 3; i++) {
+        g.manager.disable();
+        g.newManager().enable();
+    }
+    g.flush();
+    wins.forEach(w => w.answer());
+    g.manager.toggle();
+    g.flush();
+    wins.forEach(w => w.answer());
+    assert.deepEqual(frames(), own);
+});
+
+scenario('a window moved by hand after disable keeps the new frame', () => {
+    const g = fakeGnome();
+    const {wins, own, frames} = tiledPair(g);
+    g.manager.disable();
+    const moved = {x: 40, y: 60, width: 640, height: 480};
+    wins[0].rect = {...moved};
+    g.clock.us += 5e6;
+    g.newManager().enable();
+    g.flush();
+    g.manager.toggle();
+    g.flush();
+    assert.deepEqual(frames(), [moved, own[1]]);
+});
+
+scenario('a maximized window stays so on disable and keeps its own frame', () => {
+    const g = fakeGnome();
+    const {wins, own, frames} = tiledPair(g);
+    wins[0].maximized_horizontally = wins[0].maximized_vertically = true;
+    wins[0].rect = {...g.AREA};
+    g.manager.disable();
+    assert.deepEqual(wins[0].rect, g.AREA);
+    g.clock.us += 5e6;
+    g.newManager().enable();
+    g.flush();
+    g.manager.toggle();
+    g.flush();
+    assert.deepEqual(frames(), own);
+});
+
+scenario('a window closed before it was drawn is forgotten', () => {
+    const g = fakeGnome();
+    const ws = g.wm.add();
+    const m = g.newManager();
+    m.enable();
+    const w = g.open(ws, {}, {drawn: false});
+    w.actor.emit('destroy');
+    // GJS logs any use of a disposed actor.
+    w.actor.disconnectObject = () => assert.fail('a destroyed actor was touched');
+    m.disable();
 });
 
 scenario('disable cuts the wait for a window that was never drawn', () => {

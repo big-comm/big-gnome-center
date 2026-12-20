@@ -2450,6 +2450,12 @@ msgstr "ドラッグしてウィンドウを配置"
 msgid "A preview shows where the window lands: its place in the layout, on any monitor, or half, a quarter or the whole screen on a free workspace"
 msgstr "ウィンドウの配置先をプレビューで表示します: レイアウト内の位置、任意のモニター、または自由なワークスペースでの画面の半分、4分の1、全体"
 
+msgid "Organize every monitor"
+msgstr "すべてのモニターを整列"
+
+msgid "GNOME keeps the workspaces on the main monitor, so windows on the others stay free. When on, every monitor has the workspaces."
+msgstr "GNOME はワークスペースをメインモニターだけに置くため、ほかのモニターのウィンドウは自由なままです。オンにすると、すべてのモニターがワークスペースを持ちます。"
+
 msgid "Workspaces start"
 msgstr "ワークスペースの初期状態"
 

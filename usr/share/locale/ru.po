@@ -2455,6 +2455,12 @@ msgstr "Перетаскивание окон на место"
 msgid "A preview shows where the window lands: its place in the layout, on any monitor, or half, a quarter or the whole screen on a free workspace"
 msgstr "Превью показывает, куда встанет окно: на его место в макете, на любой монитор или на половину, четверть или весь экран свободного рабочего стола"
 
+msgid "Organize every monitor"
+msgstr "Упорядочивать все мониторы"
+
+msgid "GNOME keeps the workspaces on the main monitor, so windows on the others stay free. When on, every monitor has the workspaces."
+msgstr "GNOME держит рабочие столы на основном мониторе, поэтому окна на остальных остаются свободными. Если включено, рабочие столы есть на всех мониторах."
+
 msgid "Workspaces start"
 msgstr "Рабочие столы изначально"
 

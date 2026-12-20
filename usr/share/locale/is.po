@@ -2447,6 +2447,12 @@ msgstr "Draga glugga á sinn stað"
 msgid "A preview shows where the window lands: its place in the layout, on any monitor, or half, a quarter or the whole screen on a free workspace"
 msgstr "Forskoðun sýnir hvar glugginn lendir: stað hans í uppsetningunni, á hvaða skjá sem er, eða helming, fjórðung eða allan skjáinn á lausu vinnusvæði"
 
+msgid "Organize every monitor"
+msgstr "Raða öllum skjám"
+
+msgid "GNOME keeps the workspaces on the main monitor, so windows on the others stay free. When on, every monitor has the workspaces."
+msgstr "GNOME heldur vinnusvæðunum á aðalskjánum, svo gluggar á hinum skjáunum haldast lausir. Þegar kveikt er á þessu eru vinnusvæðin á öllum skjám."
+
 msgid "Workspaces start"
 msgstr "Vinnusvæði byrja"
 

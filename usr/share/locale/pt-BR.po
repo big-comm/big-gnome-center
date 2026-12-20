@@ -2782,6 +2782,12 @@ msgstr "Arrastar janelas para encaixar"
 msgid "A preview shows where the window lands: its place in the layout, on any monitor, or half, a quarter or the whole screen on a free workspace"
 msgstr "Uma prévia mostra onde a janela vai ficar: o lugar dela na organização, em qualquer monitor, ou metade, um quarto ou a tela inteira num espaço de trabalho livre"
 
+msgid "Organize every monitor"
+msgstr "Organizar todos os monitores"
+
+msgid "GNOME keeps the workspaces on the main monitor, so windows on the others stay free. When on, every monitor has the workspaces."
+msgstr "O GNOME mantém os espaços de trabalho no monitor principal, e as janelas dos outros ficam livres. Ligado, todos os monitores têm os espaços de trabalho."
+
 msgid "tiling;windows;organize"
 msgstr "organizar;janelas;mosaico;lado a lado"
 

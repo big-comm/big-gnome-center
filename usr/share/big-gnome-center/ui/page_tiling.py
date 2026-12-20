@@ -28,6 +28,8 @@ from ui.tiling_preview import TilingPreview
 
 TILING_UUID = "big-tiling@communitybig.org"
 TILING_SCHEMA = "org.communitybig.big-tiling"
+MUTTER_SCHEMA = "org.gnome.mutter"
+PRIMARY_ONLY_KEY = "workspaces-only-on-primary"
 
 _PRESET_COLORS = ["#A884FF", "#2082EB", "#FF6AC1", "#4FD6BE"]
 
@@ -94,7 +96,40 @@ class TilingPage(ExtensionPage):
         self._settings.bind("drag-snap", drag, "active", Gio.SettingsBindFlags.DEFAULT)
         self._dependent.append(drag)
         group.add(drag)
+        monitors = self._monitors_row()
+        if monitors is not None:
+            group.add(monitors)
         return group
+
+    def _monitors_row(self) -> Optional[Adw.SwitchRow]:
+        """GNOME's own choice of workspaces on the main monitor or on all of
+        them: on the main one only, the other monitors have nothing to tile.
+        Shown while there is more than one monitor."""
+        schema = Gio.SettingsSchemaSource.get_default().lookup(MUTTER_SCHEMA, True)
+        display = Gdk.Display.get_default()
+        if display is None or schema is None or not schema.has_key(PRIMARY_ONLY_KEY):
+            return None
+        row = Adw.SwitchRow(
+            title=tr("Organize every monitor"),
+            subtitle=tr(
+                "GNOME keeps the workspaces on the main monitor, so windows on the others "
+                "stay free. When on, every monitor has the workspaces."
+            ),
+        )
+        self._mutter = Gio.Settings.new(MUTTER_SCHEMA)
+        self._mutter.bind(
+            PRIMARY_ONLY_KEY,
+            row,
+            "active",
+            Gio.SettingsBindFlags.DEFAULT | Gio.SettingsBindFlags.INVERT_BOOLEAN,
+        )
+        monitors = display.get_monitors()
+        row.set_visible(monitors.get_n_items() > 1)
+        monitors.connect(
+            "items-changed", lambda model, *_args: row.set_visible(model.get_n_items() > 1)
+        )
+        self._dependent.append(row)
+        return row
 
     def _mode_row(self) -> Adw.ComboRow:
         """Default mode of the workspaces; Super+T changes one of them."""

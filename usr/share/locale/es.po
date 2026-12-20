@@ -2460,6 +2460,12 @@ msgstr "Arrastrar ventanas a su lugar"
 msgid "A preview shows where the window lands: its place in the layout, on any monitor, or half, a quarter or the whole screen on a free workspace"
 msgstr "Una vista previa muestra dónde quedará la ventana: su lugar en la organización, en cualquier monitor, o media pantalla, un cuarto o la pantalla completa en un espacio de trabajo libre"
 
+msgid "Organize every monitor"
+msgstr "Organizar todos los monitores"
+
+msgid "GNOME keeps the workspaces on the main monitor, so windows on the others stay free. When on, every monitor has the workspaces."
+msgstr "GNOME mantiene los espacios de trabajo en el monitor principal, así que las ventanas de los demás quedan libres. Al activarlo, todos los monitores tienen los espacios de trabajo."
+
 msgid "Workspaces start"
 msgstr "Los espacios de trabajo empiezan"
 

@@ -2464,6 +2464,12 @@ msgstr "Vensters op hun plek slepen"
 msgid "A preview shows where the window lands: its place in the layout, on any monitor, or half, a quarter or the whole screen on a free workspace"
 msgstr "Een voorbeeld toont waar het venster terechtkomt: zijn plek in de indeling, op elk beeldscherm, of de helft, een kwart of het hele scherm op een vrije werkruimte"
 
+msgid "Organize every monitor"
+msgstr "Alle beeldschermen ordenen"
+
+msgid "GNOME keeps the workspaces on the main monitor, so windows on the others stay free. When on, every monitor has the workspaces."
+msgstr "GNOME houdt de werkruimten op het hoofdbeeldscherm, dus vensters op de andere blijven vrij. Als dit aan staat, hebben alle beeldschermen de werkruimten."
+
 msgid "Workspaces start"
 msgstr "Werkruimten beginnen"
 

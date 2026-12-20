@@ -2484,6 +2484,12 @@ msgstr "Σύρσιμο παραθύρων στη θέση τους"
 msgid "A preview shows where the window lands: its place in the layout, on any monitor, or half, a quarter or the whole screen on a free workspace"
 msgstr "Μια προεπισκόπηση δείχνει πού θα καταλήξει το παράθυρο: στη θέση του στη διάταξη, σε οποιαδήποτε οθόνη, ή στο μισό, στο ένα τέταρτο ή σε όλη την οθόνη σε έναν ελεύθερο χώρο εργασίας"
 
+msgid "Organize every monitor"
+msgstr "Οργάνωση όλων των οθονών"
+
+msgid "GNOME keeps the workspaces on the main monitor, so windows on the others stay free. When on, every monitor has the workspaces."
+msgstr "Το GNOME κρατά τους χώρους εργασίας στην κύρια οθόνη, οπότε τα παράθυρα στις άλλες μένουν ελεύθερα. Όταν είναι ενεργό, όλες οι οθόνες έχουν τους χώρους εργασίας."
+
 msgid "Workspaces start"
 msgstr "Οι χώροι εργασίας ξεκινούν"
 

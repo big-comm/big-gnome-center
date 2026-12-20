@@ -68,3 +68,24 @@ export function highlightMarkup(name, highlight, color) {
     }
     return out;
 }
+
+/**
+ * A GNOME shortcut's list with the keys taken from it back. It is the list
+ * from before, in its order, unless it was changed meanwhile; then the keys
+ * go to the end.
+ *
+ * @param {string[]} current the list now
+ * @param {{taken: string[], order: string[]}} saved the keys taken and the
+ *   list before that (stored text: checked here)
+ * @returns {string[]}
+ */
+export function giveBack(current, saved) {
+    const texts = list => (Array.isArray(list) ? list.filter(a => typeof a === 'string') : []);
+    // A bare list holds the keys taken, without their order.
+    const taken = texts(Array.isArray(saved) ? saved : saved?.taken);
+    const order = texts(saved?.order);
+    const left = order.filter(a => !taken.includes(a));
+    const untouched = order.length > 0 && left.length === current.length &&
+        left.every((a, i) => a === current[i]);
+    return untouched ? order : [...current, ...taken.filter(a => !current.includes(a))];
+}

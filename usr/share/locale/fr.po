@@ -2485,6 +2485,12 @@ msgstr "Glisser les fenêtres pour les placer"
 msgid "A preview shows where the window lands: its place in the layout, on any monitor, or half, a quarter or the whole screen on a free workspace"
 msgstr "Un aperçu montre où la fenêtre va se placer : sa place dans la disposition, sur n'importe quel écran, ou la moitié, un quart ou tout l'écran sur un espace de travail libre"
 
+msgid "Organize every monitor"
+msgstr "Organiser tous les écrans"
+
+msgid "GNOME keeps the workspaces on the main monitor, so windows on the others stay free. When on, every monitor has the workspaces."
+msgstr "GNOME garde les espaces de travail sur l'écran principal, donc les fenêtres des autres écrans restent libres. Une fois activé, tous les écrans ont les espaces de travail."
+
 msgid "Workspaces start"
 msgstr "Les espaces de travail démarrent"
 

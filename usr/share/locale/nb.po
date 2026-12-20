@@ -2448,6 +2448,12 @@ msgstr "Dra vinduer på plass"
 msgid "A preview shows where the window lands: its place in the layout, on any monitor, or half, a quarter or the whole screen on a free workspace"
 msgstr "En forhåndsvisning viser hvor vinduet havner: plassen i oppsettet, på hvilken som helst skjerm, eller halve, en fjerdedel av eller hele skjermen i et fritt arbeidsområde"
 
+msgid "Organize every monitor"
+msgstr "Ordne alle skjermer"
+
+msgid "GNOME keeps the workspaces on the main monitor, so windows on the others stay free. When on, every monitor has the workspaces."
+msgstr "GNOME holder arbeidsområdene på hovedskjermen, så vinduer på de andre forblir frie. Når dette er på, har alle skjermer arbeidsområdene."
+
 msgid "Workspaces start"
 msgstr "Arbeidsområder starter"
 
