@@ -2321,3 +2321,456 @@ msgstr "אין אפקטים חזותיים זמינים"
 #: usr/share/big-gnome-center/ui/page_effects.py:47
 msgid "This GNOME version does not support Frosted Glass."
 msgstr "גרסה זו של GNOME אינה תומכת בזכוכית מחוסמת."
+
+msgid "Shortcut for {app}"
+msgstr "קיצור דרך עבור {app}"
+
+msgid "Save"
+msgstr "שמור"
+
+msgid "Press the keys, for example Super+B"
+msgstr "הקש על המקשים, לדוגמה Super+B"
+
+msgid "Use Super, Ctrl or Alt with a key. If nothing shows up, the system already uses those keys. Esc cancels."
+msgstr "השתמש ב-Super, Ctrl או Alt יחד עם מקש. אם לא מופיע דבר, המערכת כבר משתמשת במקשים אלה. Esc מבטל."
+
+msgid "Hold Super, Ctrl or Alt together with the key."
+msgstr "החזק Super, Ctrl או Alt יחד עם המקש."
+
+msgid "Already used by: {what}"
+msgstr "כבר בשימוש על ידי: {what}"
+
+msgid "Free. Press Enter or Save."
+msgstr "פנוי. הקש Enter או שמור."
+
+msgid "Install or update Big Gnome Center to make Big Launcher settings available."
+msgstr "התקן או עדכן את Big Gnome Center כדי שההגדרות של Big Launcher יהיו זמינות."
+
+msgid "Launcher"
+msgstr "משגר"
+
+msgid "Open apps, run commands and do quick math without leaving the keyboard"
+msgstr "פתח יישומים, הרץ פקודות ובצע חישובים מהירים בלי לעזוב את המקלדת"
+
+msgid "While it is on, Super+Space opens the launcher; Shift+Super+Space still switches the keyboard layout."
+msgstr "כשהוא מופעל, Super+Space פותח את המשגר; Shift+Super+Space עדיין מחליף את פריסת המקלדת."
+
+msgid "Enable Big Launcher"
+msgstr "הפעל את Big Launcher"
+
+msgid "Built into GNOME Shell: no extra process, opens instantly"
+msgstr "מובנה ב-GNOME Shell: ללא תהליך נוסף, נפתח מיד"
+
+msgid "Open the launcher"
+msgstr "פתח את המשגר"
+
+msgid "Search"
+msgstr "חיפוש"
+
+msgid "Commands"
+msgstr "פקודות"
+
+msgid "Organize windows, lock, log out, power and settings panels"
+msgstr "סידור חלונות, נעילה, התנתקות, כיבוי ולוחות הגדרות"
+
+msgid "Calculator"
+msgstr "מחשבון"
+
+msgid "Type 2+2 to see the result; Enter copies it"
+msgstr "הקלד 2+2 כדי לראות את התוצאה; Enter מעתיק אותה"
+
+msgid "Lines shown"
+msgstr "שורות מוצגות"
+
+msgid "The other results scroll with the arrow keys"
+msgstr "שאר התוצאות נגללות באמצעות מקשי החצים"
+
+msgid "Look"
+msgstr "מראה"
+
+msgid "Read again whenever the wallpaper changes"
+msgstr "נקראים מחדש בכל פעם שתמונת הרקע משתנה"
+
+msgid "From the wallpaper"
+msgstr "מתמונת הרקע"
+
+msgid "From the window tiling glow"
+msgstr "מהזוהר של סידור החלונות"
+
+msgid "Cursor trail"
+msgstr "שובל הסמן"
+
+msgid "The selection and the text cursor leave a short glowing trail as they move"
+msgstr "הבחירה וסמן הטקסט משאירים שובל זוהר קצר בזמן התנועה"
+
+msgid "Big Launcher enabled"
+msgstr "Big Launcher מופעל"
+
+msgid "Big Launcher disabled"
+msgstr "Big Launcher מושבת"
+
+msgid "Could not change Big Launcher: {message}"
+msgstr "לא ניתן לשנות את Big Launcher: {message}"
+
+msgid "Install or update Big Gnome Center to make Big Tiling settings available."
+msgstr "התקן או עדכן את Big Gnome Center כדי שההגדרות של Big Tiling יהיו זמינות."
+
+msgid "Window tiling"
+msgstr "סידור חלונות"
+
+msgid "Organize the windows of a workspace from the keyboard, only when you want"
+msgstr "סדר את החלונות של סביבת עבודה מהמקלדת, רק כשתרצה"
+
+msgid "Enable Big Tiling"
+msgstr "הפעל את Big Tiling"
+
+msgid "Super+T organizes the current workspace; press it again to release"
+msgstr "Super+T מסדר את סביבת העבודה הנוכחית; הקש שוב כדי לשחרר"
+
+msgid "Drag windows into place"
+msgstr "גרור חלונות למקומם"
+
+msgid "A preview shows where the window lands: its place in the layout, on any monitor, or half, a quarter or the whole screen on a free workspace"
+msgstr "תצוגה מקדימה מראה היכן החלון ימוקם: מקומו בפריסה, בכל צג, או חצי, רבע או כל המסך בסביבת עבודה חופשית"
+
+msgid "Organize every monitor"
+msgstr "סידור כל הצגים"
+
+msgid "GNOME keeps the workspaces on the main monitor, so windows on the others stay free. When on, every monitor has the workspaces."
+msgstr "GNOME שומר את סביבות העבודה בצג הראשי, ולכן חלונות בצגים האחרים נשארים חופשיים. כשהאפשרות פעילה, סביבות העבודה נמצאות בכל הצגים."
+
+msgid "Workspaces start"
+msgstr "סביבות העבודה מתחילות"
+
+msgid "Super+T changes only the current workspace and the choice is kept. Changing this applies to every workspace."
+msgstr "Super+T משנה רק את סביבת העבודה הנוכחית והבחירה נשמרת. שינוי כאן חל על כל סביבות העבודה."
+
+msgid "Free"
+msgstr "חופשיות"
+
+msgid "Tiled"
+msgstr "מסודרות"
+
+msgid "Organize"
+msgstr "סדר"
+
+msgid "Swap"
+msgstr "החלף"
+
+msgid "Move edge"
+msgstr "הזז קצה"
+
+msgid "Next window"
+msgstr "החלון הבא"
+
+msgid "Click the preview and try T, the arrows, Shift+arrows and Alt+arrows."
+msgstr "לחץ על התצוגה המקדימה ונסה את T, החצים, Shift+חצים ו-Alt+חצים."
+
+msgid "Shortcuts"
+msgstr "קיצורי דרך"
+
+msgid "They act on an organized workspace. Elsewhere the same keys keep GNOME's usual behavior."
+msgstr "הם פועלים בסביבת עבודה מסודרת. במקומות אחרים אותם מקשים שומרים על ההתנהגות הרגילה של GNOME."
+
+msgid "Organize or release the workspace"
+msgstr "סדר או שחרר את סביבת העבודה"
+
+msgid "The focused window becomes the main one"
+msgstr "החלון שבמיקוד הופך לראשי"
+
+msgid "Focus mode"
+msgstr "מצב מיקוד"
+
+msgid "Lifts the focused window to the center; the others stay organized"
+msgstr "מעלה את החלון שבמיקוד למרכז; האחרים נשארים מסודרים"
+
+msgid "Move the focus"
+msgstr "הזז את המיקוד"
+
+msgid "Swap windows"
+msgstr "החלף מקומות בין חלונות"
+
+msgid "Dragging a window onto another also swaps them"
+msgstr "גרירת חלון על חלון אחר גם מחליפה ביניהם"
+
+msgid "Resize"
+msgstr "שינוי גודל"
+
+msgid "Moves the nearest edge; hold the keys to keep going"
+msgstr "מזיז את הקצה הקרוב ביותר; החזק את המקשים כדי להמשיך"
+
+msgid "Wider or narrower"
+msgstr "רחב או צר יותר"
+
+msgid "The neighbors make room. In focus mode, the centered window changes"
+msgstr "השכנים מפנים מקום. במצב מיקוד, החלון שבמרכז משתנה"
+
+msgid "Taller or shorter"
+msgstr "גבוה או נמוך יותר"
+
+msgid "On a free workspace these keys resize the window around its center"
+msgstr "בסביבת עבודה חופשית, מקשים אלה משנים את גודל החלון סביב מרכזו"
+
+msgid "Close the window"
+msgstr "סגור את החלון"
+
+msgid "On any workspace, organized or not"
+msgstr "בכל סביבת עבודה, מסודרת או לא"
+
+msgid "Open apps from the keyboard"
+msgstr "פתח יישומים מהמקלדת"
+
+msgid "The key opens the app, or goes to its window on this workspace. Pressed on that window, it opens another one."
+msgstr "הקיצור פותח את היישום, או עובר לחלון שלו בסביבת עבודה זו. לחיצה עליו בחלון זה פותחת חלון נוסף."
+
+msgid "Add a shortcut"
+msgstr "הוסף קיצור דרך"
+
+msgid "Does not work: already used by {what}. Change the keys."
+msgstr "לא עובד: כבר בשימוש על ידי {what}. החלף את המקשים."
+
+msgid "Change the keys"
+msgstr "החלף את המקשים"
+
+msgid "Remove the shortcut"
+msgstr "הסר את קיצור הדרך"
+
+msgid "No app shortcuts yet"
+msgstr "אין עדיין קיצורי דרך ליישומים"
+
+msgid "Use + to pick an app, then press its keys, for example Super+B"
+msgstr "השתמש ב-+ כדי לבחור יישום, ואז הקש על המקשים שלו, לדוגמה Super+B"
+
+msgid "Pick an app"
+msgstr "בחר יישום"
+
+msgid "{app} opens with {keys}"
+msgstr "{app} נפתח עם {keys}"
+
+msgid "Layout"
+msgstr "פריסה"
+
+msgid "Main window width"
+msgstr "רוחב החלון הראשי"
+
+msgid "Space between windows"
+msgstr "מרווח בין החלונות"
+
+msgid "Space at the screen edges"
+msgstr "מרווח בשולי המסך"
+
+msgid "Focus mode width"
+msgstr "רוחב מצב המיקוד"
+
+msgid "Focus mode height"
+msgstr "גובה מצב המיקוד"
+
+msgid "Appearance"
+msgstr "מראה"
+
+msgid "Glowing border on the focused window"
+msgstr "מסגרת זוהרת סביב החלון שבמיקוד"
+
+msgid "Shows where the keyboard is acting"
+msgstr "מראה היכן המקלדת פועלת"
+
+msgid "Border width"
+msgstr "עובי המסגרת"
+
+msgid "Glow"
+msgstr "זוהר"
+
+msgid "Animation"
+msgstr "הנפשה"
+
+msgid "Resize step"
+msgstr "צעד שינוי הגודל"
+
+msgid "How much each press of Super+Alt+arrow moves an edge"
+msgstr "כמה כל לחיצה על Super+Alt+חץ מזיזה קצה"
+
+msgid "Windows in the side column"
+msgstr "חלונות בעמודה הצדדית"
+
+msgid "With more windows than this, the layout becomes an even grid"
+msgstr "מעבר למספר חלונות זה, הפריסה הופכת לרשת אחידה"
+
+msgid "Color"
+msgstr "צבע"
+
+msgid "Lilac"
+msgstr "לילך"
+
+msgid "Cyan"
+msgstr "ציאן"
+
+msgid "Custom color"
+msgstr "צבע מותאם אישית"
+
+msgid "Organized. Shift+arrows swap windows and Alt+arrows resize them."
+msgstr "מסודר. Shift+חצים מחליפים בין החלונות ו-Alt+חצים משנים את גודלם."
+
+msgid "Released: each window went back to where it was."
+msgstr "שוחרר: כל חלון חזר למקומו."
+
+msgid "Focus: {name}"
+msgstr "מיקוד: {name}"
+
+msgid "{name} swapped places"
+msgstr "{name} החליף מקום"
+
+msgid "{name} resized"
+msgstr "גודל {name} שונה"
+
+msgid "There is no window in that direction."
+msgstr "אין חלון בכיוון הזה."
+
+msgid "Organize first with T (Super+T on the desktop)."
+msgstr "סדר קודם עם T (Super+T בשולחן העבודה)."
+
+msgid "Release"
+msgstr "שחרר"
+
+msgid "Big Tiling enabled"
+msgstr "Big Tiling מופעל"
+
+msgid "Big Tiling disabled"
+msgstr "Big Tiling מושבת"
+
+msgid "Could not change Big Tiling: {message}"
+msgstr "לא ניתן לשנות את Big Tiling: {message}"
+
+msgid "Terminal"
+msgstr "מסוף"
+
+msgid "Files"
+msgstr "קבצים"
+
+msgid "Browser"
+msgstr "דפדפן"
+
+msgid "Big Tiling preview: press T, arrows, Shift+arrows or Alt+arrows"
+msgstr "תצוגה מקדימה של Big Tiling: הקש T, חצים, Shift+חצים או Alt+חצים"
+
+msgid "Window Tiling"
+msgstr "סידור חלונות"
+
+msgid "%s cannot get any smaller"
+msgstr "לא ניתן להקטין עוד את %s"
+
+msgid "No room to resize in this direction"
+msgstr "אין מקום לשנות גודל בכיוון הזה"
+
+msgid "%s is not installed"
+msgstr "%s אינו מותקן"
+
+msgid "Windows organized"
+msgstr "החלונות סודרו"
+
+msgid "Windows released"
+msgstr "החלונות שוחררו"
+
+msgid "Organize the workspace first (Super+T)"
+msgstr "סדר קודם את סביבת העבודה (Super+T)"
+
+msgid "Window in focus mode"
+msgstr "חלון במצב מיקוד"
+
+msgid "Window back in the layout"
+msgstr "החלון חזר לפריסה"
+
+msgid "apps, windows, commands, math"
+msgstr "יישומים, חלונות, פקודות, חישובים"
+
+msgid "nothing found"
+msgstr "לא נמצא דבר"
+
+msgid "enter copies"
+msgstr "enter מעתיק"
+
+msgid "workspace %d"
+msgstr "סביבת עבודה %d"
+
+msgid "Organize or release windows"
+msgstr "סדר או שחרר חלונות"
+
+msgid "command"
+msgstr "פקודה"
+
+msgid "tiling;windows;organize"
+msgstr "חלונות;סידור;ריצוף;tiling"
+
+msgid "Lock screen"
+msgstr "נעל את המסך"
+
+msgid "lock;screen"
+msgstr "נעילה;מסך"
+
+msgid "Log out"
+msgstr "התנתק"
+
+msgid "log out;session;leave"
+msgstr "התנתקות;הפעלה;יציאה"
+
+msgid "Suspend"
+msgstr "השהה"
+
+msgid "suspend;sleep"
+msgstr "השהיה;שינה"
+
+msgid "Restart"
+msgstr "הפעל מחדש"
+
+msgid "restart;reboot"
+msgstr "הפעלה מחדש;אתחול"
+
+msgid "Power off"
+msgstr "כבה"
+
+msgid "power off;shut down"
+msgstr "כיבוי;כבה"
+
+msgid "Take a screenshot"
+msgstr "צלם את המסך"
+
+msgid "screenshot;capture"
+msgstr "צילום מסך;לכידה"
+
+msgid "settings"
+msgstr "הגדרות"
+
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+msgid "network;internet"
+msgstr "רשת;אינטרנט"
+
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+msgid "headphones;devices"
+msgstr "אוזניות;התקנים"
+
+msgid "Sound"
+msgstr "צליל"
+
+msgid "sound;audio;volume"
+msgstr "צליל;שמע;אודיו;עוצמה"
+
+msgid "Displays"
+msgstr "צגים"
+
+msgid "screen;monitor;resolution"
+msgstr "מסך;צג;רזולוציה"
+
+msgid "Power"
+msgstr "צריכת חשמל"
+
+msgid "power;battery"
+msgstr "חשמל;סוללה"
+
+msgid "Keyboard"
+msgstr "מקלדת"
+
+msgid "keyboard;shortcuts"
+msgstr "מקלדת;קיצורים"

@@ -2331,3 +2331,456 @@ msgstr "Visuaalseid efekte pole saadaval"
 #: usr/share/big-gnome-center/ui/page_effects.py:47
 msgid "This GNOME version does not support Frosted Glass."
 msgstr "See GNOME'i versioon ei toeta matthägu efekti."
+
+msgid "Shortcut for {app}"
+msgstr "Kiirklahv rakendusele {app}"
+
+msgid "Save"
+msgstr "Salvesta"
+
+msgid "Press the keys, for example Super+B"
+msgstr "Vajuta klahve, näiteks Super+B"
+
+msgid "Use Super, Ctrl or Alt with a key. If nothing shows up, the system already uses those keys. Esc cancels."
+msgstr "Kasuta klahvi Super, Ctrl või Alt koos mõne teise klahviga. Kui midagi ei ilmu, kasutab süsteem neid klahve juba. Esc tühistab."
+
+msgid "Hold Super, Ctrl or Alt together with the key."
+msgstr "Hoia klahvi Super, Ctrl või Alt all koos selle klahviga."
+
+msgid "Already used by: {what}"
+msgstr "Juba kasutusel: {what}"
+
+msgid "Free. Press Enter or Save."
+msgstr "Vaba. Vajuta Enter või Salvesta."
+
+msgid "Install or update Big Gnome Center to make Big Launcher settings available."
+msgstr "Paigalda või uuenda Big Gnome Center, et Big Launcheri seaded oleksid saadaval."
+
+msgid "Launcher"
+msgstr "Käivitaja"
+
+msgid "Open apps, run commands and do quick math without leaving the keyboard"
+msgstr "Ava rakendusi, käivita käske ja arvuta kiiresti, ilma klaviatuurilt käsi tõstmata"
+
+msgid "While it is on, Super+Space opens the launcher; Shift+Super+Space still switches the keyboard layout."
+msgstr "Kui see on sees, avab Super+Space käivitaja; Shift+Super+Space vahetab endiselt klaviatuuripaigutust."
+
+msgid "Enable Big Launcher"
+msgstr "Luba Big Launcher"
+
+msgid "Built into GNOME Shell: no extra process, opens instantly"
+msgstr "Sisseehitatud GNOME Shelli: pole lisaprotsessi, avaneb kohe"
+
+msgid "Open the launcher"
+msgstr "Ava käivitaja"
+
+msgid "Search"
+msgstr "Otsing"
+
+msgid "Commands"
+msgstr "Käsud"
+
+msgid "Organize windows, lock, log out, power and settings panels"
+msgstr "Akende korraldamine, lukustamine, väljalogimine, toide ja seadete paneelid"
+
+msgid "Calculator"
+msgstr "Kalkulaator"
+
+msgid "Type 2+2 to see the result; Enter copies it"
+msgstr "Kirjuta 2+2, et tulemust näha; Enter kopeerib selle"
+
+msgid "Lines shown"
+msgstr "Näidatavad read"
+
+msgid "The other results scroll with the arrow keys"
+msgstr "Ülejäänud tulemusi saab kerida nooleklahvidega"
+
+msgid "Look"
+msgstr "Välimus"
+
+msgid "Read again whenever the wallpaper changes"
+msgstr "Loetakse uuesti iga kord, kui taustapilt muutub"
+
+msgid "From the wallpaper"
+msgstr "Taustapildist"
+
+msgid "From the window tiling glow"
+msgstr "Akende korraldamise kumast"
+
+msgid "Cursor trail"
+msgstr "Kursori jälg"
+
+msgid "The selection and the text cursor leave a short glowing trail as they move"
+msgstr "Valik ja tekstikursor jätavad liikudes lühikese helendava jälje"
+
+msgid "Big Launcher enabled"
+msgstr "Big Launcher on lubatud"
+
+msgid "Big Launcher disabled"
+msgstr "Big Launcher on keelatud"
+
+msgid "Could not change Big Launcher: {message}"
+msgstr "Big Launcherit ei õnnestunud muuta: {message}"
+
+msgid "Install or update Big Gnome Center to make Big Tiling settings available."
+msgstr "Paigalda või uuenda Big Gnome Center, et Big Tilingu seaded oleksid saadaval."
+
+msgid "Window tiling"
+msgstr "Akende korraldamine"
+
+msgid "Organize the windows of a workspace from the keyboard, only when you want"
+msgstr "Korralda tööruumi aknad klaviatuurilt, ainult siis, kui soovid"
+
+msgid "Enable Big Tiling"
+msgstr "Luba Big Tiling"
+
+msgid "Super+T organizes the current workspace; press it again to release"
+msgstr "Super+T korraldab praeguse tööruumi; vajuta uuesti, et vabastada"
+
+msgid "Drag windows into place"
+msgstr "Akende lohistamine paika"
+
+msgid "A preview shows where the window lands: its place in the layout, on any monitor, or half, a quarter or the whole screen on a free workspace"
+msgstr "Eelvaade näitab, kuhu aken jääb: oma kohale paigutuses, mis tahes monitorile või vabas tööruumis poolele, veerandile või tervele ekraanile"
+
+msgid "Organize every monitor"
+msgstr "Korralda kõik monitorid"
+
+msgid "GNOME keeps the workspaces on the main monitor, so windows on the others stay free. When on, every monitor has the workspaces."
+msgstr "GNOME hoiab tööruumid põhimonitoril, seega jäävad teiste monitoride aknad vabaks. Kui see on sees, on tööruumid kõigil monitoridel."
+
+msgid "Workspaces start"
+msgstr "Tööruumid algavad"
+
+msgid "Super+T changes only the current workspace and the choice is kept. Changing this applies to every workspace."
+msgstr "Super+T muudab ainult praegust tööruumi ja valik jäetakse meelde. Siin tehtud muudatus kehtib kõigile tööruumidele."
+
+msgid "Free"
+msgstr "Vabad"
+
+msgid "Tiled"
+msgstr "Korraldatud"
+
+msgid "Organize"
+msgstr "Korralda"
+
+msgid "Swap"
+msgstr "Vaheta"
+
+msgid "Move edge"
+msgstr "Liiguta serva"
+
+msgid "Next window"
+msgstr "Järgmine aken"
+
+msgid "Click the preview and try T, the arrows, Shift+arrows and Alt+arrows."
+msgstr "Klõpsa eelvaatel ja proovi T-klahvi, nooli, Shift+nooli ja Alt+nooli."
+
+msgid "Shortcuts"
+msgstr "Kiirklahvid"
+
+msgid "They act on an organized workspace. Elsewhere the same keys keep GNOME's usual behavior."
+msgstr "Need toimivad korraldatud tööruumis. Mujal säilitavad samad klahvid GNOME tavapärase käitumise."
+
+msgid "Organize or release the workspace"
+msgstr "Korralda või vabasta tööruum"
+
+msgid "The focused window becomes the main one"
+msgstr "Fookuses aken muutub peaaknaks"
+
+msgid "Focus mode"
+msgstr "Fookusrežiim"
+
+msgid "Lifts the focused window to the center; the others stay organized"
+msgstr "Tõstab fookuses akna keskele; teised jäävad korraldatuks"
+
+msgid "Move the focus"
+msgstr "Liiguta fookust"
+
+msgid "Swap windows"
+msgstr "Vaheta aknad"
+
+msgid "Dragging a window onto another also swaps them"
+msgstr "Akna lohistamine teise peale vahetab need samuti"
+
+msgid "Resize"
+msgstr "Suuruse muutmine"
+
+msgid "Moves the nearest edge; hold the keys to keep going"
+msgstr "Liigutab lähimat serva; hoia klahve all, et jätkata"
+
+msgid "Wider or narrower"
+msgstr "Laiem või kitsam"
+
+msgid "The neighbors make room. In focus mode, the centered window changes"
+msgstr "Naaberaknad teevad ruumi. Fookusrežiimis vahetub keskmine aken"
+
+msgid "Taller or shorter"
+msgstr "Kõrgem või madalam"
+
+msgid "On a free workspace these keys resize the window around its center"
+msgstr "Vabas tööruumis muudavad need klahvid akna suurust selle keskpunkti ümber"
+
+msgid "Close the window"
+msgstr "Sulge aken"
+
+msgid "On any workspace, organized or not"
+msgstr "Igas tööruumis, korraldatud või mitte"
+
+msgid "Open apps from the keyboard"
+msgstr "Rakenduste avamine klaviatuurilt"
+
+msgid "The key opens the app, or goes to its window on this workspace. Pressed on that window, it opens another one."
+msgstr "Kiirklahv avab rakenduse või läheb selle aknale selles tööruumis. Selles aknas vajutades avab see uue akna."
+
+msgid "Add a shortcut"
+msgstr "Lisa kiirklahv"
+
+msgid "Does not work: already used by {what}. Change the keys."
+msgstr "Ei tööta: seda kasutab juba {what}. Muuda klahve."
+
+msgid "Change the keys"
+msgstr "Muuda klahve"
+
+msgid "Remove the shortcut"
+msgstr "Eemalda kiirklahv"
+
+msgid "No app shortcuts yet"
+msgstr "Rakenduste kiirklahve veel pole"
+
+msgid "Use + to pick an app, then press its keys, for example Super+B"
+msgstr "Vali + nupuga rakendus ja vajuta siis selle klahve, näiteks Super+B"
+
+msgid "Pick an app"
+msgstr "Vali rakendus"
+
+msgid "{app} opens with {keys}"
+msgstr "{app} avaneb klahvidega {keys}"
+
+msgid "Layout"
+msgstr "Paigutus"
+
+msgid "Main window width"
+msgstr "Peaakna laius"
+
+msgid "Space between windows"
+msgstr "Vahe akende vahel"
+
+msgid "Space at the screen edges"
+msgstr "Vahe ekraani servades"
+
+msgid "Focus mode width"
+msgstr "Fookusrežiimi laius"
+
+msgid "Focus mode height"
+msgstr "Fookusrežiimi kõrgus"
+
+msgid "Appearance"
+msgstr "Välimus"
+
+msgid "Glowing border on the focused window"
+msgstr "Helendav ääris fookuses aknal"
+
+msgid "Shows where the keyboard is acting"
+msgstr "Näitab, kus klaviatuur toimib"
+
+msgid "Border width"
+msgstr "Äärise paksus"
+
+msgid "Glow"
+msgstr "Kuma"
+
+msgid "Animation"
+msgstr "Animatsioon"
+
+msgid "Resize step"
+msgstr "Suuruse muutmise samm"
+
+msgid "How much each press of Super+Alt+arrow moves an edge"
+msgstr "Kui palju iga Super+Alt+noole vajutus serva liigutab"
+
+msgid "Windows in the side column"
+msgstr "Aknad külgveerus"
+
+msgid "With more windows than this, the layout becomes an even grid"
+msgstr "Kui aknaid on rohkem, muutub paigutus ühtlaseks ruudustikuks"
+
+msgid "Color"
+msgstr "Värv"
+
+msgid "Lilac"
+msgstr "Lilla"
+
+msgid "Cyan"
+msgstr "Tsüaan"
+
+msgid "Custom color"
+msgstr "Kohandatud värv"
+
+msgid "Organized. Shift+arrows swap windows and Alt+arrows resize them."
+msgstr "Korraldatud. Shift+nooled vahetavad aknaid ja Alt+nooled muudavad nende suurust."
+
+msgid "Released: each window went back to where it was."
+msgstr "Vabastatud: iga aken läks tagasi oma kohale."
+
+msgid "Focus: {name}"
+msgstr "Fookus: {name}"
+
+msgid "{name} swapped places"
+msgstr "{name} vahetas kohta"
+
+msgid "{name} resized"
+msgstr "{name}: suurus muudetud"
+
+msgid "There is no window in that direction."
+msgstr "Selles suunas pole akent."
+
+msgid "Organize first with T (Super+T on the desktop)."
+msgstr "Korralda esmalt T-ga (töölaual Super+T)."
+
+msgid "Release"
+msgstr "Vabasta"
+
+msgid "Big Tiling enabled"
+msgstr "Big Tiling on lubatud"
+
+msgid "Big Tiling disabled"
+msgstr "Big Tiling on keelatud"
+
+msgid "Could not change Big Tiling: {message}"
+msgstr "Big Tilingut ei õnnestunud muuta: {message}"
+
+msgid "Terminal"
+msgstr "Terminal"
+
+msgid "Files"
+msgstr "Failid"
+
+msgid "Browser"
+msgstr "Brauser"
+
+msgid "Big Tiling preview: press T, arrows, Shift+arrows or Alt+arrows"
+msgstr "Big Tilingu eelvaade: vajuta T, nooli, Shift+nooli või Alt+nooli"
+
+msgid "Window Tiling"
+msgstr "Akende korraldamine"
+
+msgid "%s cannot get any smaller"
+msgstr "%s ei saa enam väiksemaks minna"
+
+msgid "No room to resize in this direction"
+msgstr "Selles suunas pole ruumi suurust muuta"
+
+msgid "%s is not installed"
+msgstr "%s pole paigaldatud"
+
+msgid "Windows organized"
+msgstr "Aknad korraldatud"
+
+msgid "Windows released"
+msgstr "Aknad vabastatud"
+
+msgid "Organize the workspace first (Super+T)"
+msgstr "Korralda esmalt tööruum (Super+T)"
+
+msgid "Window in focus mode"
+msgstr "Aken fookusrežiimis"
+
+msgid "Window back in the layout"
+msgstr "Aken tagasi paigutuses"
+
+msgid "apps, windows, commands, math"
+msgstr "rakendused, aknad, käsud, arvutused"
+
+msgid "nothing found"
+msgstr "midagi ei leitud"
+
+msgid "enter copies"
+msgstr "enter kopeerib"
+
+msgid "workspace %d"
+msgstr "tööruum %d"
+
+msgid "Organize or release windows"
+msgstr "Korralda või vabasta aknad"
+
+msgid "command"
+msgstr "käsk"
+
+msgid "tiling;windows;organize"
+msgstr "paanimine;aknad;korraldamine"
+
+msgid "Lock screen"
+msgstr "Lukusta ekraan"
+
+msgid "lock;screen"
+msgstr "lukusta;ekraan"
+
+msgid "Log out"
+msgstr "Logi välja"
+
+msgid "log out;session;leave"
+msgstr "logi välja;seanss;lahku"
+
+msgid "Suspend"
+msgstr "Uinak"
+
+msgid "suspend;sleep"
+msgstr "uinak;peata;uni"
+
+msgid "Restart"
+msgstr "Taaskäivita"
+
+msgid "restart;reboot"
+msgstr "taaskäivita;restart"
+
+msgid "Power off"
+msgstr "Lülita välja"
+
+msgid "power off;shut down"
+msgstr "lülita välja;sulge"
+
+msgid "Take a screenshot"
+msgstr "Tee ekraanipilt"
+
+msgid "screenshot;capture"
+msgstr "ekraanipilt;kuvatõmmis;jäädvusta"
+
+msgid "settings"
+msgstr "seaded"
+
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+msgid "network;internet"
+msgstr "võrk;internet"
+
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+msgid "headphones;devices"
+msgstr "kõrvaklapid;seadmed"
+
+msgid "Sound"
+msgstr "Heli"
+
+msgid "sound;audio;volume"
+msgstr "heli;audio;helitugevus"
+
+msgid "Displays"
+msgstr "Kuvarid"
+
+msgid "screen;monitor;resolution"
+msgstr "ekraan;monitor;eraldusvõime"
+
+msgid "Power"
+msgstr "Toide"
+
+msgid "power;battery"
+msgstr "toide;aku"
+
+msgid "Keyboard"
+msgstr "Klaviatuur"
+
+msgid "keyboard;shortcuts"
+msgstr "klaviatuur;kiirklahvid"

@@ -2336,3 +2336,456 @@ msgstr "Ingen visuelle effekter tilgængelige"
 #: usr/share/big-gnome-center/ui/page_effects.py:47
 msgid "This GNOME version does not support Frosted Glass."
 msgstr "Denne GNOME-version understøtter ikke Matteret glas."
+
+msgid "Shortcut for {app}"
+msgstr "Genvej til {app}"
+
+msgid "Save"
+msgstr "Gem"
+
+msgid "Press the keys, for example Super+B"
+msgstr "Tryk på tasterne, for eksempel Super+B"
+
+msgid "Use Super, Ctrl or Alt with a key. If nothing shows up, the system already uses those keys. Esc cancels."
+msgstr "Brug Super, Ctrl eller Alt sammen med en tast. Hvis intet vises, bruger systemet allerede de taster. Esc annullerer."
+
+msgid "Hold Super, Ctrl or Alt together with the key."
+msgstr "Hold Super, Ctrl eller Alt nede sammen med tasten."
+
+msgid "Already used by: {what}"
+msgstr "Bruges allerede af: {what}"
+
+msgid "Free. Press Enter or Save."
+msgstr "Ledig. Tryk på Enter eller Gem."
+
+msgid "Install or update Big Gnome Center to make Big Launcher settings available."
+msgstr "Installer eller opdater Big Gnome Center for at gøre indstillingerne for Big Launcher tilgængelige."
+
+msgid "Launcher"
+msgstr "Programstarter"
+
+msgid "Open apps, run commands and do quick math without leaving the keyboard"
+msgstr "Åbn apps, kør kommandoer og regn hurtigt uden at slippe tastaturet"
+
+msgid "While it is on, Super+Space opens the launcher; Shift+Super+Space still switches the keyboard layout."
+msgstr "Mens den er slået til, åbner Super+Space programstarteren; Shift+Super+Space skifter stadig tastaturlayout."
+
+msgid "Enable Big Launcher"
+msgstr "Aktivér Big Launcher"
+
+msgid "Built into GNOME Shell: no extra process, opens instantly"
+msgstr "Indbygget i GNOME Shell: ingen ekstra proces, åbner med det samme"
+
+msgid "Open the launcher"
+msgstr "Åbn programstarteren"
+
+msgid "Search"
+msgstr "Søgning"
+
+msgid "Commands"
+msgstr "Kommandoer"
+
+msgid "Organize windows, lock, log out, power and settings panels"
+msgstr "Arranger vinduer, lås, log ud, strøm og indstillingspaneler"
+
+msgid "Calculator"
+msgstr "Lommeregner"
+
+msgid "Type 2+2 to see the result; Enter copies it"
+msgstr "Skriv 2+2 for at se resultatet; Enter kopierer det"
+
+msgid "Lines shown"
+msgstr "Viste linjer"
+
+msgid "The other results scroll with the arrow keys"
+msgstr "De øvrige resultater rulles med piletasterne"
+
+msgid "Look"
+msgstr "Udseende"
+
+msgid "Read again whenever the wallpaper changes"
+msgstr "Læses igen, hver gang baggrundsbilledet skifter"
+
+msgid "From the wallpaper"
+msgstr "Fra baggrundsbilledet"
+
+msgid "From the window tiling glow"
+msgstr "Fra vinduesarrangeringens glød"
+
+msgid "Cursor trail"
+msgstr "Markørspor"
+
+msgid "The selection and the text cursor leave a short glowing trail as they move"
+msgstr "Markeringen og tekstmarkøren efterlader et kort, glødende spor, når de bevæger sig"
+
+msgid "Big Launcher enabled"
+msgstr "Big Launcher aktiveret"
+
+msgid "Big Launcher disabled"
+msgstr "Big Launcher deaktiveret"
+
+msgid "Could not change Big Launcher: {message}"
+msgstr "Kunne ikke ændre Big Launcher: {message}"
+
+msgid "Install or update Big Gnome Center to make Big Tiling settings available."
+msgstr "Installer eller opdater Big Gnome Center for at gøre indstillingerne for Big Tiling tilgængelige."
+
+msgid "Window tiling"
+msgstr "Vinduesarrangering"
+
+msgid "Organize the windows of a workspace from the keyboard, only when you want"
+msgstr "Arranger vinduerne i et arbejdsområde fra tastaturet, kun når du vil"
+
+msgid "Enable Big Tiling"
+msgstr "Aktivér Big Tiling"
+
+msgid "Super+T organizes the current workspace; press it again to release"
+msgstr "Super+T arrangerer det aktuelle arbejdsområde; tryk igen for at frigive"
+
+msgid "Drag windows into place"
+msgstr "Træk vinduer på plads"
+
+msgid "A preview shows where the window lands: its place in the layout, on any monitor, or half, a quarter or the whole screen on a free workspace"
+msgstr "En forhåndsvisning viser, hvor vinduet lander: dets plads i layoutet, på en hvilken som helst skærm, eller en halv, en kvart eller hele skærmen på et frit arbejdsområde"
+
+msgid "Organize every monitor"
+msgstr "Arranger alle skærme"
+
+msgid "GNOME keeps the workspaces on the main monitor, so windows on the others stay free. When on, every monitor has the workspaces."
+msgstr "GNOME holder arbejdsområderne på hovedskærmen, så vinduer på de andre forbliver frie. Når det er slået til, har alle skærme arbejdsområderne."
+
+msgid "Workspaces start"
+msgstr "Arbejdsområder starter"
+
+msgid "Super+T changes only the current workspace and the choice is kept. Changing this applies to every workspace."
+msgstr "Super+T ændrer kun det aktuelle arbejdsområde, og valget gemmes. En ændring her gælder for alle arbejdsområder."
+
+msgid "Free"
+msgstr "Frie"
+
+msgid "Tiled"
+msgstr "Arrangerede"
+
+msgid "Organize"
+msgstr "Arranger"
+
+msgid "Swap"
+msgstr "Byt"
+
+msgid "Move edge"
+msgstr "Flyt kant"
+
+msgid "Next window"
+msgstr "Næste vindue"
+
+msgid "Click the preview and try T, the arrows, Shift+arrows and Alt+arrows."
+msgstr "Klik på forhåndsvisningen, og prøv T, piletasterne, Shift+pile og Alt+pile."
+
+msgid "Shortcuts"
+msgstr "Genveje"
+
+msgid "They act on an organized workspace. Elsewhere the same keys keep GNOME's usual behavior."
+msgstr "De virker på et arrangeret arbejdsområde. Andre steder bevarer de samme taster GNOME's normale funktion."
+
+msgid "Organize or release the workspace"
+msgstr "Arranger eller frigiv arbejdsområdet"
+
+msgid "The focused window becomes the main one"
+msgstr "Vinduet i fokus bliver hovedvinduet"
+
+msgid "Focus mode"
+msgstr "Fokustilstand"
+
+msgid "Lifts the focused window to the center; the others stay organized"
+msgstr "Løfter vinduet i fokus ind i midten; de andre forbliver arrangeret"
+
+msgid "Move the focus"
+msgstr "Flyt fokus"
+
+msgid "Swap windows"
+msgstr "Byt vinduer"
+
+msgid "Dragging a window onto another also swaps them"
+msgstr "Når du trækker et vindue over et andet, byttes de også"
+
+msgid "Resize"
+msgstr "Tilpas størrelse"
+
+msgid "Moves the nearest edge; hold the keys to keep going"
+msgstr "Flytter den nærmeste kant; hold tasterne nede for at fortsætte"
+
+msgid "Wider or narrower"
+msgstr "Bredere eller smallere"
+
+msgid "The neighbors make room. In focus mode, the centered window changes"
+msgstr "Nabovinduerne giver plads. I fokustilstand skifter det centrerede vindue"
+
+msgid "Taller or shorter"
+msgstr "Højere eller lavere"
+
+msgid "On a free workspace these keys resize the window around its center"
+msgstr "På et frit arbejdsområde ændrer disse taster vinduets størrelse omkring midten"
+
+msgid "Close the window"
+msgstr "Luk vinduet"
+
+msgid "On any workspace, organized or not"
+msgstr "På ethvert arbejdsområde, arrangeret eller ej"
+
+msgid "Open apps from the keyboard"
+msgstr "Åbn apps fra tastaturet"
+
+msgid "The key opens the app, or goes to its window on this workspace. Pressed on that window, it opens another one."
+msgstr "Genvejen åbner appen eller går til dens vindue på dette arbejdsområde. Trykket i det vindue åbner den et nyt."
+
+msgid "Add a shortcut"
+msgstr "Tilføj en genvej"
+
+msgid "Does not work: already used by {what}. Change the keys."
+msgstr "Virker ikke: bruges allerede af {what}. Skift tasterne."
+
+msgid "Change the keys"
+msgstr "Skift tasterne"
+
+msgid "Remove the shortcut"
+msgstr "Fjern genvejen"
+
+msgid "No app shortcuts yet"
+msgstr "Ingen app-genveje endnu"
+
+msgid "Use + to pick an app, then press its keys, for example Super+B"
+msgstr "Brug + til at vælge en app, og tryk derefter på dens taster, for eksempel Super+B"
+
+msgid "Pick an app"
+msgstr "Vælg en app"
+
+msgid "{app} opens with {keys}"
+msgstr "{app} åbnes med {keys}"
+
+msgid "Layout"
+msgstr "Layout"
+
+msgid "Main window width"
+msgstr "Hovedvinduets bredde"
+
+msgid "Space between windows"
+msgstr "Afstand mellem vinduer"
+
+msgid "Space at the screen edges"
+msgstr "Afstand ved skærmkanterne"
+
+msgid "Focus mode width"
+msgstr "Bredde i fokustilstand"
+
+msgid "Focus mode height"
+msgstr "Højde i fokustilstand"
+
+msgid "Appearance"
+msgstr "Udseende"
+
+msgid "Glowing border on the focused window"
+msgstr "Glødende kant om vinduet i fokus"
+
+msgid "Shows where the keyboard is acting"
+msgstr "Viser, hvor tastaturet virker"
+
+msgid "Border width"
+msgstr "Kantbredde"
+
+msgid "Glow"
+msgstr "Glød"
+
+msgid "Animation"
+msgstr "Animation"
+
+msgid "Resize step"
+msgstr "Trin for størrelsesændring"
+
+msgid "How much each press of Super+Alt+arrow moves an edge"
+msgstr "Hvor meget hvert tryk på Super+Alt+pil flytter en kant"
+
+msgid "Windows in the side column"
+msgstr "Vinduer i sidekolonnen"
+
+msgid "With more windows than this, the layout becomes an even grid"
+msgstr "Med flere vinduer end dette bliver layoutet et jævnt gitter"
+
+msgid "Color"
+msgstr "Farve"
+
+msgid "Lilac"
+msgstr "Syren"
+
+msgid "Cyan"
+msgstr "Cyan"
+
+msgid "Custom color"
+msgstr "Brugerdefineret farve"
+
+msgid "Organized. Shift+arrows swap windows and Alt+arrows resize them."
+msgstr "Arrangeret. Shift+pile bytter vinduer, og Alt+pile ændrer deres størrelse."
+
+msgid "Released: each window went back to where it was."
+msgstr "Frigivet: hvert vindue er vendt tilbage til sin plads."
+
+msgid "Focus: {name}"
+msgstr "Fokus: {name}"
+
+msgid "{name} swapped places"
+msgstr "{name} byttede plads"
+
+msgid "{name} resized"
+msgstr "{name} fik ny størrelse"
+
+msgid "There is no window in that direction."
+msgstr "Der er intet vindue i den retning."
+
+msgid "Organize first with T (Super+T on the desktop)."
+msgstr "Arranger først med T (Super+T på skrivebordet)."
+
+msgid "Release"
+msgstr "Frigiv"
+
+msgid "Big Tiling enabled"
+msgstr "Big Tiling aktiveret"
+
+msgid "Big Tiling disabled"
+msgstr "Big Tiling deaktiveret"
+
+msgid "Could not change Big Tiling: {message}"
+msgstr "Kunne ikke ændre Big Tiling: {message}"
+
+msgid "Terminal"
+msgstr "Terminal"
+
+msgid "Files"
+msgstr "Filer"
+
+msgid "Browser"
+msgstr "Browser"
+
+msgid "Big Tiling preview: press T, arrows, Shift+arrows or Alt+arrows"
+msgstr "Forhåndsvisning af Big Tiling: tryk på T, pile, Shift+pile eller Alt+pile"
+
+msgid "Window Tiling"
+msgstr "Vinduesarrangering"
+
+msgid "%s cannot get any smaller"
+msgstr "%s kan ikke blive mindre"
+
+msgid "No room to resize in this direction"
+msgstr "Ingen plads til at ændre størrelse i denne retning"
+
+msgid "%s is not installed"
+msgstr "%s er ikke installeret"
+
+msgid "Windows organized"
+msgstr "Vinduer arrangeret"
+
+msgid "Windows released"
+msgstr "Vinduer frigivet"
+
+msgid "Organize the workspace first (Super+T)"
+msgstr "Arranger først arbejdsområdet (Super+T)"
+
+msgid "Window in focus mode"
+msgstr "Vindue i fokustilstand"
+
+msgid "Window back in the layout"
+msgstr "Vindue tilbage i layoutet"
+
+msgid "apps, windows, commands, math"
+msgstr "apps, vinduer, kommandoer, regning"
+
+msgid "nothing found"
+msgstr "intet fundet"
+
+msgid "enter copies"
+msgstr "enter kopierer"
+
+msgid "workspace %d"
+msgstr "arbejdsområde %d"
+
+msgid "Organize or release windows"
+msgstr "Arranger eller frigiv vinduer"
+
+msgid "command"
+msgstr "kommando"
+
+msgid "tiling;windows;organize"
+msgstr "fliser;vinduer;arranger"
+
+msgid "Lock screen"
+msgstr "Lås skærmen"
+
+msgid "lock;screen"
+msgstr "lås;skærm"
+
+msgid "Log out"
+msgstr "Log ud"
+
+msgid "log out;session;leave"
+msgstr "log ud;session;forlad"
+
+msgid "Suspend"
+msgstr "Hviletilstand"
+
+msgid "suspend;sleep"
+msgstr "hviletilstand;dvale;sov"
+
+msgid "Restart"
+msgstr "Genstart"
+
+msgid "restart;reboot"
+msgstr "genstart"
+
+msgid "Power off"
+msgstr "Sluk"
+
+msgid "power off;shut down"
+msgstr "sluk;luk ned"
+
+msgid "Take a screenshot"
+msgstr "Tag et skærmbillede"
+
+msgid "screenshot;capture"
+msgstr "skærmbillede;optag"
+
+msgid "settings"
+msgstr "indstillinger"
+
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+msgid "network;internet"
+msgstr "netværk;internet"
+
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+msgid "headphones;devices"
+msgstr "hovedtelefoner;enheder"
+
+msgid "Sound"
+msgstr "Lyd"
+
+msgid "sound;audio;volume"
+msgstr "lyd;audio;lydstyrke"
+
+msgid "Displays"
+msgstr "Skærme"
+
+msgid "screen;monitor;resolution"
+msgstr "skærm;monitor;opløsning"
+
+msgid "Power"
+msgstr "Strøm"
+
+msgid "power;battery"
+msgstr "strøm;batteri"
+
+msgid "Keyboard"
+msgstr "Tastatur"
+
+msgid "keyboard;shortcuts"
+msgstr "tastatur;genveje"

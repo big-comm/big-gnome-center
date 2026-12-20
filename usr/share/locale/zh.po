@@ -2314,3 +2314,456 @@ msgstr "没有可用的视觉效果"
 #: usr/share/big-gnome-center/ui/page_effects.py:47
 msgid "This GNOME version does not support Frosted Glass."
 msgstr "此 GNOME 版本不支持毛玻璃效果。"
+
+msgid "Shortcut for {app}"
+msgstr "{app} 的快捷键"
+
+msgid "Save"
+msgstr "保存"
+
+msgid "Press the keys, for example Super+B"
+msgstr "按下按键，例如 Super+B"
+
+msgid "Use Super, Ctrl or Alt with a key. If nothing shows up, the system already uses those keys. Esc cancels."
+msgstr "请将 Super、Ctrl 或 Alt 与某个键一起使用。如果没有显示，说明系统已占用这些键。按 Esc 取消。"
+
+msgid "Hold Super, Ctrl or Alt together with the key."
+msgstr "请按住 Super、Ctrl 或 Alt 再按该键。"
+
+msgid "Already used by: {what}"
+msgstr "已被占用：{what}"
+
+msgid "Free. Press Enter or Save."
+msgstr "可用。按 Enter 或“保存”。"
+
+msgid "Install or update Big Gnome Center to make Big Launcher settings available."
+msgstr "安装或更新 Big Gnome Center 以启用 Big Launcher 设置。"
+
+msgid "Launcher"
+msgstr "启动器"
+
+msgid "Open apps, run commands and do quick math without leaving the keyboard"
+msgstr "无需离开键盘即可打开应用、运行命令和快速计算"
+
+msgid "While it is on, Super+Space opens the launcher; Shift+Super+Space still switches the keyboard layout."
+msgstr "启用后，Super+Space 打开启动器；Shift+Super+Space 仍用于切换键盘布局。"
+
+msgid "Enable Big Launcher"
+msgstr "启用 Big Launcher"
+
+msgid "Built into GNOME Shell: no extra process, opens instantly"
+msgstr "内置于 GNOME Shell：无额外进程，即时打开"
+
+msgid "Open the launcher"
+msgstr "打开启动器"
+
+msgid "Search"
+msgstr "搜索"
+
+msgid "Commands"
+msgstr "命令"
+
+msgid "Organize windows, lock, log out, power and settings panels"
+msgstr "整理窗口、锁定、注销、电源和设置面板"
+
+msgid "Calculator"
+msgstr "计算器"
+
+msgid "Type 2+2 to see the result; Enter copies it"
+msgstr "输入 2+2 查看结果；按 Enter 复制"
+
+msgid "Lines shown"
+msgstr "显示行数"
+
+msgid "The other results scroll with the arrow keys"
+msgstr "其余结果可用方向键滚动"
+
+msgid "Look"
+msgstr "外观"
+
+msgid "Read again whenever the wallpaper changes"
+msgstr "每次更换壁纸时重新读取"
+
+msgid "From the wallpaper"
+msgstr "来自壁纸"
+
+msgid "From the window tiling glow"
+msgstr "来自窗口平铺的光晕"
+
+msgid "Cursor trail"
+msgstr "光标拖尾"
+
+msgid "The selection and the text cursor leave a short glowing trail as they move"
+msgstr "选中项和文本光标移动时会留下短暂的发光拖尾"
+
+msgid "Big Launcher enabled"
+msgstr "Big Launcher 已启用"
+
+msgid "Big Launcher disabled"
+msgstr "Big Launcher 已禁用"
+
+msgid "Could not change Big Launcher: {message}"
+msgstr "无法更改 Big Launcher：{message}"
+
+msgid "Install or update Big Gnome Center to make Big Tiling settings available."
+msgstr "安装或更新 Big Gnome Center 以启用 Big Tiling 设置。"
+
+msgid "Window tiling"
+msgstr "窗口平铺"
+
+msgid "Organize the windows of a workspace from the keyboard, only when you want"
+msgstr "仅在需要时用键盘整理工作区中的窗口"
+
+msgid "Enable Big Tiling"
+msgstr "启用 Big Tiling"
+
+msgid "Super+T organizes the current workspace; press it again to release"
+msgstr "Super+T 整理当前工作区；再按一次即可释放"
+
+msgid "Drag windows into place"
+msgstr "拖动窗口到位"
+
+msgid "A preview shows where the window lands: its place in the layout, on any monitor, or half, a quarter or the whole screen on a free workspace"
+msgstr "预览会显示窗口的落点：布局中的位置、任意显示器，或空闲工作区上的半屏、四分之一屏或全屏"
+
+msgid "Organize every monitor"
+msgstr "整理所有显示器"
+
+msgid "GNOME keeps the workspaces on the main monitor, so windows on the others stay free. When on, every monitor has the workspaces."
+msgstr "GNOME 只在主显示器上使用工作区，因此其他显示器上的窗口保持空闲。开启后，所有显示器都有工作区。"
+
+msgid "Workspaces start"
+msgstr "工作区初始状态"
+
+msgid "Super+T changes only the current workspace and the choice is kept. Changing this applies to every workspace."
+msgstr "Super+T 只更改当前工作区，且选择会被保留。此处的更改适用于所有工作区。"
+
+msgid "Free"
+msgstr "自由"
+
+msgid "Tiled"
+msgstr "平铺"
+
+msgid "Organize"
+msgstr "整理"
+
+msgid "Swap"
+msgstr "交换"
+
+msgid "Move edge"
+msgstr "移动边缘"
+
+msgid "Next window"
+msgstr "下一个窗口"
+
+msgid "Click the preview and try T, the arrows, Shift+arrows and Alt+arrows."
+msgstr "点击预览，试试 T、方向键、Shift+方向键和 Alt+方向键。"
+
+msgid "Shortcuts"
+msgstr "快捷键"
+
+msgid "They act on an organized workspace. Elsewhere the same keys keep GNOME's usual behavior."
+msgstr "仅在已整理的工作区生效。在其他地方，这些按键保持 GNOME 的默认行为。"
+
+msgid "Organize or release the workspace"
+msgstr "整理或释放工作区"
+
+msgid "The focused window becomes the main one"
+msgstr "获得焦点的窗口成为主窗口"
+
+msgid "Focus mode"
+msgstr "专注模式"
+
+msgid "Lifts the focused window to the center; the others stay organized"
+msgstr "将焦点窗口提到中央；其他窗口保持整理状态"
+
+msgid "Move the focus"
+msgstr "移动焦点"
+
+msgid "Swap windows"
+msgstr "交换窗口"
+
+msgid "Dragging a window onto another also swaps them"
+msgstr "将一个窗口拖到另一个窗口上也会交换它们"
+
+msgid "Resize"
+msgstr "调整大小"
+
+msgid "Moves the nearest edge; hold the keys to keep going"
+msgstr "移动最近的边缘；按住按键可持续调整"
+
+msgid "Wider or narrower"
+msgstr "更宽或更窄"
+
+msgid "The neighbors make room. In focus mode, the centered window changes"
+msgstr "相邻窗口会让出空间。在专注模式下，切换居中的窗口"
+
+msgid "Taller or shorter"
+msgstr "更高或更矮"
+
+msgid "On a free workspace these keys resize the window around its center"
+msgstr "在自由工作区上，这些按键以窗口中心为基准调整大小"
+
+msgid "Close the window"
+msgstr "关闭窗口"
+
+msgid "On any workspace, organized or not"
+msgstr "在任何工作区，无论是否已整理"
+
+msgid "Open apps from the keyboard"
+msgstr "用键盘打开应用"
+
+msgid "The key opens the app, or goes to its window on this workspace. Pressed on that window, it opens another one."
+msgstr "快捷键会打开应用，或切换到它在此工作区的窗口。在该窗口上按下时，会再打开一个。"
+
+msgid "Add a shortcut"
+msgstr "添加快捷键"
+
+msgid "Does not work: already used by {what}. Change the keys."
+msgstr "无效：已被 {what} 占用。请更换按键。"
+
+msgid "Change the keys"
+msgstr "更换按键"
+
+msgid "Remove the shortcut"
+msgstr "移除快捷键"
+
+msgid "No app shortcuts yet"
+msgstr "尚无应用快捷键"
+
+msgid "Use + to pick an app, then press its keys, for example Super+B"
+msgstr "使用 + 选择应用，然后按下快捷键，例如 Super+B"
+
+msgid "Pick an app"
+msgstr "选择应用"
+
+msgid "{app} opens with {keys}"
+msgstr "{app} 通过 {keys} 打开"
+
+msgid "Layout"
+msgstr "布局"
+
+msgid "Main window width"
+msgstr "主窗口宽度"
+
+msgid "Space between windows"
+msgstr "窗口间距"
+
+msgid "Space at the screen edges"
+msgstr "屏幕边缘间距"
+
+msgid "Focus mode width"
+msgstr "专注模式宽度"
+
+msgid "Focus mode height"
+msgstr "专注模式高度"
+
+msgid "Appearance"
+msgstr "外观"
+
+msgid "Glowing border on the focused window"
+msgstr "焦点窗口发光边框"
+
+msgid "Shows where the keyboard is acting"
+msgstr "显示键盘当前作用的位置"
+
+msgid "Border width"
+msgstr "边框宽度"
+
+msgid "Glow"
+msgstr "光晕"
+
+msgid "Animation"
+msgstr "动画"
+
+msgid "Resize step"
+msgstr "调整步长"
+
+msgid "How much each press of Super+Alt+arrow moves an edge"
+msgstr "每次按 Super+Alt+方向键时边缘移动的距离"
+
+msgid "Windows in the side column"
+msgstr "侧栏中的窗口数"
+
+msgid "With more windows than this, the layout becomes an even grid"
+msgstr "窗口数超过此值时，布局变为均匀网格"
+
+msgid "Color"
+msgstr "颜色"
+
+msgid "Lilac"
+msgstr "淡紫色"
+
+msgid "Cyan"
+msgstr "青色"
+
+msgid "Custom color"
+msgstr "自定义颜色"
+
+msgid "Organized. Shift+arrows swap windows and Alt+arrows resize them."
+msgstr "已整理。Shift+方向键交换窗口，Alt+方向键调整大小。"
+
+msgid "Released: each window went back to where it was."
+msgstr "已释放：每个窗口都回到了原来的位置。"
+
+msgid "Focus: {name}"
+msgstr "焦点：{name}"
+
+msgid "{name} swapped places"
+msgstr "{name} 已交换位置"
+
+msgid "{name} resized"
+msgstr "{name} 已调整大小"
+
+msgid "There is no window in that direction."
+msgstr "该方向上没有窗口。"
+
+msgid "Organize first with T (Super+T on the desktop)."
+msgstr "请先按 T 整理（在桌面上为 Super+T）。"
+
+msgid "Release"
+msgstr "释放"
+
+msgid "Big Tiling enabled"
+msgstr "Big Tiling 已启用"
+
+msgid "Big Tiling disabled"
+msgstr "Big Tiling 已禁用"
+
+msgid "Could not change Big Tiling: {message}"
+msgstr "无法更改 Big Tiling：{message}"
+
+msgid "Terminal"
+msgstr "终端"
+
+msgid "Files"
+msgstr "文件"
+
+msgid "Browser"
+msgstr "浏览器"
+
+msgid "Big Tiling preview: press T, arrows, Shift+arrows or Alt+arrows"
+msgstr "Big Tiling 预览：按 T、方向键、Shift+方向键或 Alt+方向键"
+
+msgid "Window Tiling"
+msgstr "窗口平铺"
+
+msgid "%s cannot get any smaller"
+msgstr "%s 无法再缩小"
+
+msgid "No room to resize in this direction"
+msgstr "此方向没有调整大小的空间"
+
+msgid "%s is not installed"
+msgstr "%s 未安装"
+
+msgid "Windows organized"
+msgstr "窗口已整理"
+
+msgid "Windows released"
+msgstr "窗口已释放"
+
+msgid "Organize the workspace first (Super+T)"
+msgstr "请先整理工作区（Super+T）"
+
+msgid "Window in focus mode"
+msgstr "窗口进入专注模式"
+
+msgid "Window back in the layout"
+msgstr "窗口已回到布局"
+
+msgid "apps, windows, commands, math"
+msgstr "应用、窗口、命令、计算"
+
+msgid "nothing found"
+msgstr "未找到结果"
+
+msgid "enter copies"
+msgstr "enter 复制"
+
+msgid "workspace %d"
+msgstr "工作区 %d"
+
+msgid "Organize or release windows"
+msgstr "整理或释放窗口"
+
+msgid "command"
+msgstr "命令"
+
+msgid "tiling;windows;organize"
+msgstr "平铺;窗口;整理"
+
+msgid "Lock screen"
+msgstr "锁定屏幕"
+
+msgid "lock;screen"
+msgstr "锁定;屏幕;锁屏"
+
+msgid "Log out"
+msgstr "注销"
+
+msgid "log out;session;leave"
+msgstr "注销;会话;退出"
+
+msgid "Suspend"
+msgstr "挂起"
+
+msgid "suspend;sleep"
+msgstr "挂起;睡眠;休眠"
+
+msgid "Restart"
+msgstr "重启"
+
+msgid "restart;reboot"
+msgstr "重启;重新启动"
+
+msgid "Power off"
+msgstr "关机"
+
+msgid "power off;shut down"
+msgstr "关机;关闭"
+
+msgid "Take a screenshot"
+msgstr "截取屏幕"
+
+msgid "screenshot;capture"
+msgstr "截图;截屏;捕获"
+
+msgid "settings"
+msgstr "设置"
+
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+msgid "network;internet"
+msgstr "网络;互联网"
+
+msgid "Bluetooth"
+msgstr "蓝牙"
+
+msgid "headphones;devices"
+msgstr "耳机;设备;蓝牙"
+
+msgid "Sound"
+msgstr "声音"
+
+msgid "sound;audio;volume"
+msgstr "声音;音频;音量"
+
+msgid "Displays"
+msgstr "显示器"
+
+msgid "screen;monitor;resolution"
+msgstr "屏幕;显示器;分辨率"
+
+msgid "Power"
+msgstr "电源"
+
+msgid "power;battery"
+msgstr "电源;电池"
+
+msgid "Keyboard"
+msgstr "键盘"
+
+msgid "keyboard;shortcuts"
+msgstr "键盘;快捷键"

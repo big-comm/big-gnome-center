@@ -11,6 +11,8 @@ REQUIRED_EXTENSION_UUIDS = frozenset(
 
 BUNDLED_EXTENSION_UUIDS = frozenset(
     {
+        "big-launcher@communitybig.org",
+        "big-tiling@communitybig.org",
         "community-dock@communitybig.org",
         "community-menu@bigcommunity.org",
         "community-menu@communitybig.org",

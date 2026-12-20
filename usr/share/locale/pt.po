@@ -2344,3 +2344,456 @@ msgstr "Nenhum efeito visual disponível"
 #: usr/share/big-gnome-center/ui/page_effects.py:47
 msgid "This GNOME version does not support Frosted Glass."
 msgstr "Esta versão do GNOME não suporta o Vidro fosco."
+
+msgid "Shortcut for {app}"
+msgstr "Atalho para {app}"
+
+msgid "Save"
+msgstr "Guardar"
+
+msgid "Press the keys, for example Super+B"
+msgstr "Prima as teclas, por exemplo Super+B"
+
+msgid "Use Super, Ctrl or Alt with a key. If nothing shows up, the system already uses those keys. Esc cancels."
+msgstr "Use Super, Ctrl ou Alt com uma tecla. Se nada aparecer, o sistema já usa essas teclas. Esc cancela."
+
+msgid "Hold Super, Ctrl or Alt together with the key."
+msgstr "Mantenha Super, Ctrl ou Alt premida juntamente com a tecla."
+
+msgid "Already used by: {what}"
+msgstr "Já usado por: {what}"
+
+msgid "Free. Press Enter or Save."
+msgstr "Livre. Prima Enter ou Guardar."
+
+msgid "Install or update Big Gnome Center to make Big Launcher settings available."
+msgstr "Instale ou atualize o Big Gnome Center para disponibilizar as definições do Big Launcher."
+
+msgid "Launcher"
+msgstr "Lançador"
+
+msgid "Open apps, run commands and do quick math without leaving the keyboard"
+msgstr "Abra aplicações, execute comandos e faça contas rápidas sem largar o teclado"
+
+msgid "While it is on, Super+Space opens the launcher; Shift+Super+Space still switches the keyboard layout."
+msgstr "Enquanto estiver ativo, Super+Space abre o lançador; Shift+Super+Space continua a mudar a disposição do teclado."
+
+msgid "Enable Big Launcher"
+msgstr "Ativar o Big Launcher"
+
+msgid "Built into GNOME Shell: no extra process, opens instantly"
+msgstr "Integrado no GNOME Shell: sem processo extra, abre de imediato"
+
+msgid "Open the launcher"
+msgstr "Abrir o lançador"
+
+msgid "Search"
+msgstr "Pesquisa"
+
+msgid "Commands"
+msgstr "Comandos"
+
+msgid "Organize windows, lock, log out, power and settings panels"
+msgstr "Organizar janelas, bloquear, terminar sessão, energia e painéis de definições"
+
+msgid "Calculator"
+msgstr "Calculadora"
+
+msgid "Type 2+2 to see the result; Enter copies it"
+msgstr "Escreva 2+2 para ver o resultado; Enter copia-o"
+
+msgid "Lines shown"
+msgstr "Linhas mostradas"
+
+msgid "The other results scroll with the arrow keys"
+msgstr "Os restantes resultados percorrem-se com as setas"
+
+msgid "Look"
+msgstr "Aspeto"
+
+msgid "Read again whenever the wallpaper changes"
+msgstr "Lidas de novo sempre que a imagem de fundo muda"
+
+msgid "From the wallpaper"
+msgstr "Da imagem de fundo"
+
+msgid "From the window tiling glow"
+msgstr "Do brilho da organização de janelas"
+
+msgid "Cursor trail"
+msgstr "Rasto do cursor"
+
+msgid "The selection and the text cursor leave a short glowing trail as they move"
+msgstr "A seleção e o cursor de texto deixam um rasto curto e brilhante ao mover-se"
+
+msgid "Big Launcher enabled"
+msgstr "Big Launcher ativado"
+
+msgid "Big Launcher disabled"
+msgstr "Big Launcher desativado"
+
+msgid "Could not change Big Launcher: {message}"
+msgstr "Não foi possível alterar o Big Launcher: {message}"
+
+msgid "Install or update Big Gnome Center to make Big Tiling settings available."
+msgstr "Instale ou atualize o Big Gnome Center para disponibilizar as definições do Big Tiling."
+
+msgid "Window tiling"
+msgstr "Organização de janelas"
+
+msgid "Organize the windows of a workspace from the keyboard, only when you want"
+msgstr "Organize as janelas de um espaço de trabalho pelo teclado, só quando quiser"
+
+msgid "Enable Big Tiling"
+msgstr "Ativar o Big Tiling"
+
+msgid "Super+T organizes the current workspace; press it again to release"
+msgstr "Super+T organiza o espaço de trabalho atual; prima de novo para libertar"
+
+msgid "Drag windows into place"
+msgstr "Arrastar janelas para o lugar"
+
+msgid "A preview shows where the window lands: its place in the layout, on any monitor, or half, a quarter or the whole screen on a free workspace"
+msgstr "Uma pré-visualização mostra onde a janela fica: o seu lugar na organização, em qualquer monitor, ou metade, um quarto ou o ecrã inteiro num espaço de trabalho livre"
+
+msgid "Organize every monitor"
+msgstr "Organizar todos os monitores"
+
+msgid "GNOME keeps the workspaces on the main monitor, so windows on the others stay free. When on, every monitor has the workspaces."
+msgstr "O GNOME mantém os espaços de trabalho no monitor principal, e as janelas dos outros ficam livres. Quando ativado, todos os monitores têm os espaços de trabalho."
+
+msgid "Workspaces start"
+msgstr "Os espaços de trabalho começam"
+
+msgid "Super+T changes only the current workspace and the choice is kept. Changing this applies to every workspace."
+msgstr "O Super+T muda apenas o espaço de trabalho atual e a escolha fica guardada. Alterar aqui aplica-se a todos os espaços de trabalho."
+
+msgid "Free"
+msgstr "Livres"
+
+msgid "Tiled"
+msgstr "Organizados"
+
+msgid "Organize"
+msgstr "Organizar"
+
+msgid "Swap"
+msgstr "Trocar"
+
+msgid "Move edge"
+msgstr "Mover a margem"
+
+msgid "Next window"
+msgstr "Janela seguinte"
+
+msgid "Click the preview and try T, the arrows, Shift+arrows and Alt+arrows."
+msgstr "Clique na pré-visualização e experimente T, as setas, Shift+setas e Alt+setas."
+
+msgid "Shortcuts"
+msgstr "Atalhos"
+
+msgid "They act on an organized workspace. Elsewhere the same keys keep GNOME's usual behavior."
+msgstr "Atuam num espaço de trabalho organizado. Fora dele, as mesmas teclas mantêm o comportamento habitual do GNOME."
+
+msgid "Organize or release the workspace"
+msgstr "Organizar ou libertar o espaço de trabalho"
+
+msgid "The focused window becomes the main one"
+msgstr "A janela em foco passa a ser a principal"
+
+msgid "Focus mode"
+msgstr "Modo destaque"
+
+msgid "Lifts the focused window to the center; the others stay organized"
+msgstr "Leva a janela em foco para o centro; as outras continuam organizadas"
+
+msgid "Move the focus"
+msgstr "Mudar o foco"
+
+msgid "Swap windows"
+msgstr "Trocar janelas de lugar"
+
+msgid "Dragging a window onto another also swaps them"
+msgstr "Arrastar uma janela para cima de outra também as troca"
+
+msgid "Resize"
+msgstr "Redimensionar"
+
+msgid "Moves the nearest edge; hold the keys to keep going"
+msgstr "Move a margem mais próxima; mantenha as teclas premidas para continuar"
+
+msgid "Wider or narrower"
+msgstr "Mais larga ou mais estreita"
+
+msgid "The neighbors make room. In focus mode, the centered window changes"
+msgstr "As vizinhas abrem espaço. No modo destaque, muda a janela do centro"
+
+msgid "Taller or shorter"
+msgstr "Mais alta ou mais baixa"
+
+msgid "On a free workspace these keys resize the window around its center"
+msgstr "Num espaço de trabalho livre, estas teclas redimensionam a janela a partir do centro"
+
+msgid "Close the window"
+msgstr "Fechar a janela"
+
+msgid "On any workspace, organized or not"
+msgstr "Em qualquer espaço de trabalho, organizado ou não"
+
+msgid "Open apps from the keyboard"
+msgstr "Abrir aplicações pelo teclado"
+
+msgid "The key opens the app, or goes to its window on this workspace. Pressed on that window, it opens another one."
+msgstr "O atalho abre a aplicação ou vai para a janela dela neste espaço de trabalho. Premido nessa janela, abre outra."
+
+msgid "Add a shortcut"
+msgstr "Adicionar atalho"
+
+msgid "Does not work: already used by {what}. Change the keys."
+msgstr "Não funciona: já usado por {what}. Mude as teclas."
+
+msgid "Change the keys"
+msgstr "Mudar as teclas"
+
+msgid "Remove the shortcut"
+msgstr "Remover o atalho"
+
+msgid "No app shortcuts yet"
+msgstr "Ainda não há atalhos de aplicações"
+
+msgid "Use + to pick an app, then press its keys, for example Super+B"
+msgstr "Use + para escolher uma aplicação e depois prima as teclas, por exemplo Super+B"
+
+msgid "Pick an app"
+msgstr "Escolha uma aplicação"
+
+msgid "{app} opens with {keys}"
+msgstr "{app} abre com {keys}"
+
+msgid "Layout"
+msgstr "Disposição"
+
+msgid "Main window width"
+msgstr "Largura da janela principal"
+
+msgid "Space between windows"
+msgstr "Espaço entre as janelas"
+
+msgid "Space at the screen edges"
+msgstr "Espaço nas margens do ecrã"
+
+msgid "Focus mode width"
+msgstr "Largura do modo destaque"
+
+msgid "Focus mode height"
+msgstr "Altura do modo destaque"
+
+msgid "Appearance"
+msgstr "Aspeto"
+
+msgid "Glowing border on the focused window"
+msgstr "Contorno brilhante na janela em foco"
+
+msgid "Shows where the keyboard is acting"
+msgstr "Mostra onde o teclado está a atuar"
+
+msgid "Border width"
+msgstr "Espessura do contorno"
+
+msgid "Glow"
+msgstr "Brilho"
+
+msgid "Animation"
+msgstr "Animação"
+
+msgid "Resize step"
+msgstr "Passo do redimensionamento"
+
+msgid "How much each press of Super+Alt+arrow moves an edge"
+msgstr "Quanto cada toque em Super+Alt+seta move uma margem"
+
+msgid "Windows in the side column"
+msgstr "Janelas na coluna lateral"
+
+msgid "With more windows than this, the layout becomes an even grid"
+msgstr "Acima disto, a disposição passa a ser uma grelha uniforme"
+
+msgid "Color"
+msgstr "Cor"
+
+msgid "Lilac"
+msgstr "Lilás"
+
+msgid "Cyan"
+msgstr "Ciano"
+
+msgid "Custom color"
+msgstr "Cor personalizada"
+
+msgid "Organized. Shift+arrows swap windows and Alt+arrows resize them."
+msgstr "Organizadas. Shift+setas trocam as janelas de lugar e Alt+setas mudam o tamanho."
+
+msgid "Released: each window went back to where it was."
+msgstr "Libertadas: cada janela voltou para onde estava."
+
+msgid "Focus: {name}"
+msgstr "Foco: {name}"
+
+msgid "{name} swapped places"
+msgstr "{name} trocou de lugar"
+
+msgid "{name} resized"
+msgstr "{name} redimensionado"
+
+msgid "There is no window in that direction."
+msgstr "Não há nenhuma janela nessa direção."
+
+msgid "Organize first with T (Super+T on the desktop)."
+msgstr "Organize primeiro com T (Super+T no ambiente de trabalho)."
+
+msgid "Release"
+msgstr "Libertar"
+
+msgid "Big Tiling enabled"
+msgstr "Big Tiling ativado"
+
+msgid "Big Tiling disabled"
+msgstr "Big Tiling desativado"
+
+msgid "Could not change Big Tiling: {message}"
+msgstr "Não foi possível alterar o Big Tiling: {message}"
+
+msgid "Terminal"
+msgstr "Terminal"
+
+msgid "Files"
+msgstr "Ficheiros"
+
+msgid "Browser"
+msgstr "Navegador"
+
+msgid "Big Tiling preview: press T, arrows, Shift+arrows or Alt+arrows"
+msgstr "Pré-visualização do Big Tiling: prima T, setas, Shift+setas ou Alt+setas"
+
+msgid "Window Tiling"
+msgstr "Organização de janelas"
+
+msgid "%s cannot get any smaller"
+msgstr "%s não pode ficar mais pequeno"
+
+msgid "No room to resize in this direction"
+msgstr "Sem espaço para redimensionar nesta direção"
+
+msgid "%s is not installed"
+msgstr "%s não está instalado"
+
+msgid "Windows organized"
+msgstr "Janelas organizadas"
+
+msgid "Windows released"
+msgstr "Janelas libertadas"
+
+msgid "Organize the workspace first (Super+T)"
+msgstr "Organize primeiro o espaço de trabalho (Super+T)"
+
+msgid "Window in focus mode"
+msgstr "Janela em destaque"
+
+msgid "Window back in the layout"
+msgstr "Janela de volta à organização"
+
+msgid "apps, windows, commands, math"
+msgstr "aplicações, janelas, comandos, contas"
+
+msgid "nothing found"
+msgstr "nada encontrado"
+
+msgid "enter copies"
+msgstr "enter copia"
+
+msgid "workspace %d"
+msgstr "espaço %d"
+
+msgid "Organize or release windows"
+msgstr "Organizar ou libertar janelas"
+
+msgid "command"
+msgstr "comando"
+
+msgid "tiling;windows;organize"
+msgstr "organizar;janelas;mosaico;lado a lado"
+
+msgid "Lock screen"
+msgstr "Bloquear o ecrã"
+
+msgid "lock;screen"
+msgstr "bloquear;ecrã"
+
+msgid "Log out"
+msgstr "Terminar sessão"
+
+msgid "log out;session;leave"
+msgstr "sair;sessão;terminar"
+
+msgid "Suspend"
+msgstr "Suspender"
+
+msgid "suspend;sleep"
+msgstr "suspender;dormir"
+
+msgid "Restart"
+msgstr "Reiniciar"
+
+msgid "restart;reboot"
+msgstr "reiniciar;reinício"
+
+msgid "Power off"
+msgstr "Desligar"
+
+msgid "power off;shut down"
+msgstr "desligar;encerrar"
+
+msgid "Take a screenshot"
+msgstr "Capturar o ecrã"
+
+msgid "screenshot;capture"
+msgstr "captura;ecrã;print"
+
+msgid "settings"
+msgstr "definições"
+
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+msgid "network;internet"
+msgstr "rede;internet"
+
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+msgid "headphones;devices"
+msgstr "auscultadores;dispositivos"
+
+msgid "Sound"
+msgstr "Som"
+
+msgid "sound;audio;volume"
+msgstr "som;áudio;volume"
+
+msgid "Displays"
+msgstr "Ecrãs"
+
+msgid "screen;monitor;resolution"
+msgstr "ecrã;monitor;resolução"
+
+msgid "Power"
+msgstr "Energia"
+
+msgid "power;battery"
+msgstr "energia;bateria"
+
+msgid "Keyboard"
+msgstr "Teclado"
+
+msgid "keyboard;shortcuts"
+msgstr "teclado;atalhos"

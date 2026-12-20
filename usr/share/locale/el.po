@@ -2372,3 +2372,456 @@ msgstr "Δεν υπάρχουν διαθέσιμα οπτικά εφέ"
 #: usr/share/big-gnome-center/ui/page_effects.py:47
 msgid "This GNOME version does not support Frosted Glass."
 msgstr "Αυτή η έκδοση του GNOME δεν υποστηρίζει το Παγωμένο γυαλί."
+
+msgid "Shortcut for {app}"
+msgstr "Συντόμευση για {app}"
+
+msgid "Save"
+msgstr "Αποθήκευση"
+
+msgid "Press the keys, for example Super+B"
+msgstr "Πατήστε τα πλήκτρα, για παράδειγμα Super+B"
+
+msgid "Use Super, Ctrl or Alt with a key. If nothing shows up, the system already uses those keys. Esc cancels."
+msgstr "Χρησιμοποιήστε Super, Ctrl ή Alt μαζί με ένα πλήκτρο. Αν δεν εμφανιστεί τίποτα, το σύστημα χρησιμοποιεί ήδη αυτά τα πλήκτρα. Το Esc ακυρώνει."
+
+msgid "Hold Super, Ctrl or Alt together with the key."
+msgstr "Κρατήστε πατημένο το Super, Ctrl ή Alt μαζί με το πλήκτρο."
+
+msgid "Already used by: {what}"
+msgstr "Χρησιμοποιείται ήδη από: {what}"
+
+msgid "Free. Press Enter or Save."
+msgstr "Διαθέσιμη. Πατήστε Enter ή Αποθήκευση."
+
+msgid "Install or update Big Gnome Center to make Big Launcher settings available."
+msgstr "Εγκαταστήστε ή ενημερώστε το Big Gnome Center για να γίνουν διαθέσιμες οι ρυθμίσεις του Big Launcher."
+
+msgid "Launcher"
+msgstr "Εκκινητής"
+
+msgid "Open apps, run commands and do quick math without leaving the keyboard"
+msgstr "Ανοίξτε εφαρμογές, εκτελέστε εντολές και κάντε γρήγορους υπολογισμούς χωρίς να αφήσετε το πληκτρολόγιο"
+
+msgid "While it is on, Super+Space opens the launcher; Shift+Super+Space still switches the keyboard layout."
+msgstr "Όσο είναι ενεργό, το Super+Space ανοίγει τον εκκινητή· το Shift+Super+Space εξακολουθεί να αλλάζει τη διάταξη πληκτρολογίου."
+
+msgid "Enable Big Launcher"
+msgstr "Ενεργοποίηση του Big Launcher"
+
+msgid "Built into GNOME Shell: no extra process, opens instantly"
+msgstr "Ενσωματωμένο στο GNOME Shell: χωρίς επιπλέον διεργασία, ανοίγει αμέσως"
+
+msgid "Open the launcher"
+msgstr "Άνοιγμα του εκκινητή"
+
+msgid "Search"
+msgstr "Αναζήτηση"
+
+msgid "Commands"
+msgstr "Εντολές"
+
+msgid "Organize windows, lock, log out, power and settings panels"
+msgstr "Οργάνωση παραθύρων, κλείδωμα, αποσύνδεση, ενέργεια και πίνακες ρυθμίσεων"
+
+msgid "Calculator"
+msgstr "Αριθμομηχανή"
+
+msgid "Type 2+2 to see the result; Enter copies it"
+msgstr "Πληκτρολογήστε 2+2 για να δείτε το αποτέλεσμα· το Enter το αντιγράφει"
+
+msgid "Lines shown"
+msgstr "Εμφανιζόμενες γραμμές"
+
+msgid "The other results scroll with the arrow keys"
+msgstr "Τα υπόλοιπα αποτελέσματα κυλούν με τα βέλη"
+
+msgid "Look"
+msgstr "Εμφάνιση"
+
+msgid "Read again whenever the wallpaper changes"
+msgstr "Διαβάζονται ξανά κάθε φορά που αλλάζει η ταπετσαρία"
+
+msgid "From the wallpaper"
+msgstr "Από την ταπετσαρία"
+
+msgid "From the window tiling glow"
+msgstr "Από τη λάμψη της οργάνωσης παραθύρων"
+
+msgid "Cursor trail"
+msgstr "Ίχνος δρομέα"
+
+msgid "The selection and the text cursor leave a short glowing trail as they move"
+msgstr "Η επιλογή και ο δρομέας κειμένου αφήνουν ένα σύντομο φωτεινό ίχνος καθώς κινούνται"
+
+msgid "Big Launcher enabled"
+msgstr "Το Big Launcher ενεργοποιήθηκε"
+
+msgid "Big Launcher disabled"
+msgstr "Το Big Launcher απενεργοποιήθηκε"
+
+msgid "Could not change Big Launcher: {message}"
+msgstr "Δεν ήταν δυνατή η αλλαγή του Big Launcher: {message}"
+
+msgid "Install or update Big Gnome Center to make Big Tiling settings available."
+msgstr "Εγκαταστήστε ή ενημερώστε το Big Gnome Center για να γίνουν διαθέσιμες οι ρυθμίσεις του Big Tiling."
+
+msgid "Window tiling"
+msgstr "Οργάνωση παραθύρων"
+
+msgid "Organize the windows of a workspace from the keyboard, only when you want"
+msgstr "Οργανώστε τα παράθυρα ενός χώρου εργασίας από το πληκτρολόγιο, μόνο όταν θέλετε"
+
+msgid "Enable Big Tiling"
+msgstr "Ενεργοποίηση του Big Tiling"
+
+msgid "Super+T organizes the current workspace; press it again to release"
+msgstr "Το Super+T οργανώνει τον τρέχοντα χώρο εργασίας· πατήστε το ξανά για αποδέσμευση"
+
+msgid "Drag windows into place"
+msgstr "Σύρσιμο παραθύρων στη θέση τους"
+
+msgid "A preview shows where the window lands: its place in the layout, on any monitor, or half, a quarter or the whole screen on a free workspace"
+msgstr "Μια προεπισκόπηση δείχνει πού θα καταλήξει το παράθυρο: στη θέση του στη διάταξη, σε οποιαδήποτε οθόνη, ή στο μισό, στο ένα τέταρτο ή σε όλη την οθόνη σε έναν ελεύθερο χώρο εργασίας"
+
+msgid "Organize every monitor"
+msgstr "Οργάνωση όλων των οθονών"
+
+msgid "GNOME keeps the workspaces on the main monitor, so windows on the others stay free. When on, every monitor has the workspaces."
+msgstr "Το GNOME κρατά τους χώρους εργασίας στην κύρια οθόνη, οπότε τα παράθυρα στις άλλες μένουν ελεύθερα. Όταν είναι ενεργό, όλες οι οθόνες έχουν τους χώρους εργασίας."
+
+msgid "Workspaces start"
+msgstr "Οι χώροι εργασίας ξεκινούν"
+
+msgid "Super+T changes only the current workspace and the choice is kept. Changing this applies to every workspace."
+msgstr "Το Super+T αλλάζει μόνο τον τρέχοντα χώρο και η επιλογή διατηρείται. Η αλλαγή εδώ ισχύει για όλους τους χώρους."
+
+msgid "Free"
+msgstr "Ελεύθεροι"
+
+msgid "Tiled"
+msgstr "Οργανωμένοι"
+
+msgid "Organize"
+msgstr "Οργάνωση"
+
+msgid "Swap"
+msgstr "Εναλλαγή"
+
+msgid "Move edge"
+msgstr "Μετακίνηση άκρης"
+
+msgid "Next window"
+msgstr "Επόμενο παράθυρο"
+
+msgid "Click the preview and try T, the arrows, Shift+arrows and Alt+arrows."
+msgstr "Κάντε κλικ στην προεπισκόπηση και δοκιμάστε T, τα βέλη, Shift+βέλη και Alt+βέλη."
+
+msgid "Shortcuts"
+msgstr "Συντομεύσεις"
+
+msgid "They act on an organized workspace. Elsewhere the same keys keep GNOME's usual behavior."
+msgstr "Λειτουργούν σε οργανωμένο χώρο εργασίας. Αλλού, τα ίδια πλήκτρα διατηρούν τη συνήθη συμπεριφορά του GNOME."
+
+msgid "Organize or release the workspace"
+msgstr "Οργάνωση ή αποδέσμευση του χώρου εργασίας"
+
+msgid "The focused window becomes the main one"
+msgstr "Το εστιασμένο παράθυρο γίνεται το κύριο"
+
+msgid "Focus mode"
+msgstr "Λειτουργία εστίασης"
+
+msgid "Lifts the focused window to the center; the others stay organized"
+msgstr "Φέρνει το εστιασμένο παράθυρο στο κέντρο· τα άλλα μένουν οργανωμένα"
+
+msgid "Move the focus"
+msgstr "Μετακίνηση της εστίασης"
+
+msgid "Swap windows"
+msgstr "Εναλλαγή παραθύρων"
+
+msgid "Dragging a window onto another also swaps them"
+msgstr "Το σύρσιμο ενός παραθύρου πάνω σε άλλο τα εναλλάσσει επίσης"
+
+msgid "Resize"
+msgstr "Αλλαγή μεγέθους"
+
+msgid "Moves the nearest edge; hold the keys to keep going"
+msgstr "Μετακινεί την πλησιέστερη άκρη· κρατήστε τα πλήκτρα για να συνεχίσετε"
+
+msgid "Wider or narrower"
+msgstr "Πλατύτερο ή στενότερο"
+
+msgid "The neighbors make room. In focus mode, the centered window changes"
+msgstr "Τα γειτονικά κάνουν χώρο. Στη λειτουργία εστίασης αλλάζει το κεντρικό παράθυρο"
+
+msgid "Taller or shorter"
+msgstr "Ψηλότερο ή χαμηλότερο"
+
+msgid "On a free workspace these keys resize the window around its center"
+msgstr "Σε ελεύθερο χώρο εργασίας, αυτά τα πλήκτρα αλλάζουν το μέγεθος του παραθύρου γύρω από το κέντρο του"
+
+msgid "Close the window"
+msgstr "Κλείσιμο του παραθύρου"
+
+msgid "On any workspace, organized or not"
+msgstr "Σε οποιονδήποτε χώρο εργασίας, οργανωμένο ή όχι"
+
+msgid "Open apps from the keyboard"
+msgstr "Άνοιγμα εφαρμογών από το πληκτρολόγιο"
+
+msgid "The key opens the app, or goes to its window on this workspace. Pressed on that window, it opens another one."
+msgstr "Η συντόμευση ανοίγει την εφαρμογή ή μεταβαίνει στο παράθυρό της σε αυτόν τον χώρο εργασίας. Αν πατηθεί σε εκείνο το παράθυρο, ανοίγει ένα ακόμη."
+
+msgid "Add a shortcut"
+msgstr "Προσθήκη συντόμευσης"
+
+msgid "Does not work: already used by {what}. Change the keys."
+msgstr "Δεν λειτουργεί: χρησιμοποιείται ήδη από {what}. Αλλάξτε τα πλήκτρα."
+
+msgid "Change the keys"
+msgstr "Αλλαγή πλήκτρων"
+
+msgid "Remove the shortcut"
+msgstr "Αφαίρεση της συντόμευσης"
+
+msgid "No app shortcuts yet"
+msgstr "Δεν υπάρχουν ακόμη συντομεύσεις εφαρμογών"
+
+msgid "Use + to pick an app, then press its keys, for example Super+B"
+msgstr "Χρησιμοποιήστε το + για να επιλέξετε εφαρμογή και μετά πατήστε τα πλήκτρα της, για παράδειγμα Super+B"
+
+msgid "Pick an app"
+msgstr "Επιλέξτε εφαρμογή"
+
+msgid "{app} opens with {keys}"
+msgstr "Το {app} ανοίγει με {keys}"
+
+msgid "Layout"
+msgstr "Διάταξη"
+
+msgid "Main window width"
+msgstr "Πλάτος κύριου παραθύρου"
+
+msgid "Space between windows"
+msgstr "Κενό μεταξύ παραθύρων"
+
+msgid "Space at the screen edges"
+msgstr "Κενό στις άκρες της οθόνης"
+
+msgid "Focus mode width"
+msgstr "Πλάτος λειτουργίας εστίασης"
+
+msgid "Focus mode height"
+msgstr "Ύψος λειτουργίας εστίασης"
+
+msgid "Appearance"
+msgstr "Εμφάνιση"
+
+msgid "Glowing border on the focused window"
+msgstr "Φωτεινό περίγραμμα στο εστιασμένο παράθυρο"
+
+msgid "Shows where the keyboard is acting"
+msgstr "Δείχνει πού δρα το πληκτρολόγιο"
+
+msgid "Border width"
+msgstr "Πάχος περιγράμματος"
+
+msgid "Glow"
+msgstr "Λάμψη"
+
+msgid "Animation"
+msgstr "Κίνηση"
+
+msgid "Resize step"
+msgstr "Βήμα αλλαγής μεγέθους"
+
+msgid "How much each press of Super+Alt+arrow moves an edge"
+msgstr "Πόσο μετακινεί μια άκρη κάθε πάτημα του Super+Alt+βέλος"
+
+msgid "Windows in the side column"
+msgstr "Παράθυρα στην πλαϊνή στήλη"
+
+msgid "With more windows than this, the layout becomes an even grid"
+msgstr "Με περισσότερα παράθυρα, η διάταξη γίνεται ομοιόμορφο πλέγμα"
+
+msgid "Color"
+msgstr "Χρώμα"
+
+msgid "Lilac"
+msgstr "Λιλά"
+
+msgid "Cyan"
+msgstr "Κυανό"
+
+msgid "Custom color"
+msgstr "Προσαρμοσμένο χρώμα"
+
+msgid "Organized. Shift+arrows swap windows and Alt+arrows resize them."
+msgstr "Οργανώθηκαν. Τα Shift+βέλη εναλλάσσουν τα παράθυρα και τα Alt+βέλη αλλάζουν το μέγεθός τους."
+
+msgid "Released: each window went back to where it was."
+msgstr "Αποδεσμεύτηκαν: κάθε παράθυρο επέστρεψε εκεί που ήταν."
+
+msgid "Focus: {name}"
+msgstr "Εστίαση: {name}"
+
+msgid "{name} swapped places"
+msgstr "{name}: άλλαξε θέση"
+
+msgid "{name} resized"
+msgstr "{name}: άλλαξε μέγεθος"
+
+msgid "There is no window in that direction."
+msgstr "Δεν υπάρχει παράθυρο προς αυτή την κατεύθυνση."
+
+msgid "Organize first with T (Super+T on the desktop)."
+msgstr "Οργανώστε πρώτα με T (Super+T στην επιφάνεια εργασίας)."
+
+msgid "Release"
+msgstr "Αποδέσμευση"
+
+msgid "Big Tiling enabled"
+msgstr "Το Big Tiling ενεργοποιήθηκε"
+
+msgid "Big Tiling disabled"
+msgstr "Το Big Tiling απενεργοποιήθηκε"
+
+msgid "Could not change Big Tiling: {message}"
+msgstr "Δεν ήταν δυνατή η αλλαγή του Big Tiling: {message}"
+
+msgid "Terminal"
+msgstr "Τερματικό"
+
+msgid "Files"
+msgstr "Αρχεία"
+
+msgid "Browser"
+msgstr "Περιηγητής"
+
+msgid "Big Tiling preview: press T, arrows, Shift+arrows or Alt+arrows"
+msgstr "Προεπισκόπηση Big Tiling: πατήστε T, βέλη, Shift+βέλη ή Alt+βέλη"
+
+msgid "Window Tiling"
+msgstr "Οργάνωση παραθύρων"
+
+msgid "%s cannot get any smaller"
+msgstr "Το %s δεν μπορεί να μικρύνει άλλο"
+
+msgid "No room to resize in this direction"
+msgstr "Δεν υπάρχει χώρος για αλλαγή μεγέθους προς αυτή την κατεύθυνση"
+
+msgid "%s is not installed"
+msgstr "Το %s δεν είναι εγκατεστημένο"
+
+msgid "Windows organized"
+msgstr "Τα παράθυρα οργανώθηκαν"
+
+msgid "Windows released"
+msgstr "Τα παράθυρα αποδεσμεύτηκαν"
+
+msgid "Organize the workspace first (Super+T)"
+msgstr "Οργανώστε πρώτα τον χώρο εργασίας (Super+T)"
+
+msgid "Window in focus mode"
+msgstr "Παράθυρο σε λειτουργία εστίασης"
+
+msgid "Window back in the layout"
+msgstr "Το παράθυρο επέστρεψε στη διάταξη"
+
+msgid "apps, windows, commands, math"
+msgstr "εφαρμογές, παράθυρα, εντολές, υπολογισμοί"
+
+msgid "nothing found"
+msgstr "δεν βρέθηκε τίποτα"
+
+msgid "enter copies"
+msgstr "enter: αντιγραφή"
+
+msgid "workspace %d"
+msgstr "χώρος %d"
+
+msgid "Organize or release windows"
+msgstr "Οργάνωση ή αποδέσμευση παραθύρων"
+
+msgid "command"
+msgstr "εντολή"
+
+msgid "tiling;windows;organize"
+msgstr "παράθεση;παράθυρα;οργάνωση;tiling"
+
+msgid "Lock screen"
+msgstr "Κλείδωμα οθόνης"
+
+msgid "lock;screen"
+msgstr "κλείδωμα;οθόνη"
+
+msgid "Log out"
+msgstr "Αποσύνδεση"
+
+msgid "log out;session;leave"
+msgstr "αποσύνδεση;συνεδρία;έξοδος"
+
+msgid "Suspend"
+msgstr "Αναστολή"
+
+msgid "suspend;sleep"
+msgstr "αναστολή;ύπνος"
+
+msgid "Restart"
+msgstr "Επανεκκίνηση"
+
+msgid "restart;reboot"
+msgstr "επανεκκίνηση"
+
+msgid "Power off"
+msgstr "Τερματισμός λειτουργίας"
+
+msgid "power off;shut down"
+msgstr "τερματισμός;σβήσιμο"
+
+msgid "Take a screenshot"
+msgstr "Λήψη στιγμιότυπου οθόνης"
+
+msgid "screenshot;capture"
+msgstr "στιγμιότυπο;λήψη;οθόνη"
+
+msgid "settings"
+msgstr "ρυθμίσεις"
+
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+msgid "network;internet"
+msgstr "δίκτυο;διαδίκτυο;internet"
+
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+msgid "headphones;devices"
+msgstr "ακουστικά;συσκευές"
+
+msgid "Sound"
+msgstr "Ήχος"
+
+msgid "sound;audio;volume"
+msgstr "ήχος;ένταση;audio"
+
+msgid "Displays"
+msgstr "Οθόνες"
+
+msgid "screen;monitor;resolution"
+msgstr "οθόνη;μόνιτορ;ανάλυση"
+
+msgid "Power"
+msgstr "Ενέργεια"
+
+msgid "power;battery"
+msgstr "ενέργεια;μπαταρία"
+
+msgid "Keyboard"
+msgstr "Πληκτρολόγιο"
+
+msgid "keyboard;shortcuts"
+msgstr "πληκτρολόγιο;συντομεύσεις"

@@ -26,10 +26,12 @@ from ui.page_desktop import DesktopPage
 from ui.page_effects import EffectsPage
 from ui.page_extensions import ExtensionsPage
 from ui.page_fonts import FontsPage
+from ui.page_launcher import LauncherPage
 from ui.page_layouts import LayoutsPage
 from ui.page_panel_dock import PanelDockPage
 from ui.page_startup import StartupPage
 from ui.page_themes import ThemesPage
+from ui.page_tiling import TilingPage
 from ui.styles import APP_CSS
 from window_material_client import WindowMaterialClient
 
@@ -212,6 +214,10 @@ class MainWindow(Adw.ApplicationWindow):
         panel_dock_page = self._pages.get("panel-dock")
         if panel_dock_page is not None:
             panel_dock_page.refresh()
+        for key in ("tiling", "launcher"):
+            page = self._pages.get(key)
+            if page is not None:
+                page.refresh()
 
     def _on_theme_changed(self) -> None:
         """Refresh theme UI only if the page has already been created."""
@@ -301,6 +307,8 @@ class MainWindow(Adw.ApplicationWindow):
             "panel-dock": lambda: PanelDockPage(self._pool, self._toast),
             "behavior": lambda: BehaviorPage(self._pool, self._toast),
             "effects": lambda: EffectsPage(self._pool, self._toast),
+            "tiling": lambda: TilingPage(self._pool, self._toast),
+            "launcher": lambda: LauncherPage(self._pool, self._toast),
             "extensions": lambda: ExtensionsPage(self._pool, self._toast),
             "startup": lambda: StartupPage(self._pool, self._toast),
         }
@@ -425,6 +433,8 @@ class MainWindow(Adw.ApplicationWindow):
             ("panel-dock", tr("Panel and Dock"), "view-more-horizontal-symbolic"),
             ("behavior", tr("Behavior"), "preferences-system-symbolic"),
             ("effects", tr("Effects"), "layout-effect-lamp-symbolic"),
+            ("tiling", tr("Window Tiling"), "view-dual-symbolic"),
+            ("launcher", tr("Launcher"), "system-search-symbolic"),
             ("extensions", tr("Extensions"), "application-x-addon-symbolic"),
             ("startup", tr("Startup Applications"), "folder-symbolic"),
         ]
@@ -520,6 +530,8 @@ class MainWindow(Adw.ApplicationWindow):
             "panel-dock": tr("Panel and Dock"),
             "behavior": tr("Behavior"),
             "effects": tr("Effects"),
+            "tiling": tr("Window Tiling"),
+            "launcher": tr("Launcher"),
             "extensions": tr("Extensions"),
             "startup": tr("Startup Applications"),
         }

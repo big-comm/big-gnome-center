@@ -2343,3 +2343,456 @@ msgstr "Нет доступных визуальных эффектов"
 #: usr/share/big-gnome-center/ui/page_effects.py:47
 msgid "This GNOME version does not support Frosted Glass."
 msgstr "Эта версия GNOME не поддерживает эффект матового стекла."
+
+msgid "Shortcut for {app}"
+msgstr "Сочетание клавиш для {app}"
+
+msgid "Save"
+msgstr "Сохранить"
+
+msgid "Press the keys, for example Super+B"
+msgstr "Нажмите клавиши, например Super+B"
+
+msgid "Use Super, Ctrl or Alt with a key. If nothing shows up, the system already uses those keys. Esc cancels."
+msgstr "Используйте Super, Ctrl или Alt вместе с клавишей. Если ничего не появляется, система уже использует эти клавиши. Esc — отмена."
+
+msgid "Hold Super, Ctrl or Alt together with the key."
+msgstr "Удерживайте Super, Ctrl или Alt вместе с клавишей."
+
+msgid "Already used by: {what}"
+msgstr "Уже используется: {what}"
+
+msgid "Free. Press Enter or Save."
+msgstr "Свободно. Нажмите Enter или «Сохранить»."
+
+msgid "Install or update Big Gnome Center to make Big Launcher settings available."
+msgstr "Установите или обновите Big Gnome Center, чтобы сделать настройки Big Launcher доступными."
+
+msgid "Launcher"
+msgstr "Лаунчер"
+
+msgid "Open apps, run commands and do quick math without leaving the keyboard"
+msgstr "Открывайте приложения, выполняйте команды и считайте, не отрываясь от клавиатуры"
+
+msgid "While it is on, Super+Space opens the launcher; Shift+Super+Space still switches the keyboard layout."
+msgstr "Пока он включён, Super+Space открывает лаунчер; Shift+Super+Space по-прежнему переключает раскладку клавиатуры."
+
+msgid "Enable Big Launcher"
+msgstr "Включить Big Launcher"
+
+msgid "Built into GNOME Shell: no extra process, opens instantly"
+msgstr "Встроен в GNOME Shell: без отдельного процесса, открывается мгновенно"
+
+msgid "Open the launcher"
+msgstr "Открыть лаунчер"
+
+msgid "Search"
+msgstr "Поиск"
+
+msgid "Commands"
+msgstr "Команды"
+
+msgid "Organize windows, lock, log out, power and settings panels"
+msgstr "Упорядочивание окон, блокировка, выход, питание и панели настроек"
+
+msgid "Calculator"
+msgstr "Калькулятор"
+
+msgid "Type 2+2 to see the result; Enter copies it"
+msgstr "Введите 2+2, чтобы увидеть результат; Enter копирует его"
+
+msgid "Lines shown"
+msgstr "Число строк"
+
+msgid "The other results scroll with the arrow keys"
+msgstr "Остальные результаты прокручиваются стрелками"
+
+msgid "Look"
+msgstr "Вид"
+
+msgid "Read again whenever the wallpaper changes"
+msgstr "Считываются заново при каждой смене обоев"
+
+msgid "From the wallpaper"
+msgstr "Из обоев"
+
+msgid "From the window tiling glow"
+msgstr "Из подсветки упорядочивания окон"
+
+msgid "Cursor trail"
+msgstr "След курсора"
+
+msgid "The selection and the text cursor leave a short glowing trail as they move"
+msgstr "Выделение и текстовый курсор оставляют при движении короткий светящийся след"
+
+msgid "Big Launcher enabled"
+msgstr "Big Launcher включён"
+
+msgid "Big Launcher disabled"
+msgstr "Big Launcher отключён"
+
+msgid "Could not change Big Launcher: {message}"
+msgstr "Не удалось изменить Big Launcher: {message}"
+
+msgid "Install or update Big Gnome Center to make Big Tiling settings available."
+msgstr "Установите или обновите Big Gnome Center, чтобы сделать настройки Big Tiling доступными."
+
+msgid "Window tiling"
+msgstr "Упорядочивание окон"
+
+msgid "Organize the windows of a workspace from the keyboard, only when you want"
+msgstr "Упорядочивайте окна рабочего стола с клавиатуры, только когда нужно"
+
+msgid "Enable Big Tiling"
+msgstr "Включить Big Tiling"
+
+msgid "Super+T organizes the current workspace; press it again to release"
+msgstr "Super+T упорядочивает текущий рабочий стол; нажмите ещё раз, чтобы освободить"
+
+msgid "Drag windows into place"
+msgstr "Перетаскивание окон на место"
+
+msgid "A preview shows where the window lands: its place in the layout, on any monitor, or half, a quarter or the whole screen on a free workspace"
+msgstr "Превью показывает, куда встанет окно: на его место в макете, на любой монитор или на половину, четверть или весь экран свободного рабочего стола"
+
+msgid "Organize every monitor"
+msgstr "Упорядочивать все мониторы"
+
+msgid "GNOME keeps the workspaces on the main monitor, so windows on the others stay free. When on, every monitor has the workspaces."
+msgstr "GNOME держит рабочие столы на основном мониторе, поэтому окна на остальных остаются свободными. Если включено, рабочие столы есть на всех мониторах."
+
+msgid "Workspaces start"
+msgstr "Рабочие столы изначально"
+
+msgid "Super+T changes only the current workspace and the choice is kept. Changing this applies to every workspace."
+msgstr "Super+T меняет только текущий рабочий стол, и выбор сохраняется. Изменение здесь применяется ко всем рабочим столам."
+
+msgid "Free"
+msgstr "Свободные"
+
+msgid "Tiled"
+msgstr "Упорядоченные"
+
+msgid "Organize"
+msgstr "Упорядочить"
+
+msgid "Swap"
+msgstr "Поменять"
+
+msgid "Move edge"
+msgstr "Сдвинуть край"
+
+msgid "Next window"
+msgstr "Следующее окно"
+
+msgid "Click the preview and try T, the arrows, Shift+arrows and Alt+arrows."
+msgstr "Щёлкните по превью и попробуйте T, стрелки, Shift+стрелки и Alt+стрелки."
+
+msgid "Shortcuts"
+msgstr "Сочетания клавиш"
+
+msgid "They act on an organized workspace. Elsewhere the same keys keep GNOME's usual behavior."
+msgstr "Действуют на упорядоченном рабочем столе. В остальных случаях те же клавиши работают как обычно в GNOME."
+
+msgid "Organize or release the workspace"
+msgstr "Упорядочить или освободить рабочий стол"
+
+msgid "The focused window becomes the main one"
+msgstr "Окно в фокусе становится главным"
+
+msgid "Focus mode"
+msgstr "Режим фокуса"
+
+msgid "Lifts the focused window to the center; the others stay organized"
+msgstr "Выносит окно в фокусе в центр; остальные остаются упорядоченными"
+
+msgid "Move the focus"
+msgstr "Переместить фокус"
+
+msgid "Swap windows"
+msgstr "Поменять окна местами"
+
+msgid "Dragging a window onto another also swaps them"
+msgstr "Перетаскивание окна на другое тоже меняет их местами"
+
+msgid "Resize"
+msgstr "Изменить размер"
+
+msgid "Moves the nearest edge; hold the keys to keep going"
+msgstr "Сдвигает ближайший край; удерживайте клавиши, чтобы продолжать"
+
+msgid "Wider or narrower"
+msgstr "Шире или уже"
+
+msgid "The neighbors make room. In focus mode, the centered window changes"
+msgstr "Соседние окна уступают место. В режиме фокуса меняется окно в центре"
+
+msgid "Taller or shorter"
+msgstr "Выше или ниже"
+
+msgid "On a free workspace these keys resize the window around its center"
+msgstr "На свободном рабочем столе эти клавиши меняют размер окна относительно его центра"
+
+msgid "Close the window"
+msgstr "Закрыть окно"
+
+msgid "On any workspace, organized or not"
+msgstr "На любом рабочем столе, упорядоченном или нет"
+
+msgid "Open apps from the keyboard"
+msgstr "Открывать приложения с клавиатуры"
+
+msgid "The key opens the app, or goes to its window on this workspace. Pressed on that window, it opens another one."
+msgstr "Сочетание открывает приложение или переходит к его окну на этом рабочем столе. Нажатое в этом окне, оно открывает ещё одно."
+
+msgid "Add a shortcut"
+msgstr "Добавить сочетание клавиш"
+
+msgid "Does not work: already used by {what}. Change the keys."
+msgstr "Не работает: эти клавиши уже использует {what}. Измените клавиши."
+
+msgid "Change the keys"
+msgstr "Изменить клавиши"
+
+msgid "Remove the shortcut"
+msgstr "Удалить сочетание клавиш"
+
+msgid "No app shortcuts yet"
+msgstr "Сочетаний клавиш для приложений пока нет"
+
+msgid "Use + to pick an app, then press its keys, for example Super+B"
+msgstr "Нажмите +, чтобы выбрать приложение, затем нажмите его клавиши, например Super+B"
+
+msgid "Pick an app"
+msgstr "Выберите приложение"
+
+msgid "{app} opens with {keys}"
+msgstr "{app} открывается сочетанием {keys}"
+
+msgid "Layout"
+msgstr "Макет"
+
+msgid "Main window width"
+msgstr "Ширина главного окна"
+
+msgid "Space between windows"
+msgstr "Отступ между окнами"
+
+msgid "Space at the screen edges"
+msgstr "Отступ от краёв экрана"
+
+msgid "Focus mode width"
+msgstr "Ширина в режиме фокуса"
+
+msgid "Focus mode height"
+msgstr "Высота в режиме фокуса"
+
+msgid "Appearance"
+msgstr "Оформление"
+
+msgid "Glowing border on the focused window"
+msgstr "Светящаяся рамка у окна в фокусе"
+
+msgid "Shows where the keyboard is acting"
+msgstr "Показывает, где действует клавиатура"
+
+msgid "Border width"
+msgstr "Толщина рамки"
+
+msgid "Glow"
+msgstr "Свечение"
+
+msgid "Animation"
+msgstr "Анимация"
+
+msgid "Resize step"
+msgstr "Шаг изменения размера"
+
+msgid "How much each press of Super+Alt+arrow moves an edge"
+msgstr "На сколько каждое нажатие Super+Alt+стрелка сдвигает край"
+
+msgid "Windows in the side column"
+msgstr "Окон в боковой колонке"
+
+msgid "With more windows than this, the layout becomes an even grid"
+msgstr "Если окон больше, макет превращается в равномерную сетку"
+
+msgid "Color"
+msgstr "Цвет"
+
+msgid "Lilac"
+msgstr "Сиреневый"
+
+msgid "Cyan"
+msgstr "Голубой"
+
+msgid "Custom color"
+msgstr "Свой цвет"
+
+msgid "Organized. Shift+arrows swap windows and Alt+arrows resize them."
+msgstr "Упорядочено. Shift+стрелки меняют окна местами, а Alt+стрелки — их размер."
+
+msgid "Released: each window went back to where it was."
+msgstr "Освобождено: каждое окно вернулось на своё место."
+
+msgid "Focus: {name}"
+msgstr "Фокус: {name}"
+
+msgid "{name} swapped places"
+msgstr "{name}: обмен местами"
+
+msgid "{name} resized"
+msgstr "{name}: размер изменён"
+
+msgid "There is no window in that direction."
+msgstr "В этом направлении нет окна."
+
+msgid "Organize first with T (Super+T on the desktop)."
+msgstr "Сначала упорядочьте с помощью T (Super+T на рабочем столе)."
+
+msgid "Release"
+msgstr "Освободить"
+
+msgid "Big Tiling enabled"
+msgstr "Big Tiling включён"
+
+msgid "Big Tiling disabled"
+msgstr "Big Tiling отключён"
+
+msgid "Could not change Big Tiling: {message}"
+msgstr "Не удалось изменить Big Tiling: {message}"
+
+msgid "Terminal"
+msgstr "Терминал"
+
+msgid "Files"
+msgstr "Файлы"
+
+msgid "Browser"
+msgstr "Браузер"
+
+msgid "Big Tiling preview: press T, arrows, Shift+arrows or Alt+arrows"
+msgstr "Превью Big Tiling: нажмите T, стрелки, Shift+стрелки или Alt+стрелки"
+
+msgid "Window Tiling"
+msgstr "Упорядочивание окон"
+
+msgid "%s cannot get any smaller"
+msgstr "%s: меньше уже нельзя"
+
+msgid "No room to resize in this direction"
+msgstr "Нет места для изменения размера в этом направлении"
+
+msgid "%s is not installed"
+msgstr "Приложение %s не установлено"
+
+msgid "Windows organized"
+msgstr "Окна упорядочены"
+
+msgid "Windows released"
+msgstr "Окна освобождены"
+
+msgid "Organize the workspace first (Super+T)"
+msgstr "Сначала упорядочьте рабочий стол (Super+T)"
+
+msgid "Window in focus mode"
+msgstr "Окно в режиме фокуса"
+
+msgid "Window back in the layout"
+msgstr "Окно вернулось в макет"
+
+msgid "apps, windows, commands, math"
+msgstr "приложения, окна, команды, расчёты"
+
+msgid "nothing found"
+msgstr "ничего не найдено"
+
+msgid "enter copies"
+msgstr "enter копирует"
+
+msgid "workspace %d"
+msgstr "рабочий стол %d"
+
+msgid "Organize or release windows"
+msgstr "Упорядочить или освободить окна"
+
+msgid "command"
+msgstr "команда"
+
+msgid "tiling;windows;organize"
+msgstr "упорядочить;окна;плитка;мозаика"
+
+msgid "Lock screen"
+msgstr "Заблокировать экран"
+
+msgid "lock;screen"
+msgstr "заблокировать;экран;блокировка"
+
+msgid "Log out"
+msgstr "Выйти из системы"
+
+msgid "log out;session;leave"
+msgstr "выйти;сеанс;выход"
+
+msgid "Suspend"
+msgstr "Ждущий режим"
+
+msgid "suspend;sleep"
+msgstr "ждущий;сон;приостановить"
+
+msgid "Restart"
+msgstr "Перезагрузить"
+
+msgid "restart;reboot"
+msgstr "перезагрузить;перезапуск"
+
+msgid "Power off"
+msgstr "Выключить"
+
+msgid "power off;shut down"
+msgstr "выключить;выключение"
+
+msgid "Take a screenshot"
+msgstr "Сделать снимок экрана"
+
+msgid "screenshot;capture"
+msgstr "снимок;скриншот;экран"
+
+msgid "settings"
+msgstr "настройки"
+
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+msgid "network;internet"
+msgstr "сеть;интернет"
+
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+msgid "headphones;devices"
+msgstr "наушники;устройства"
+
+msgid "Sound"
+msgstr "Звук"
+
+msgid "sound;audio;volume"
+msgstr "звук;аудио;громкость"
+
+msgid "Displays"
+msgstr "Дисплеи"
+
+msgid "screen;monitor;resolution"
+msgstr "экран;монитор;разрешение"
+
+msgid "Power"
+msgstr "Электропитание"
+
+msgid "power;battery"
+msgstr "питание;батарея"
+
+msgid "Keyboard"
+msgstr "Клавиатура"
+
+msgid "keyboard;shortcuts"
+msgstr "клавиатура;сочетания"
