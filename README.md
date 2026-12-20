@@ -6,16 +6,17 @@
 
 <p align="center">
   Switch complete desktop layouts, tune fonts and themes, add visual effects,
-  and manage GNOME Shell extensions from one application.
+  tile windows from the keyboard, and manage GNOME Shell extensions from one
+  application.
 </p>
 
 <p align="center">
-  <img alt="Application version" src="https://img.shields.io/badge/version-3.0.0-3584e4.svg">
+  <img alt="Application version" src="https://img.shields.io/badge/version-3.5.3-3584e4.svg">
   <img alt="License" src="https://img.shields.io/badge/license-MIT%20%2B%20GPL--2.0%2B%20%2B%20GPL--3.0%2B-green.svg">
   <img alt="Python 3.10 or newer" src="https://img.shields.io/badge/Python-3.10%2B-3776ab.svg?logo=python&logoColor=white">
   <img alt="GTK 4" src="https://img.shields.io/badge/GTK-4-4a86cf.svg?logo=gnome&logoColor=white">
   <img alt="GNOME Shell 45 through 51" src="https://img.shields.io/badge/GNOME_Shell-45--51-4a86cf.svg?logo=gnome&logoColor=white">
-  <img alt="446 tests" src="https://img.shields.io/badge/tests-446-success.svg">
+  <img alt="1914 tests" src="https://img.shields.io/badge/tests-1914-success.svg">
   <img alt="29 translations" src="https://img.shields.io/badge/i18n-29_languages-9141ac.svg">
 </p>
 
@@ -45,6 +46,9 @@ a single responsive interface.
   unrelated icon themes remain untouched. See [folder accents](docs/FOLDER_ACCENTS.md).
 - **Desktop** — Control desktop icons, application-menu style, Super-key
   behavior, and notification placement independently from layout snapshots.
+- **Behavior** — Change GNOME behavior that GNOME Settings does not show:
+  middle-click paste, the key that moves and resizes windows, title-bar click
+  actions, and window activation on hover.
 - **Panel and Dock** — Configure opacity, visibility, intelligent hiding, and
   running-application indicator styles for the bundled Community components.
 - **Effects** — Install, enable, disable, configure, or remove Desktop Cube,
@@ -53,6 +57,13 @@ a single responsive interface.
   independent blur for application windows, panels, docks, layout menus, and
   Quick Settings. Configure strength, material opacity, rendering mode,
   application exceptions, and maximized, fullscreen, or power-saving behavior.
+- **Window tiling** — Big Tiling organizes the windows of a workspace from
+  the keyboard. Each workspace is free or organized, and
+  <kbd>Super</kbd>+<kbd>T</kbd> switches the current one. Dragging a window
+  shows where it will land. It ships disabled.
+- **Launcher** — Big Launcher opens with <kbd>Super</kbd>+<kbd>Space</kbd>
+  and searches applications, open windows, and system commands. It also works
+  as a calculator. It ships disabled.
 - **Extensions** — Manage featured and installed extensions or search
   [extensions.gnome.org](https://extensions.gnome.org) without leaving the
   app. Search results support sorting, GNOME-version compatibility filtering,
@@ -70,7 +81,9 @@ a single responsive interface.
 
 Watch an English interface tour recorded on **GNOME 51 with Frosted Glass**.
 Explore layouts, fonts, themes, desktop and panel settings, visual effects,
-extensions, and startup applications in both light and dark themes.
+extensions, and startup applications in both light and dark themes. The tour
+was recorded before the Behavior, Window Tiling, and Launcher pages existed;
+the screenshots below show the current interface.
 
 <p align="center">
   <img src="docs/screenshots/big-gnome-center-demo.gif" alt="Big Gnome Center interface tour in English, with light and dark themes and background blur" width="1000">
@@ -100,6 +113,26 @@ extensions, and startup applications in both light and dark themes.
       <sub>Featured and installed desktop extensions.</sub>
     </td>
   </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/tiling-dark.webp" alt="Window Tiling page with Big Tiling enabled, in the dark theme"><br>
+      <sub>Window tiling settings with a live preview.</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/launcher-dark.webp" alt="Launcher page with Big Launcher enabled, in the dark theme"><br>
+      <sub>Launcher key, search sources, and look.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/tiling-desktop.webp" alt="Desktop with three windows organized by Big Tiling"><br>
+      <sub>A workspace organized with Super+T.</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/launcher-desktop.webp" alt="Big Launcher open over the desktop, listing results for a search"><br>
+      <sub>The launcher searching applications and commands.</sub>
+    </td>
+  </tr>
 </table>
 
 </details>
@@ -109,6 +142,7 @@ extensions, and startup applications in both light and dark themes.
 - Linux with GNOME Shell 50–51. Overview blur requires GNOME Shell 50; the
   complete Frosted Glass surface backend requires GNOME Shell 51. The remaining
   Big Gnome Center features continue to support earlier listed versions.
+  Big Tiling and Big Launcher require GNOME Shell 50 or 51.
 - Python 3.10 or newer.
 - PyGObject with GTK 4, libadwaita 1, and Pango bindings.
 - `dconf`, `gsettings`, `gnome-extensions`, and
@@ -170,21 +204,54 @@ Open **Big Gnome Center** from the application grid or run:
 big-gnome-center
 ```
 
-The sidebar contains eight pages:
+The sidebar contains eleven pages:
 
 - **Layouts** — Apply or resume a desktop profile.
 - **Fonts** — Change font families, rendering, scale, and Google Fonts.
-- **Themes** — Change accent colors and icon themes.
+- **Themes** — Change accent colors, icon themes, and cursors.
 - **Desktop** — Configure desktop icons, the application menu, and
   notification placement.
 - **Panel and Dock** — Configure the active Community panel, taskbar, or dock.
+- **Behavior** — Configure mouse, window, and title-bar behavior.
 - **Effects** — Configure Frosted Glass and manage the three featured
   visual-effect extensions.
+- **Window Tiling** — Turn Big Tiling on and configure it.
+- **Launcher** — Turn Big Launcher on and choose its key, search sources,
+  and colors.
 - **Extensions** — Use the Featured, Browse, and Installed views.
 - **Startup Applications** — Manage applications launched with the session.
 
 The main menu provides **Check for updates**, **Auto-update extensions**,
 **Backups…**, and **About**. Press <kbd>Ctrl</kbd>+<kbd>Q</kbd> to quit.
+
+### Window tiling and launcher
+
+Both features are GNOME Shell extensions bundled with the application. Turn
+them on from their pages; nothing changes until you do.
+
+| Key | Action |
+| --- | --- |
+| <kbd>Super</kbd>+<kbd>T</kbd> | Organize the current workspace, or release it |
+| <kbd>Super</kbd>+<kbd>Shift</kbd>+arrows | Swap the focused window with its neighbor |
+| <kbd>Super</kbd>+<kbd>Alt</kbd>+arrows | Move the nearest edge to resize |
+| <kbd>Super</kbd>+<kbd>O</kbd> | Focus mode |
+| <kbd>Super</kbd>+<kbd>Space</kbd> | Open the launcher |
+
+The Window Tiling page lists every shortcut and lets you add shortcuts that
+open applications.
+
+- **GNOME shortcuts.** While an extension is on, the GNOME shortcuts that use
+  the same keys are released, for example <kbd>Super</kbd>+arrows for
+  half-screen tiling and <kbd>Super</kbd>+<kbd>Space</kbd> for the input
+  source. They come back in their original order when it is turned off.
+  <kbd>Shift</kbd>+<kbd>Super</kbd>+<kbd>Space</kbd> keeps switching the
+  input source.
+- **Layout switches.** Applying a layout keeps both extensions on or off as
+  you left them, with their settings.
+- **Several monitors.** GNOME keeps workspaces on the main monitor by default,
+  so windows on the other monitors stay free. With more than one monitor, the
+  Window Tiling page shows **Organize every monitor**, which changes that
+  GNOME setting.
 
 > [!IMPORTANT]
 > Layout files are complete dconf profiles. Review the bundled profiles before
@@ -224,7 +291,8 @@ ruff format --check .
 python3 -m pytest tests/ -q
 ```
 
-The test suite is display-independent and currently contains 446 tests.
+The suite currently contains 1914 tests. 47 of them need a graphical session
+and are skipped without one.
 
 ### Project structure
 
@@ -234,7 +302,8 @@ pkgbuild/                          Arch Linux package recipe and install hooks
 tests/                             Service, layout, helper, extension, and asset tests
 usr/bin/                           Application and helper-guard launchers
 usr/share/applications/            Desktop entry
-usr/share/gnome-shell/extensions/  Layout helper and bundled Community Shell components
+usr/share/gnome-shell/extensions/  Layout helper, Community components, Frosted Glass,
+                                   Big Tiling, and Big Launcher
 usr/share/big-gnome-center/
 ├── main.py                        Adw.Application entry point
 ├── constants.py                   Application metadata and curated resources
@@ -249,6 +318,7 @@ usr/share/big-gnome-center/
 ├── google_fonts.py                User-level Google Fonts installer
 ├── theme_manager.py               Accent, icon, and color-scheme integration
 ├── helper_client.py               D-Bus client for the Shell helper
+├── app_shortcuts.py               Shortcut capture and conflict checks for bundled extensions
 ├── layouts/                       Bundled complete dconf profiles
 ├── icons/                         Layout preview artwork
 ├── effects/                       Visual-effect preview images
@@ -276,7 +346,7 @@ outside that subtree and the loader expects absolute section paths.
 The application ships compiled `big-gnome-center` catalogs for:
 
 > bg · cs · da · de · el · en · es · et · fi · fr · he · hr · hu · is · it
-> · ja · ko · nl · no · pl · pt · pt_BR · ro · ru · sk · sv · tr · uk · zh
+> · ja · ko · nb · nl · pl · pt · pt_BR · ro · ru · sk · sv · tr · uk · zh
 
 User-facing Python strings use `tr()`. The source template is
 `usr/share/locale/big-gnome-center.pot`; locale sources are stored as
@@ -301,7 +371,8 @@ msgfmt --check --output-file=usr/share/locale/<locale>/LC_MESSAGES/big-gnome-cen
 
 The bundled Community Menu maintains its own `community-menu` gettext domain.
 The unified Shell runtime also owns local `dashtodock` and `dash-to-panel`
-catalogs. All three domains cover the same 29 languages.
+catalogs. All three domains cover the same 29 languages. Big Tiling and Big
+Launcher take their strings from the `big-gnome-center` domain.
 
 ## License
 
@@ -309,4 +380,5 @@ Big Gnome Center is distributed under the [MIT License](LICENSE).
 The bundled Community Menu is a modified GPL-2.0-or-later derivative; see its
 [`COPYING`](usr/share/gnome-shell/extensions/community-menu@communitybig.org/COPYING)
 and [`UPSTREAM.md`](usr/share/gnome-shell/extensions/community-menu@communitybig.org/UPSTREAM.md)
-files. Additional asset licensing is documented under `usr/share/licenses/`.
+files. Big Tiling and Big Launcher are GPL-3.0-or-later; each extension
+directory holds its `COPYING` file. Additional asset licensing is documented under `usr/share/licenses/`.
