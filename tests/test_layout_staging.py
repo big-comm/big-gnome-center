@@ -60,6 +60,51 @@ def test_runtime_confirmation_requires_live_enabled_runtime(monkeypatch):
         assert HelperClient.active_runtime_layout() == expected
 
 
+@pytest.mark.parametrize(
+    "prefs,running,expected",
+    [
+        # An installer copied Minimal's settings beside a record naming BigGnome.
+        ({"active_layout": "BigGnome"}, "Minimal", {"active_layout": "Minimal"}),
+        ({}, "Minimal", {"active_layout": "Minimal"}),
+        ({"active_layout": "BigGnome"}, "", {"active_layout": "BigGnome"}),
+        ({"active_layout": "BigGnome"}, "Unknown", {"active_layout": "BigGnome"}),
+        (
+            {"active_layout": "BigGnome", "last_apply_ok": False},
+            "Minimal",
+            {"active_layout": "BigGnome", "last_apply_ok": False},
+        ),
+        (
+            {"active_layout": "BigGnome", "pending_layout": "Classic"},
+            "Minimal",
+            {"active_layout": "BigGnome", "pending_layout": "Classic"},
+        ),
+        (
+            {"active_layout": "BigGnome", "pending_layout": "Classic"},
+            "Classic",
+            {"active_layout": "Classic", "last_apply_ok": True},
+        ),
+    ],
+)
+def test_layout_record_follows_running_shell(monkeypatch, prefs, running, expected):
+    from ui import page_layouts
+
+    monkeypatch.setattr(
+        page_layouts.HelperClient, "active_runtime_layout", staticmethod(lambda: running)
+    )
+
+    def save(key, value):
+        prefs[key] = value
+        return True
+
+    page = SimpleNamespace(
+        _active_layout=prefs.get("active_layout"),
+        _prefs=SimpleNamespace(get=prefs.get, set=save, delete=prefs.pop),
+    )
+    page_layouts.LayoutsPage._reconcile_active_layout(page)
+    assert prefs == expected
+    assert page._active_layout == expected["active_layout"]
+
+
 def test_staged_layout_keeps_settings_it_does_not_own(monkeypatch):
     from layout_applier import LayoutApplier
 
