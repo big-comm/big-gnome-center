@@ -25,6 +25,7 @@ import {AppShortcuts} from './appShortcuts.js';
 import {SizeKeeper} from './sizeKeeper.js';
 import {DragSnap} from './dragSnap.js';
 import {accelKey, giveBack} from './shortcutRules.js';
+import {MediaKeysRestart} from './mediaKeys.js';
 import {isMaximized, sameRect, clampInto} from './util.js';
 
 const DIRS = ['left', 'right', 'up', 'down'];
@@ -37,9 +38,10 @@ const GROW = [
 ];
 const MEDIA_KEYS = 'org.gnome.settings-daemon.plugins.media-keys';
 const STATIC_MEDIA_KEY = 'rotate-video-lock-static';
-// gsd-media-keys may still be starting at login: retry its restart.
-const MEDIA_KEYS_RETRY_MS = 1500;
-const MEDIA_KEYS_TRIES = 3;
+const MEDIA_KEYS_SERVICE = 'org.gnome.SettingsDaemon.MediaKeys.service';
+// The service refuses a manual restart (RefuseManualStart in
+// gnome-settings-daemon 50); its target restarts it.
+const MEDIA_KEYS_TARGET = 'org.gnome.SettingsDaemon.MediaKeys.target';
 
 // GNOME shortcuts that use the same keys. They are released while the
 // extension is on and given back when it is turned off.
@@ -63,6 +65,43 @@ function settingsFor(schemaId) {
     const schema = Gio.SettingsSchemaSource.get_default()?.lookup(schemaId, true);
     return schema ? new Gio.Settings({settings_schema: schema}) : null;
 }
+
+function systemctl(args, done) {
+    try {
+        const proc = Gio.Subprocess.new(['systemctl', '--user', ...args],
+            Gio.SubprocessFlags.STDOUT_SILENCE | Gio.SubprocessFlags.STDERR_SILENCE);
+        proc.wait_async(null, (p, res) => {
+            try {
+                p.wait_finish(res);
+                done(p.get_successful());
+            } catch (e) {
+                console.warn(`Big Tiling: systemctl ${args[0]} failed: ${e.message}`);
+                done(false);
+            }
+        });
+    } catch (e) {
+        console.warn(`Big Tiling: could not run systemctl ${args[0]}: ${e.message}`);
+        done(false);
+    }
+}
+
+// Lives outside the extension object: a request made by disable() has to meet
+// the one made by the enable() that follows it.
+const mediaKeys = new MediaKeysRestart({
+    read() {
+        const settings = settingsFor(MEDIA_KEYS);
+        return settings?.settings_schema.has_key(STATIC_MEDIA_KEY)
+            ? settings.get_strv(STATIC_MEDIA_KEY).join('\n') : '';
+    },
+    // A service that reached its start limit refuses every start until reset.
+    restart: done => systemctl(['reset-failed', MEDIA_KEYS_SERVICE],
+        () => systemctl(['restart', MEDIA_KEYS_TARGET], done)),
+    later: (ms, fn) => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
+        fn();
+        return GLib.SOURCE_REMOVE;
+    }),
+    cancel: id => GLib.source_remove(id),
+});
 
 const META_DIR = {
     left: Meta.DisplayDirection.LEFT,
@@ -93,6 +132,7 @@ export default class BigTilingExtension extends Extension {
         this._drag.enable();
         // Windows placed by Super+Left/Right: their frame before, to go back.
         this._beforeHalf = new WeakMap();
+        mediaKeys.observe();
         this._releaseConflicts();
         this._syncEdgeTiling();
         this._settings.connectObject('changed::drag-snap', () => this._syncEdgeTiling(), this);
@@ -107,14 +147,11 @@ export default class BigTilingExtension extends Extension {
     }
 
     // The extension also runs on the lock screen ("unlock-dialog" in
-    // metadata.json): turning it off there would give GNOME's keys back and
-    // restart gnome-settings-daemon's media keys on every lock and unlock,
-    // and the tiled layouts would be lost. Its keys work in NORMAL mode only,
-    // so nothing of it acts while the screen is locked.
+    // metadata.json), so a lock keeps the tiled layouts. The Shell still
+    // turns it off and on there, once for each extension enabled before it
+    // that leaves at the lock. Its keys work in NORMAL mode only, so nothing
+    // of it acts while the screen is locked.
     disable() {
-        if (this._mediaKeysRetry)
-            GLib.source_remove(this._mediaKeysRetry);
-        this._mediaKeysRetry = 0;
         this._apps?.disable();
         this._apps = null;
         this._settings?.disconnectObject(this);
@@ -171,30 +208,22 @@ export default class BigTilingExtension extends Extension {
         return set;
     }
 
-    // A shortcut changed in the Center: give back, take again, and restart
-    // the media keys only if the static key they hold changed.
+    // A shortcut changed in the Center: give back, then take again.
     _resyncConflicts() {
-        const before = this._staticMediaKeys();
-        this._restoreConflicts(false);
-        this._releaseConflicts(false);
+        this._restoreConflicts();
+        this._releaseConflicts();
         this._syncEdgeTiling();
-        if (this._staticMediaKeys() !== before)
-            this._restartMediaKeys(() => this._bindCenter());
-    }
-
-    _staticMediaKeys() {
-        const settings = settingsFor(MEDIA_KEYS);
-        return settings?.settings_schema.has_key(STATIC_MEDIA_KEY)
-            ? settings.get_strv(STATIC_MEDIA_KEY).join('\n') : '';
     }
 
     _bindCenter() {
+        if (!this._settings)
+            return;
         Main.wm.removeKeybinding('toggle-center');
         Main.wm.addKeybinding('toggle-center', this._settings, Meta.KeyBindingFlags.NONE,
             Shell.ActionMode.NORMAL, () => this._toggleCenter());
     }
 
-    _releaseConflicts(restart = true) {
+    _releaseConflicts() {
         // Keys already released by a session that ended without disable()
         // stay released; only new ones are taken now.
         const saved = this._savedConflicts();
@@ -221,11 +250,9 @@ export default class BigTilingExtension extends Extension {
                     staticMediaKey = true;
             }
         }
-        // gsd-media-keys reads "-static" keys only when it starts, so it
-        // keeps the key grabbed until restarted. Restart it once, then take
-        // the key.
-        if (staticMediaKey && restart)
-            this._restartMediaKeys(() => this._bindCenter());
+        // gsd-media-keys keeps the key grabbed until restarted; take it then.
+        if (staticMediaKey)
+            mediaKeys.request(() => this._bindCenter());
     }
 
     _savedConflicts() {
@@ -237,7 +264,7 @@ export default class BigTilingExtension extends Extension {
         }
     }
 
-    _restoreConflicts(restart = true) {
+    _restoreConflicts() {
         let staticMediaKey = false;
         // Only keys this extension takes are given back: the stored text is
         // not trusted to name a schema or a key that exists.
@@ -260,8 +287,8 @@ export default class BigTilingExtension extends Extension {
                 staticMediaKey = true;
         }
         this._settings.set_string('saved-conflicts', '');
-        if (staticMediaKey && restart)
-            this._restartMediaKeys(null);
+        if (staticMediaKey)
+            mediaKeys.request(null);
     }
 
     // Takes GNOME's edge snapping while dragging into place is on. The
@@ -286,46 +313,6 @@ export default class BigTilingExtension extends Extension {
                 mutter.set_boolean(key, saved[EDGE_TILING]);
             delete saved[EDGE_TILING];
             this._settings.set_string('saved-conflicts', JSON.stringify(saved));
-        }
-    }
-
-    _restartMediaKeys(done, attempt = 0) {
-        if (!this._settings)
-            return;
-        // A newer restart replaces a pending retry.
-        if (this._mediaKeysRetry)
-            GLib.source_remove(this._mediaKeysRetry);
-        this._mediaKeysRetry = 0;
-        // At login gsd-media-keys may still be starting and refuse a
-        // restart; try again a few times.
-        const retry = () => {
-            if (attempt >= MEDIA_KEYS_TRIES || !this._settings)
-                return;
-            this._mediaKeysRetry = GLib.timeout_add(GLib.PRIORITY_DEFAULT, MEDIA_KEYS_RETRY_MS, () => {
-                this._mediaKeysRetry = 0;
-                this._restartMediaKeys(done, attempt + 1);
-                return GLib.SOURCE_REMOVE;
-            });
-        };
-        try {
-            const proc = Gio.Subprocess.new(
-                // The service refuses a manual restart (RefuseManualStart in
-                // gnome-settings-daemon 50); its target restarts it.
-                ['systemctl', '--user', 'restart', 'org.gnome.SettingsDaemon.MediaKeys.target'],
-                Gio.SubprocessFlags.STDOUT_SILENCE | Gio.SubprocessFlags.STDERR_SILENCE);
-            proc.wait_check_async(null, (p, res) => {
-                try {
-                    p.wait_check_finish(res);
-                } catch (e) {
-                    console.warn(`Big Tiling: media keys restart failed (attempt ${attempt + 1}): ${e.message}`);
-                    retry();
-                    return;
-                }
-                if (done && this._settings)
-                    done();
-            });
-        } catch (e) {
-            console.warn(`Big Tiling: could not restart media keys: ${e.message}`);
         }
     }
 
