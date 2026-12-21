@@ -438,6 +438,7 @@ class TilingPage(ExtensionPage):
         self._settings.bind("border-enabled", border, "active", Gio.SettingsBindFlags.DEFAULT)
         rows = [
             border,
+            self._accent_row(),
             self._color_row(),
             self._scale_row("border-width", tr("Border width"), 1, 6, 1, "{:.0f} px"),
             self._scale_row("glow-radius", tr("Glow"), 0, 48, 2, "{:.0f} px"),
@@ -532,6 +533,13 @@ class TilingPage(ExtensionPage):
         self._settings.bind("max-stack", row, "value", Gio.SettingsBindFlags.DEFAULT)
         return row
 
+    def _accent_row(self) -> Adw.SwitchRow:
+        row = Adw.SwitchRow(title=tr("Follow system accent color"))
+        self._settings.bind(
+            "border-follow-accent", row, "active", Gio.SettingsBindFlags.DEFAULT
+        )
+        return row
+
     def _color_row(self) -> Adw.ActionRow:
         row = Adw.ActionRow(title=tr("Color"))
         box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
@@ -556,6 +564,13 @@ class TilingPage(ExtensionPage):
         self._color_button.connect("notify::rgba", self._on_custom_color)
         box.append(self._color_button)
         row.add_suffix(box)
+        # The chosen color stays saved, for when the accent is no longer followed.
+        self._settings.bind(
+            "border-follow-accent",
+            box,
+            "sensitive",
+            Gio.SettingsBindFlags.GET | Gio.SettingsBindFlags.INVERT_BOOLEAN,
+        )
         self._settings.connect("changed::border-color", lambda *_a: self._sync_color())
         self._sync_color()
         return row

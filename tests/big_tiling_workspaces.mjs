@@ -1033,6 +1033,45 @@ scenario('disable cuts the wait for a window that was never drawn', () => {
     assert.equal(w.actor.handlers('first-frame'), 0);
 });
 
+scenario('the layout survives the off and on of a screen lock', () => {
+    const g = fakeGnome();
+    const ws = g.wm.add();
+    g.newManager().enable();
+    const wins = [g.open(ws), g.open(ws), g.open(ws)];
+    g.manager.toggle();
+    g.flush();
+    g.manager._states.get(ws).monitors.get(0).ratio = 0.7;
+    g.manager._relayout(ws);
+    g.flush();
+    const frames = () => wins.map(w => w.get_frame_rect());
+    const before = frames();
+    for (let i = 0; i < 3; i++) {
+        g.manager.disable({keepLayout: true});
+        assert.deepEqual(frames(), before, 'the windows stay where they are');
+        g.newManager().enable();
+        g.flush();
+    }
+    assert.deepEqual(frames(), before, 'same order and sizes after the lock');
+    assert.equal(g.manager._states.get(ws).monitors.get(0).ratio, 0.7);
+});
+
+scenario('a window closed during the lock leaves the kept layout', () => {
+    const g = fakeGnome();
+    const ws = g.wm.add();
+    g.newManager().enable();
+    const wins = [g.open(ws), g.open(ws), g.open(ws)];
+    g.manager.toggle();
+    g.flush();
+    g.manager.disable({keepLayout: true});
+    wins[1].close();
+    g.newManager().enable();
+    g.flush();
+    const m = g.manager._states.get(ws).monitors.get(0);
+    assert.deepEqual(new Set(m.order), new Set([wins[0], wins[2]]));
+    assert.equal(wins[1].handlers('unmanaging'), 0, 'nothing left on the closed window');
+    assert.equal(wins[0].handlers('unmanaging'), 1, 'watched once again');
+});
+
 let failed = 0;
 for (const [name, fn] of scenarios) {
     try {

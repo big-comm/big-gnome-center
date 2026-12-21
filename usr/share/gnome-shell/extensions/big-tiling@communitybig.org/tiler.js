@@ -32,6 +32,9 @@ const RETURN_MS = 1000;
 // switch turns the extension off and on) would record the tile as the
 // window's own frame. Kept here because it must outlive disable().
 const returning = new WeakMap();
+// The layouts set aside by disable() while the screen is locked
+// (Meta.Workspace -> state); the next enable() takes them up again.
+let parked = new Map();
 
 // The window's own frame: where it is, or where it was being sent back to.
 function ownFrame(w) {
@@ -106,22 +109,29 @@ export class TilingManager {
             'changed::default-mode', () => this._onDefaultModeChanged(),
             this);
         this._restoreModes();
+        // A layout kept for a workspace now gone, or no longer tiled, is let go.
+        parked = new Map();
     }
 
-    disable() {
+    // keepLayout: the Shell turns the extension off and on while locking the
+    // screen; the windows stay where they are and the arrangement (order,
+    // sizes, centered window) comes back with the next enable().
+    disable({keepLayout = false} = {}) {
         global.display.disconnectObject(this);
         global.workspace_manager.disconnectObject(this);
         this._settings.disconnectObject(this);
+        parked = keepLayout ? this._states : new Map();
         for (const [ws, st] of this._states) {
             this._disconnectWorkspace(ws);
-            // The windows go back to their own frames, without animation;
-            // the stored modes tile them again on enable().
+            // Otherwise the windows go back to their own frames, without
+            // animation; the stored modes tile them again on enable().
             for (const [w, r] of st.saved) {
                 this._disconnectWindow(w);
-                this._giveBack(w, r, () => w.move_resize_frame(false, r.x, r.y, r.width, r.height));
+                if (!keepLayout)
+                    this._giveBack(w, r, () => w.move_resize_frame(false, r.x, r.y, r.width, r.height));
             }
         }
-        this._states.clear();
+        this._states = new Map();
         this._pending.clear();
         for (const actor of this._firstFrames)
             actor.disconnectObject(this);
@@ -298,10 +308,14 @@ export class TilingManager {
     // ---- state ----------------------------------------------------------
 
     _tile(ws) {
+        const kept = parked.get(ws);
+        parked.delete(ws);
         const st = {monitors: new Map(), saved: new Map()};
         this._states.set(ws, st);
         // A window brought from another workspace joins the layout too.
         ws.connectObject('window-added', (_ws, w) => this._onWindowAdded(ws, w), this);
+        if (kept)
+            this._resume(ws, st, kept);
         const wins = global.display.sort_windows_by_stacking(
             ws.list_windows().filter(isTileable)).reverse();
         const focus = global.display.focus_window;
@@ -314,6 +328,27 @@ export class TilingManager {
             this._track(st, w, null);
         }
         this._relayout(ws);
+    }
+
+    // Takes up a layout set aside by disable({keepLayout}), without the
+    // windows that left it meanwhile; the new ones join it after.
+    _resume(ws, st, kept) {
+        for (const [mon, m] of kept.monitors) {
+            const order = m.order.filter(w => w.get_workspace() === ws &&
+                w.get_monitor() === mon && isTileable(w));
+            if (!order.length)
+                continue;
+            // When a window left, the sizes no longer match the windows.
+            st.monitors.set(mon, order.length === m.order.length ? m : {
+                ...this._newMonitor(),
+                order,
+                centered: order.includes(m.centered) ? m.centered : null,
+            });
+            for (const w of order) {
+                st.saved.set(w, kept.saved.get(w) ?? ownFrame(w));
+                this._watch(st, w);
+            }
+        }
     }
 
     _release(ws) {
@@ -358,6 +393,10 @@ export class TilingManager {
             m.order.push(w);
         if (!st.saved.has(w))
             st.saved.set(w, ownFrame(w));
+        this._watch(st, w);
+    }
+
+    _watch(st, w) {
         this._keeper?.arranged(w, st.saved.get(w));
         // Mutter clears a closing window's workspace and says so
         // (workspace-changed) before "unmanaged": let go of it at "unmanaging".
@@ -717,8 +756,10 @@ export class TilingManager {
         for (let i = 0; i < wm.get_n_workspaces(); i++)
             alive.add(wm.get_workspace_by_index(i));
         for (const ws of [...this._states.keys()]) {
-            if (!alive.has(ws))
+            if (!alive.has(ws)) {
+                this._disconnectWorkspace(ws);
                 this._states.delete(ws);
+            }
         }
     }
 

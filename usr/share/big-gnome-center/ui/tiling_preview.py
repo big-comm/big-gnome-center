@@ -16,7 +16,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Gdk", "4.0")
 from gi.repository import Gdk, Gio, Gtk
 
-from constants import tr
+from constants import ACCENT_COLORS, tr
 from ui.widgets import _rounded_rect
 
 Rect = Tuple[float, float, float, float]
@@ -107,6 +107,14 @@ def neighbor(rects: List[Rect], index: int, direction: str) -> int:
     return best
 
 
+def border_color(settings: Gio.Settings, interface: Gio.Settings) -> str:
+    """The ring's color: the one chosen here, or the system accent."""
+    if not settings.get_boolean("border-follow-accent"):
+        return settings.get_string("border-color")
+    accent = interface.get_value("accent-color").get_string()
+    return ACCENT_COLORS.get(accent, ACCENT_COLORS["blue"])
+
+
 def _hex_to_rgb(value: str) -> Tuple[float, float, float]:
     rgba = Gdk.RGBA()
     if not rgba.parse(value or ""):
@@ -129,6 +137,7 @@ _DRAWN_KEYS = frozenset(
         "animate",
         "border-color",
         "border-enabled",
+        "border-follow-accent",
         "border-width",
         "glow-radius",
     }
@@ -141,6 +150,8 @@ class TilingPreview(Gtk.DrawingArea):
     def __init__(self, settings: Gio.Settings) -> None:
         super().__init__()
         self._settings = settings
+        self._interface = Gio.Settings.new("org.gnome.desktop.interface")
+        self._interface.connect("changed::accent-color", lambda *_a: self.queue_draw())
         self.set_content_height(300)
         self.set_hexpand(True)
         self.set_focusable(True)
@@ -351,7 +362,7 @@ class TilingPreview(Gtk.DrawingArea):
             self._draw_window(cr, wid, wid == focused and self.tiled, scale)
         cr.restore()
         if self.has_focus():
-            cr.set_source_rgba(*_hex_to_rgb(self._settings.get_string("border-color")), 0.9)
+            cr.set_source_rgba(*_hex_to_rgb(border_color(self._settings, self._interface)), 0.9)
             cr.set_line_width(2)
             _rounded_rect(cr, ox + 1, oy + 1, SCREEN_W * scale - 2, SCREEN_H * scale - 2, 10)
             cr.stroke()
@@ -382,7 +393,7 @@ class TilingPreview(Gtk.DrawingArea):
     def _draw_window(self, cr, wid: str, focused: bool, scale: float) -> None:
         x, y, w, h = self._current[wid]
         radius = 14.0
-        color = _hex_to_rgb(self._settings.get_string("border-color"))
+        color = _hex_to_rgb(border_color(self._settings, self._interface))
         border_on = self._settings.get_boolean("border-enabled")
         if focused and border_on:
             glow = self._settings.get_int("glow-radius")
