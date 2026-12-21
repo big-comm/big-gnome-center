@@ -6,9 +6,16 @@ const root = new URL('../usr/share/gnome-shell/extensions/big-tiling@communitybi
 const {MediaKeysRestart} = await import(new URL('mediaKeys.js', root));
 
 // A daemon that holds `key`, timers run by hand, restarts answered by hand.
+// `down` is the daemon found failed; a restart answered true brings it up
+// unless `refuses` is set, which is systemd's start limit.
 function fakeHost(key) {
-    const host = {key, timers: new Map(), pending: [], restarts: 0, nextId: 1};
+    const host = {key, timers: new Map(), pending: [], restarts: 0, probes: 0, nextId: 1,
+        down: false, refuses: false};
     host.read = () => host.key;
+    host.failed = done => {
+        host.probes++;
+        done(host.down);
+    };
     host.restart = done => {
         host.restarts++;
         host.pending.push(done);
@@ -23,7 +30,10 @@ function fakeHost(key) {
         host.timers.clear();
         fired.forEach(fn => fn());
     };
-    host.answer = ok => host.pending.shift()(ok);
+    host.answer = ok => {
+        host.down = !ok || host.refuses;
+        host.pending.shift()(ok);
+    };
     return host;
 }
 
@@ -45,6 +55,39 @@ scenario('a lock that turns the extension off and on restarts nothing', () => {
     assert.equal(host.timers.size, 1);
     host.fire();
     assert.equal(host.restarts, 0);
+    assert.equal(host.probes, 1);
+    assert.equal(bound, 0);
+});
+
+scenario('a daemon found failed comes back though the key did not change', () => {
+    const host = fakeHost('taken');
+    const keys = new MediaKeysRestart(host);
+    let bound = 0;
+    keys.observe();
+    host.down = true;
+    keys.request(() => bound++);
+    host.fire();
+    assert.equal(host.restarts, 1);
+    host.answer(true);
+    assert.equal(host.down, false);
+    assert.equal(bound, 1);
+});
+
+scenario('a target that restarts while the daemon stays failed is tried again', () => {
+    const host = fakeHost('a');
+    const keys = new MediaKeysRestart(host);
+    let bound = 0;
+    keys.observe();
+    host.key = 'b';
+    host.refuses = true;
+    keys.request(() => bound++);
+    host.fire();
+    host.answer(true);
+    assert.equal(bound, 0);
+    host.refuses = false;
+    host.fire();
+    assert.equal(host.restarts, 2);
+    host.answer(true);
     assert.equal(bound, 1);
 });
 
@@ -64,7 +107,7 @@ scenario('turning the extension on restarts once, then binds', () => {
     keys.request(() => bound++);
     host.fire();
     assert.equal(host.restarts, 1);
-    assert.equal(bound, 2);
+    assert.equal(bound, 1);
 });
 
 scenario('turning it off restarts once and binds nothing', () => {
@@ -99,6 +142,21 @@ scenario('a change during a restart runs one more, never two at once', () => {
     host.answer(true);
     host.fire();
     assert.equal(host.restarts, 2);
+});
+
+scenario('a request that lands during the restart still binds after it', () => {
+    const host = fakeHost('given back');
+    const keys = new MediaKeysRestart(host);
+    let bound = 0;
+    keys.observe();
+    host.key = 'taken';
+    keys.request(() => bound++);
+    host.fire();
+    keys.request(() => bound++);
+    host.fire();
+    host.answer(true);
+    assert.equal(host.restarts, 1);
+    assert.equal(bound, 1);
 });
 
 scenario('a refused restart is tried again a bounded number of times', () => {

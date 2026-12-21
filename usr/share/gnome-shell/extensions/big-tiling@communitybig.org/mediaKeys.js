@@ -5,7 +5,8 @@
 // time one enabled before it is turned off, which a lock does once for every
 // extension that does not run on the lock screen. Requests are gathered here
 // and one restart runs only when the shortcut ends up different from the one
-// the daemon holds, so a burst cannot reach systemd's start limit.
+// the daemon holds, or the daemon is found failed, so a burst cannot reach
+// systemd's start limit and a daemon stopped by it comes back.
 
 const SETTLE_MS = 500;
 // gsd-media-keys may still be starting at login and refuse a restart.
@@ -17,6 +18,7 @@ export class MediaKeysRestart {
      * @param {object} host
      * @param {() => string} host.read the shortcut as it is set now
      * @param {(done: (ok: boolean) => void) => void} host.restart
+     * @param {(done: (failed: boolean) => void) => void} host.failed
      * @param {(ms: number, fn: () => void) => number} host.later
      * @param {(id: number) => void} host.cancel
      */
@@ -28,6 +30,7 @@ export class MediaKeysRestart {
         this._again = false;
         this._retries = 0;
         this._restarted = null;
+        this._tookEffect = false;
     }
 
     /** Before the extension changes the shortcut: what the daemon holds. */
@@ -35,7 +38,7 @@ export class MediaKeysRestart {
         this._held ??= this._host.read();
     }
 
-    /** The newest request decides what runs once the daemon has the shortcut. */
+    /** The newest request decides what runs after a restart gave the daemon the shortcut. */
     request(restarted) {
         this._restarted = restarted;
         this._retries = 0;
@@ -55,24 +58,37 @@ export class MediaKeysRestart {
     }
 
     _run() {
-        const wanted = this._host.read();
-        if (wanted === this._held) {
-            this._restarted?.();
-            return;
-        }
         this._running = true;
-        this._host.restart(ok => {
-            this._running = false;
-            if (ok)
+        const wanted = this._host.read();
+        if (wanted !== this._held)
+            this._restart(wanted);
+        else
+            this._host.failed(failed => failed ? this._restart(wanted) : this._settle(true));
+    }
+
+    _restart(wanted) {
+        // The target can restart while the daemon it wants fails to start.
+        this._host.restart(started => this._host.failed(failed => {
+            const ok = started && !failed;
+            if (ok) {
                 this._held = wanted;
-            if (this._again) {
-                this._again = false;
-                this._run();
-            } else if (ok) {
-                this._restarted?.();
-            } else if (!this._timer && this._retries++ < RETRIES) {
-                this._schedule(RETRY_MS);
+                this._tookEffect = true;
             }
-        });
+            this._settle(ok);
+        }));
+    }
+
+    _settle(ok) {
+        this._running = false;
+        if (this._again) {
+            this._again = false;
+            this._run();
+        } else if (!ok) {
+            if (!this._timer && this._retries++ < RETRIES)
+                this._schedule(RETRY_MS);
+        } else if (this._tookEffect) {
+            this._tookEffect = false;
+            this._restarted?.();
+        }
     }
 }
