@@ -95,7 +95,11 @@ const mediaKeys = new MediaKeysRestart({
     },
     // A service that reached its start limit refuses every start until reset.
     restart: done => systemctl(['reset-failed', MEDIA_KEYS_SERVICE],
-        () => systemctl(['restart', MEDIA_KEYS_TARGET], done)),
+        () => systemctl(['restart', MEDIA_KEYS_TARGET], ok => {
+            if (!ok)
+                console.warn('Big Tiling: the media keys did not restart');
+            done(ok);
+        })),
     failed: done => systemctl(['is-failed', '--quiet', MEDIA_KEYS_SERVICE], done),
     later: (ms, fn) => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
         fn();
@@ -214,7 +218,7 @@ export default class BigTilingExtension extends Extension {
         this._restoreConflicts();
         this._releaseConflicts();
         this._syncEdgeTiling();
-        mediaKeys.request(() => this._bindCenter());
+        mediaKeys.recover(() => this._bindCenter());
     }
 
     _bindCenter() {

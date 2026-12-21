@@ -52,11 +52,41 @@ scenario('a lock that turns the extension off and on restarts nothing', () => {
         host.key = 'taken';
         keys.request(() => bound++);
     }
-    assert.equal(host.timers.size, 1);
-    host.fire();
+    assert.equal(host.timers.size, 0);
     assert.equal(host.restarts, 0);
-    assert.equal(host.probes, 1);
+    assert.equal(host.probes, 0);
     assert.equal(bound, 0);
+});
+
+scenario('a shortcut changed in the Center probes a healthy daemon and leaves it', () => {
+    const host = fakeHost('taken');
+    const keys = new MediaKeysRestart(host);
+    keys.observe();
+    keys.recover(null);
+    host.fire();
+    assert.equal(host.probes, 1);
+    assert.equal(host.restarts, 0);
+    // Recovery is over: the next lock costs nothing again.
+    keys.request(null);
+    assert.equal(host.timers.size, 0);
+});
+
+scenario('turning on while the restart of turning off still runs binds once, at the end', () => {
+    const host = fakeHost('taken');
+    const keys = new MediaKeysRestart(host);
+    let bound = 0;
+    keys.observe();
+    host.key = 'given back';
+    keys.request(null);
+    host.fire();
+    host.key = 'taken';
+    keys.request(() => bound++);
+    host.answer(true);
+    assert.equal(bound, 0);
+    host.fire();
+    assert.equal(host.restarts, 2);
+    host.answer(true);
+    assert.equal(bound, 1);
 });
 
 scenario('a daemon found failed comes back though the key did not change', () => {
@@ -65,7 +95,7 @@ scenario('a daemon found failed comes back though the key did not change', () =>
     let bound = 0;
     keys.observe();
     host.down = true;
-    keys.request(() => bound++);
+    keys.recover(() => bound++);
     host.fire();
     assert.equal(host.restarts, 1);
     host.answer(true);

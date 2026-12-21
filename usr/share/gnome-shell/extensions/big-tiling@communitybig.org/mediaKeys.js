@@ -5,8 +5,9 @@
 // time one enabled before it is turned off, which a lock does once for every
 // extension that does not run on the lock screen. Requests are gathered here
 // and one restart runs only when the shortcut ends up different from the one
-// the daemon holds, or the daemon is found failed, so a burst cannot reach
-// systemd's start limit and a daemon stopped by it comes back.
+// the daemon holds, so a burst cannot reach systemd's start limit and a lock
+// costs nothing. A shortcut changed in the Center also brings back a daemon
+// found failed.
 
 const SETTLE_MS = 500;
 // gsd-media-keys may still be starting at login and refuse a restart.
@@ -31,6 +32,7 @@ export class MediaKeysRestart {
         this._retries = 0;
         this._restarted = null;
         this._tookEffect = false;
+        this._recovering = false;
     }
 
     /** Before the extension changes the shortcut: what the daemon holds. */
@@ -42,7 +44,18 @@ export class MediaKeysRestart {
     request(restarted) {
         this._restarted = restarted;
         this._retries = 0;
-        this._schedule(SETTLE_MS);
+        if (this._running || this._recovering || this._host.read() !== this._held) {
+            this._schedule(SETTLE_MS);
+        } else if (this._timer) {
+            this._host.cancel(this._timer);
+            this._timer = 0;
+        }
+    }
+
+    /** As request(), and a daemon found failed is restarted too. */
+    recover(restarted) {
+        this._recovering = true;
+        this.request(restarted);
     }
 
     _schedule(ms) {
@@ -62,8 +75,10 @@ export class MediaKeysRestart {
         const wanted = this._host.read();
         if (wanted !== this._held)
             this._restart(wanted);
-        else
+        else if (this._recovering)
             this._host.failed(failed => failed ? this._restart(wanted) : this._settle(true));
+        else
+            this._settle(true);
     }
 
     _restart(wanted) {
@@ -84,11 +99,19 @@ export class MediaKeysRestart {
             this._again = false;
             this._run();
         } else if (!ok) {
-            if (!this._timer && this._retries++ < RETRIES)
+            if (this._timer)
+                return;
+            if (this._retries++ < RETRIES)
                 this._schedule(RETRY_MS);
-        } else if (this._tookEffect) {
-            this._tookEffect = false;
-            this._restarted?.();
+            else
+                this._recovering = false;
+        } else {
+            this._recovering = false;
+            // A request still waiting to settle may undo this restart.
+            if (this._tookEffect && !this._timer) {
+                this._tookEffect = false;
+                this._restarted?.();
+            }
         }
     }
 }
