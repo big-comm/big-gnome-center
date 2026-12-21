@@ -13,6 +13,7 @@ pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="node is re
 
 SCRIPTS = (
     "big_tiling_layout.mjs",
+    "big_tiling_media_keys.mjs",
     "big_tiling_shortcuts.mjs",
     "big_tiling_snap.mjs",
     "big_tiling_workspaces.mjs",
