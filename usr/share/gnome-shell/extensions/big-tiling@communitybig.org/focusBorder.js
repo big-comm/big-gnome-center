@@ -9,6 +9,7 @@ import GLib from 'gi://GLib';
 import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {borderColor, unwatchAccent, watchAccent} from './accent.js';
 import {GlowEffect} from './glowEffect.js';
 import {parseColor} from './util.js';
 
@@ -39,6 +40,7 @@ export class FocusBorder {
         global.window_group.add_child(this._widget);
 
         this._settings.connectObject('changed', () => this.update(), this);
+        watchAccent(() => this.update(), this);
         global.display.connectObject(
             'notify::focus-window', () => this.update(),
             'restacked', () => this._sync(),
@@ -52,6 +54,7 @@ export class FocusBorder {
 
     disable() {
         this._settings.disconnectObject(this);
+        unwatchAccent(this);
         global.display.disconnectObject(this);
         global.workspace_manager.disconnectObject(this);
         Main.overview.disconnectObject(this);
@@ -150,7 +153,7 @@ export class FocusBorder {
         this._widget.set_size(width, height);
         this._effect.setParams({
             width, height, pad, radius: RADIUS, border, glow,
-            rgb: parseColor(this._settings.get_string('border-color')).map(c => c / 255),
+            rgb: parseColor(borderColor(this._settings)).map(c => c / 255),
             strength: 1,
         });
         global.window_group.set_child_above_sibling(this._widget, actor);

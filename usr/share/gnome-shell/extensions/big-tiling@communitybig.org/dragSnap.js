@@ -12,6 +12,7 @@ import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';
 import St from 'gi://St';
 
+import {borderColor, unwatchAccent, watchAccent} from './accent.js';
 import {freeZone} from './dropZones.js';
 import {isTileable} from './tiler.js';
 import {isMaximized, rectOf, clampInto, moveKind, rgba} from './util.js';
@@ -43,12 +44,17 @@ export class DragSnap {
             'grab-op-begin', (_d, w, op) => this._begin(w, op),
             'grab-op-end', (_d, w) => this._end(w),
             this);
-        this._settings.connectObject('changed::border-color', () => this._style(), this);
+        this._settings.connectObject(
+            'changed::border-color', () => this._style(),
+            'changed::border-follow-accent', () => this._style(),
+            this);
+        watchAccent(() => this._style(), this);
     }
 
     disable() {
         global.display.disconnectObject(this);
         this._settings.disconnectObject(this);
+        unwatchAccent(this);
         this._stopFollowing();
         this._preview?.destroy();
         this._preview = null;
@@ -203,7 +209,7 @@ export class DragSnap {
     _style() {
         if (!this._preview)
             return;
-        const color = this._settings.get_string('border-color');
+        const color = borderColor(this._settings);
         this._preview.set_style(
             `background-color: ${rgba(color, 0.16)};` +
             `border: 2px solid ${rgba(color, 0.9)};` +

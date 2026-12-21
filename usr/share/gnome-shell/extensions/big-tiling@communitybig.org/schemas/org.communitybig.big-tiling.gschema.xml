@@ -93,6 +93,10 @@
       <default>'#A884FF'</default>
       <summary>Border and glow color</summary>
     </key>
+    <key name="border-follow-accent" type="b">
+      <default>false</default>
+      <summary>Use the system accent color instead of border-color</summary>
+    </key>
     <key name="border-width" type="i">
       <range min="1" max="8"/>
       <default>2</default>
