@@ -49,12 +49,7 @@ class LayoutsPage(Gtk.Box):
         self._toast = toast_cb
         self._prefs = Settings()
         self._active_layout: Optional[str] = self._prefs.get("active_layout")
-        pending = self._prefs.get("pending_layout")
-        if pending and HelperClient.active_runtime_layout() == pending:
-            if self._prefs.set("active_layout", pending):
-                self._active_layout = pending
-                self._prefs.delete("pending_layout")
-                self._prefs.set("last_apply_ok", True)
+        pending = self._reconcile_active_layout()
 
         self._build()
         if self._prefs.get("pending_layout"):
@@ -63,6 +58,26 @@ class LayoutsPage(Gtk.Box):
             else:
                 hint = tr("Applies at the next login")
             self._set_status(f"{pending} — {hint}", "dim-label")
+
+    def _reconcile_active_layout(self) -> Optional[str]:
+        """Follow the layout the Shell runs; return the one still pending."""
+        pending = self._prefs.get("pending_layout")
+        running = HelperClient.active_runtime_layout()
+        if pending:
+            if running == pending and self._prefs.set("active_layout", pending):
+                self._active_layout = pending
+                self._prefs.delete("pending_layout")
+                self._prefs.set("last_apply_ok", True)
+        elif (
+            running != self._active_layout
+            and self._prefs.get("last_apply_ok") is not False
+            and any(running == name for name, *_rest in LAYOUTS)
+        ):
+            # Settings written outside the application (an installer, a
+            # restored home) carry the layout the Shell runs, not this record.
+            if self._prefs.set("active_layout", running):
+                self._active_layout = running
+        return pending
 
     def _build(self) -> None:
         # Label de status (aplicando/aplicado/erro). Comeca vazio e invisivel —
