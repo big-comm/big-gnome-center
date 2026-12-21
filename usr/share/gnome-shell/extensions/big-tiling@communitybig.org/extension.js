@@ -166,7 +166,7 @@ export default class BigTilingExtension extends Extension {
         this._restoreConflicts();
         this._drag?.disable();
         this._border?.disable();
-        this._manager?.disable();
+        this._manager?.disable({keepLayout: Main.sessionMode.isLocked});
         this._keeper?.disable();
         this._animator?.disable();
         this._drag = null;
