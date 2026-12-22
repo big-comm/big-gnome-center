@@ -6,8 +6,14 @@ export function containsApp(folder, app) {
         (folder.apps.includes(app.id) || app.categories.some(c => folder.categories.includes(c)));
 }
 
+// Listed apps lead in their listed order, as in the Shell overview's
+// FolderView; the rest keep the caller's order.
 export function folderMembers(folder, apps) {
-    return apps.filter(app => containsApp(folder, app));
+    const rank = app => {
+        const index = folder.apps.indexOf(app.id);
+        return index === -1 ? folder.apps.length : index;
+    };
+    return apps.filter(app => containsApp(folder, app)).sort((a, b) => rank(a) - rank(b));
 }
 
 export function validFolderId(id) {

@@ -36,6 +36,10 @@ const excluded = folder('excluded', {apps: ['a.desktop'], categories: ['Utility'
 assert.deepEqual(folderMembers(excluded, apps).map(a => a.id), ['b.desktop']);
 assert.deepEqual(editFolders([excluded], apps, {type: 'move', folder: 'excluded', apps: ['a.desktop']})[0].excluded, []);
 
+const lead = folder('lead', {apps: ['c.desktop', 'b.desktop'], categories: ['Utility']});
+assert.deepEqual(folderMembers(lead, apps).map(a => a.id), ['c.desktop', 'b.desktop', 'a.desktop'],
+    'Listed apps lead in their own order, as in the Shell overview');
+
 const hidden = folder('hidden', {apps: ['uninstalled.desktop', 'a.desktop']});
 assert.deepEqual(editFolders([hidden], apps, {type: 'ungroup', apps: ['a.desktop']})[0].apps, ['uninstalled.desktop']);
 assert.equal(folderMembers(hidden, []).length, 0);
