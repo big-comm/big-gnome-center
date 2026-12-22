@@ -516,7 +516,7 @@ msgstr "Ostali vizualni efekti"
 #: usr/share/big-gnome-center/ui/page_effects.py:114
 #: usr/share/big-gnome-center/ui/page_extensions.py:304
 msgid "System extension"
-msgstr "Sistemска ekstenzija"
+msgstr "Sistemsko proširenje"
 
 #: usr/share/big-gnome-center/ui/page_effects.py:131
 #, python-brace-format
@@ -642,7 +642,7 @@ msgstr "Uklanjanje nije uspjelo"
 
 #: usr/share/big-gnome-center/ui/page_extensions.py:31
 msgid "Captures, annotates and records the screen."
-msgstr "Snimа, označava i zapisuje zaslon."
+msgstr "Snima, označava i zapisuje zaslon."
 
 #: usr/share/big-gnome-center/ui/page_extensions.py:45
 msgid "Shows application tray icons in the system panel."
