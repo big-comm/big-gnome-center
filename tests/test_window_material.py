@@ -215,13 +215,9 @@ def test_embedded_dialogs_restore_background_palette():
     assert "backdrop-filter:" not in dialog
 
 
-@pytest.mark.parametrize("window", ["window.ashyterm-window", "window.bgc-bigcam"])
-def test_own_palette_windows_turn_opaque_in_fullscreen(window):
-    selector = f"{window}.fullscreen"
-    assert selector not in material.render_css(37).decode()
-    rule = material.render_css(37, True).decode().split(selector, 1)[1].split("}", 1)[0]
-    assert "background-color: @window_bg_color;" in rule
-    assert "backdrop-filter: none;" in rule
+@pytest.mark.parametrize("window", ["ashyterm-window", "bgc-bigcam"])
+def test_own_palette_windows_keep_their_glass_in_fullscreen(window):
+    assert f"{window}.fullscreen" not in material.render_css(37, True).decode()
 
 
 def test_fullscreen_windows_turn_opaque_only_when_asked():

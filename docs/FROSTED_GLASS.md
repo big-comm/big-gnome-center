@@ -69,9 +69,8 @@ specificity, so these windows are excluded by name:
 - `.dialog`, `.messagedialog`: dialog windows stay opaque like embedded dialogs.
 - `#desktopwindow`, `#testwindow`, `#errorstate`, `.ding-widget-window`: the
   desktop icons (DING) windows keep showing the wallpaper.
-- `.ashyterm-window`, `.bgc-bigcam`: blur only, none of it in an opaque
-  fullscreen, preserving their palette and
-  camera opacity.
+- `.ashyterm-window`, `.bgc-bigcam`: blur only, preserving their palette and
+  camera opacity, in fullscreen too.
 - `.chromium`: Chromium browsers (Brave, Chrome) in GTK theme mode read colors
   through a `window.background.chromium` node to paint their own frame. They
   never request blur, so a transparent color left the tab strip clear.
@@ -333,7 +332,7 @@ The bundled extension is GPL-3.0-or-later.
 | `blur-mode` | enum | `automatic`, `dynamic`, or `static` |
 | `application-exclusions` | string array | Legacy; unused by native window tuning |
 | `maximized-behavior` | enum | Legacy; unused by native window tuning |
-| `fullscreen-behavior` | enum | `keep` leaves glass GTK 4 windows translucent in fullscreen; `opaque` and `disable` (default) give them GTK's opaque colors, and with those no blur |
+| `fullscreen-behavior` | enum | `keep` leaves glass GTK 4 windows translucent in fullscreen; `opaque` and `disable` (default) give them GTK's opaque colors, and with those no blur; Ashyterm and BigCam always keep their own |
 | `power-save-behavior` | enum | Blur on battery or power saver: `keep` (dynamic), `static`, or `disable` (none) |
 
 Automatic selects dynamic blur so panel, dock, and popup materials sample the
@@ -425,7 +424,7 @@ Manual matrix:
 
 1. Toggle every target independently.
 2. Compare a native blur client with opaque GTK/Qt clients; resize and maximize.
-3. Confirm glass GTK 4 windows turn opaque in fullscreen, unless
+3. Confirm glass GTK 4 windows except Ashyterm and BigCam turn opaque in fullscreen, unless
    `fullscreen-behavior` is `keep`, and turn translucent again on leaving it.
 4. Open Quick Settings, Calendar and notifications, the power/restart dialog,
    and Community Menu in each applicable layout.

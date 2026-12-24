@@ -57,15 +57,7 @@ def render_opaque(selectors: str) -> str:
 def render_css(opacity: int, opaque_fullscreen: bool = False) -> bytes:
     """Tint backgrounds only; keep foreground and widget states untouched."""
     alpha = (60 + max(0, min(100, opacity)) * 0.4) / 100
-    fullscreen = palette_fullscreen = ""
-    if opaque_fullscreen:
-        fullscreen = render_opaque(f"{SELECTORS}.fullscreen")
-        palette_fullscreen = """    window.ashyterm-window.fullscreen,
-    window.bgc-bigcam.fullscreen {
-        background-color: @window_bg_color;
-        backdrop-filter: none;
-    }
-"""
+    fullscreen = render_opaque(f"{SELECTORS}.fullscreen") if opaque_fullscreen else ""
     return (
         OWNER
         + f"""@media (prefers-contrast: no-preference) {{
@@ -124,7 +116,7 @@ def render_css(opacity: int, opaque_fullscreen: bool = False) -> bytes:
     window.bgc-bigcam {{
         backdrop-filter: blur(30px);
     }}
-{palette_fullscreen}}}
+}}
 """.encode()
     )
 
