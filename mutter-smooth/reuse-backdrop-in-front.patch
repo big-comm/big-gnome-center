@@ -1,0 +1,328 @@
+From: Tales A. Mendonça
+Subject: Reuse the blurred backdrop when only something in front redraws
+
+Goes on top of merge requests 5545 and 5511.
+
+5545 reuses the blur of a window only when the window itself is all that
+redraws. What is painted above the window cannot change what is behind it
+either, so a video or a game in front of a glass window reuses it too.
+
+What an opaque window in front covers is not painted, so the stored blur is
+wrong there. It is computed again when the covered area changes.
+
+The blur right next to such a window still takes in what is behind it, so that
+strip is painted. Without it, old content shows through at the edge.
+
+Offscreen buffers for the wallpaper, mipmaps and blur also stop reserving a
+depth and stencil buffer that flat drawing never uses.
+
+diff --git a/clutter/clutter/clutter-blur.c b/clutter/clutter/clutter-blur.c
+index c1500d9..90032dd 100644
+--- a/clutter/clutter/clutter-blur.c
++++ b/clutter/clutter/clutter-blur.c
+@@ -246,7 +246,7 @@ create_fbo (ClutterBlur *blur,
+     return FALSE;
+ 
+   pass->framebuffer =
+-    COGL_FRAMEBUFFER (cogl_offscreen_new_with_texture (pass->texture));
++    COGL_FRAMEBUFFER (cogl_offscreen_new_color_only (pass->texture));
+   if (!pass->framebuffer)
+     {
+       g_warning ("%s: Unable to create an Offscreen buffer", G_STRLOC);
+diff --git a/clutter/clutter/clutter-paint-nodes.c b/clutter/clutter/clutter-paint-nodes.c
+index 675f59c..cda9c54 100644
+--- a/clutter/clutter/clutter-paint-nodes.c
++++ b/clutter/clutter/clutter-paint-nodes.c
+@@ -1458,7 +1458,7 @@ create_blur_capture_render_objects (ClutterBlurCache *cache,
+ 
+   texture = cogl_texture_2d_new_with_size (cogl_context, width, height);
+ 
+-  offscreen = cogl_offscreen_new_with_texture (texture);
++  offscreen = cogl_offscreen_new_color_only (texture);
+   if (!cogl_framebuffer_allocate (COGL_FRAMEBUFFER (offscreen), &error))
+     {
+       g_warning ("Unable to allocate blur capture offscreen: %s",
+diff --git a/cogl/cogl/cogl-offscreen.c b/cogl/cogl/cogl-offscreen.c
+index 8f42a5c..454ca38 100644
+--- a/cogl/cogl/cogl-offscreen.c
++++ b/cogl/cogl/cogl-offscreen.c
+@@ -85,6 +85,14 @@ cogl_offscreen_new_with_texture (CoglTexture *texture)
+   return _cogl_offscreen_new_with_texture_full (texture, 0, 0);
+ }
+ 
++CoglOffscreen *
++cogl_offscreen_new_color_only (CoglTexture *texture)
++{
++  return _cogl_offscreen_new_with_texture_full (texture,
++                                                COGL_OFFSCREEN_DISABLE_DEPTH_AND_STENCIL,
++                                                0);
++}
++
+ CoglTexture *
+ cogl_offscreen_get_texture (CoglOffscreen *offscreen)
+ {
+diff --git a/cogl/cogl/cogl-offscreen.h b/cogl/cogl/cogl-offscreen.h
+index 98d56f1..1a69b03 100644
+--- a/cogl/cogl/cogl-offscreen.h
++++ b/cogl/cogl/cogl-offscreen.h
+@@ -90,6 +90,20 @@ G_DECLARE_FINAL_TYPE (CoglOffscreen, cogl_offscreen,
+ COGL_EXPORT CoglOffscreen *
+ cogl_offscreen_new_with_texture (CoglTexture *texture);
+ 
++/**
++ * cogl_offscreen_new_color_only:
++ * @texture: A #CoglTexture pointer
++ *
++ * Like cogl_offscreen_new_with_texture(), without the depth and stencil buffers.
++ * Only for flat drawing: depth testing has no effect, and clips other than
++ * rectangles aligned with the framebuffer do not work.
++ *
++ * Return value: (transfer full): a newly instantiated #CoglOffscreen
++ *   framebuffer.
++ */
++COGL_EXPORT CoglOffscreen *
++cogl_offscreen_new_color_only (CoglTexture *texture);
++
+ COGL_EXPORT CoglOffscreen *
+ cogl_offscreen_new_from_formats (CoglContext      *context,
+                                  CoglPixelFormat  *formats,
+diff --git a/src/compositor/meta-background-effect.c b/src/compositor/meta-background-effect.c
+index 8e8c846..515b02a 100644
+--- a/src/compositor/meta-background-effect.c
++++ b/src/compositor/meta-background-effect.c
+@@ -32,6 +32,7 @@ struct _MetaBackgroundBlur
+   MtkRegion *blur_region;
+   MtkRegion *visible_region;
+   MtkRegion *cull_region;
++  MtkRegion *unobscured_region;
+   float radius;
+   ClutterBlurCache *cache;
+   graphene_matrix_t actor_to_stage;
+@@ -195,13 +196,49 @@ get_effect_region (MetaBackgroundBlur *blur,
+   return blur->blur_region;
+ }
+ 
++/* Whether @other is painted after @actor, so that nothing it draws can be part
++ * of what @actor has behind it. */
++static gboolean
++is_painted_above (ClutterActor *other,
++                  ClutterActor *actor)
++{
++  ClutterActor *ancestor = clutter_actor_get_parent (other);
++  ClutterActor *sibling;
++  ClutterActor *branch;
++
++  while (ancestor && !clutter_actor_contains (ancestor, actor))
++    {
++      other = ancestor;
++      ancestor = clutter_actor_get_parent (other);
++    }
++
++  if (!ancestor || ancestor == actor)
++    return FALSE;
++
++  branch = actor;
++  while (clutter_actor_get_parent (branch) != ancestor)
++    branch = clutter_actor_get_parent (branch);
++
++  for (sibling = clutter_actor_get_next_sibling (branch);
++       sibling;
++       sibling = clutter_actor_get_next_sibling (sibling))
++    {
++      if (sibling == other)
++        return TRUE;
++    }
++
++  return FALSE;
++}
++
+ static gboolean
+ can_reuse_backdrop (MetaBackgroundBlur      *blur,
+                     ClutterStageView        *view,
+                     ClutterActor            *redraw_actor,
+                     const graphene_matrix_t *actor_to_stage)
+ {
+-  return redraw_actor == blur->actor &&
++  return redraw_actor &&
++         (redraw_actor == blur->actor ||
++          is_painted_above (redraw_actor, blur->actor)) &&
+          blur->cache &&
+          clutter_blur_cache_is_valid_for_view (blur->cache, view) &&
+          !clutter_actor_has_mapped_clones (blur->actor) &&
+@@ -348,6 +385,48 @@ meta_background_blur_get_cull_region (MetaBackgroundBlur *blur)
+   return blur->cull_region;
+ }
+ 
++/* The part of the backdrop that ends up in what @visible_region shows of the blur. */
++MtkRegion *
++meta_background_blur_create_needed_region (MetaBackgroundBlur *blur,
++                                           const MtkRegion    *visible_region)
++{
++  uint8_t opacity = clutter_actor_get_paint_opacity (blur->actor);
++  g_autoptr (MtkRegion) shown = NULL;
++
++  shown = mtk_region_copy (get_effect_region (blur, opacity));
++  mtk_region_intersect (shown, visible_region);
++
++  return meta_background_effect_create_blur_sample_region (shown, blur->radius);
++}
++
++/* What is behind an opaque window is not painted, so the blurred backdrop holds
++ * nothing useful there. Once such a window moves, it has to be blurred again. */
++void
++meta_background_blur_set_unobscured_region (MetaBackgroundBlur *blur,
++                                            const MtkRegion    *unobscured_region)
++{
++  g_autoptr (MtkRegion) region = NULL;
++
++  if (unobscured_region)
++    {
++      g_autoptr (MtkRegion) sample_region = NULL;
++
++      sample_region =
++        meta_background_effect_create_blur_sample_region (blur->blur_region,
++                                                          blur->radius);
++      region = mtk_region_copy (unobscured_region);
++      mtk_region_intersect (region, sample_region);
++    }
++
++  if (mtk_region_equal (region, blur->unobscured_region))
++    return;
++
++  g_clear_pointer (&blur->unobscured_region, mtk_region_unref);
++  blur->unobscured_region = g_steal_pointer (&region);
++  if (blur->cache)
++    clutter_blur_cache_invalidate (blur->cache);
++}
++
+ void
+ meta_background_blur_destroy (MetaBackgroundBlur *blur)
+ {
+@@ -356,6 +435,7 @@ meta_background_blur_destroy (MetaBackgroundBlur *blur)
+   g_clear_pointer (&blur->blur_region, mtk_region_unref);
+   g_clear_pointer (&blur->visible_region, mtk_region_unref);
+   g_clear_pointer (&blur->cull_region, mtk_region_unref);
++  g_clear_pointer (&blur->unobscured_region, mtk_region_unref);
+   g_clear_pointer (&blur->cache, clutter_blur_cache_unref);
+   g_free (blur);
+ }
+diff --git a/src/compositor/meta-background-effect.h b/src/compositor/meta-background-effect.h
+index 80f320d..816350c 100644
+--- a/src/compositor/meta-background-effect.h
++++ b/src/compositor/meta-background-effect.h
+@@ -31,6 +31,10 @@ MetaBackgroundBlur * meta_background_blur_new (ClutterActor    *actor,
+ void meta_background_blur_set_opaque_region (MetaBackgroundBlur *blur,
+                                              const MtkRegion    *opaque_region);
+ const MtkRegion * meta_background_blur_get_cull_region (MetaBackgroundBlur *blur);
++MtkRegion * meta_background_blur_create_needed_region (MetaBackgroundBlur *blur,
++                                                       const MtkRegion    *visible_region);
++void meta_background_blur_set_unobscured_region (MetaBackgroundBlur *blur,
++                                                  const MtkRegion    *unobscured_region);
+ void meta_background_blur_destroy (MetaBackgroundBlur *blur);
+ 
+ void meta_background_effect_paint_blur_region (MetaBackgroundBlur     *blur,
+diff --git a/src/compositor/meta-background.c b/src/compositor/meta-background.c
+index f616055..4c929e0 100644
+--- a/src/compositor/meta-background.c
++++ b/src/compositor/meta-background.c
+@@ -591,7 +591,7 @@ ensure_wallpaper_texture (MetaBackground *self,
+       self->wallpaper_texture = meta_create_texture (width, height, cogl_context,
+                                                      COGL_TEXTURE_COMPONENTS_RGBA,
+                                                      META_TEXTURE_FLAGS_NONE);
+-      offscreen = cogl_offscreen_new_with_texture (self->wallpaper_texture);
++      offscreen = cogl_offscreen_new_color_only (self->wallpaper_texture);
+       fbo = COGL_FRAMEBUFFER (offscreen);
+ 
+       if (!cogl_framebuffer_allocate (fbo, &catch_error))
+@@ -685,7 +685,7 @@ convert_texture (CoglTexture       *source,
+   texture = meta_create_texture (width, height, cogl_context,
+                                  COGL_TEXTURE_COMPONENTS_RGBA,
+                                  META_TEXTURE_FLAGS_NONE);
+-  offscreen = cogl_offscreen_new_with_texture (texture);
++  offscreen = cogl_offscreen_new_color_only (texture);
+   fb = COGL_FRAMEBUFFER (offscreen);
+   if (!cogl_framebuffer_allocate (fb, NULL))
+     return NULL;
+@@ -796,7 +796,7 @@ meta_background_get_texture (MetaBackground       *self,
+                                                   cogl_context,
+                                                   COGL_TEXTURE_COMPONENTS_RGBA,
+                                                   META_TEXTURE_FLAGS_NONE);
+-          offscreen = cogl_offscreen_new_with_texture (monitor->texture);
++          offscreen = cogl_offscreen_new_color_only (monitor->texture);
+           monitor->fbo = COGL_FRAMEBUFFER (offscreen);
+         }
+ 
+diff --git a/src/compositor/meta-surface-actor.c b/src/compositor/meta-surface-actor.c
+index d528c04..9a7d5b1 100644
+--- a/src/compositor/meta-surface-actor.c
++++ b/src/compositor/meta-surface-actor.c
+@@ -452,6 +452,28 @@ subtract_opaque_region (MetaSurfaceActor *surface_actor,
+     }
+ }
+ 
++/* An opaque window in front hides a part of the surface, but the blur right next
++ * to that part still takes in what is behind it. */
++static void
++cull_behind (MetaSurfaceActor *surface_actor,
++             MtkRegion        *region)
++{
++  MetaSurfaceActorPrivate *priv =
++    meta_surface_actor_get_instance_private (surface_actor);
++  g_autoptr (MtkRegion) needed_region = NULL;
++
++  if (region && priv->background_blur)
++    {
++      needed_region =
++        meta_background_blur_create_needed_region (priv->background_blur, region);
++    }
++
++  subtract_opaque_region (surface_actor, region);
++
++  if (needed_region)
++    mtk_region_union (region, needed_region);
++}
++
+ static void
+ meta_surface_actor_cull_redraw_clip (MetaCullable *cullable,
+                                      MtkRegion    *clip_region)
+@@ -460,7 +482,7 @@ meta_surface_actor_cull_redraw_clip (MetaCullable *cullable,
+ 
+   set_clip_region (surface_actor, clip_region);
+ 
+-  subtract_opaque_region (surface_actor, clip_region);
++  cull_behind (surface_actor, clip_region);
+ }
+ 
+ static void
+@@ -468,10 +490,17 @@ meta_surface_actor_cull_unobscured (MetaCullable *cullable,
+                                     MtkRegion    *unobscured_region)
+ {
+   MetaSurfaceActor *surface_actor = META_SURFACE_ACTOR (cullable);
++  MetaSurfaceActorPrivate *priv =
++    meta_surface_actor_get_instance_private (surface_actor);
+ 
+   set_unobscured_region (surface_actor, unobscured_region);
++  if (priv->background_blur)
++    {
++      meta_background_blur_set_unobscured_region (priv->background_blur,
++                                                  unobscured_region);
++    }
+ 
+-  subtract_opaque_region (surface_actor, unobscured_region);
++  cull_behind (surface_actor, unobscured_region);
+ }
+ 
+ static void
+diff --git a/src/compositor/meta-texture-mipmap.c b/src/compositor/meta-texture-mipmap.c
+index c71e0aa..ff89deb 100644
+--- a/src/compositor/meta-texture-mipmap.c
++++ b/src/compositor/meta-texture-mipmap.c
+@@ -193,7 +193,7 @@ ensure_mipmap_texture (MetaTextureMipmap *mipmap)
+ 
+       mipmap->mipmap_texture = meta_multi_texture_new_simple (tex);
+ 
+-      offscreen = cogl_offscreen_new_with_texture (tex);
++      offscreen = cogl_offscreen_new_color_only (tex);
+       if (!offscreen)
+         {
+           free_mipmaps (mipmap);

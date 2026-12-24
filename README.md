@@ -300,6 +300,7 @@ and are skipped without one.
 etc/xdg/autostart/                 Session helper and update monitor startup
 package/                           Arch Linux package recipe and install hooks
 gjs-smooth/                        Package of GJS with the garbage collection in slices
+mutter-smooth/                     Package of Mutter with less work behind glass windows
 tests/                             Service, layout, helper, extension, and asset tests
 usr/bin/                           Application and helper-guard launchers
 usr/share/applications/            Desktop entry

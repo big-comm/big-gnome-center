@@ -2,10 +2,17 @@
 # Contributor: Fabian Bornschein <fabiscafe@archlinux.org>
 # Contributor: Jan Alexander Steffens (heftig) <heftig@archlinux.org>
 
+# The library only works with the gjs it was built for, so the version is its version:
+# gjs 2:1.90.2-1 gives gjs-smooth 2:1.90.2.r1. Raise pkgrel when only this recipe
+# changes.
+_gjs=$(pacman -Sddp --print-format %v gjs)
+epoch=${_gjs%:*}
+_gjs=${_gjs#*:}
+_tag=${_gjs%-*}
+
 pkgname=gjs-smooth
-pkgver=1.90.2
-pkgrel=2
-epoch=2
+pkgver=$_tag.r${_gjs##*-}
+pkgrel=1
 pkgdesc="Javascript Bindings for GNOME, collecting garbage without freezing the screen"
 url="https://gitlab.gnome.org/GNOME/gjs"
 arch=(x86_64)
@@ -37,21 +44,22 @@ checkdepends=(
   gtk4
   xorg-server-xvfb
 )
-install=gjs-smooth.install
 source=(
-  "git+https://gitlab.gnome.org/GNOME/gjs.git#tag=$pkgver"
+  "git+https://gitlab.gnome.org/GNOME/gjs.git#tag=$_tag"
   "git+https://gitlab.gnome.org/GNOME/gobject-introspection-tests.git"
   sliced-gc.patch
   sliced-gc.js
   gjs-smooth.hook
+  gjs-smooth-restore.hook
   select-library.sh
 )
-b2sums=('3519068b13d0b8db7fa4b6ed8b4a56aeb61a7380ade5ef5d9e542ad1b5e0d00c21846953b6d338f2aaed1dd557c3cb1de78da808ee6522d46ab46bbfafb5a8c8'
+b2sums=('SKIP'
         'SKIP'
         '93b95236bb489f18ffa9d400911aba153f7a67e49af440ea81ddaf466a430b9fa84b18383352ce8aa88599aa0a1f520d7197494f8166c713aac2983222e2c29d'
         'd9945fda25b4741e4889c0560c1e88fba17341c82bae414c93152637d29ab9d2758f03cc5259d65bb000e54aaf07867fae2229344232c70dad88d0414f84a822'
-        '49ebd335d3203a1655a948adf5afef9596ec4cc016b8060331633ded9f8fca7dc1ae1a01ac7fde425f7c426a279fe85bbcaa95b86fd17af08c29e7a8b267343c'
-        'ca6a9939b1b4c49b017a702fdbbf06705670b03196076779b1627e92ea95d446d5824a16e6ee9d571147b325600987c96c4097631a0e45c92d7ee541ad1d0885')
+        '3c11d38aea69c81c0d93963025aa6b2dcf40875d8744f1e761e7f84b58406971a06faec9fef3f6d2b292f01f4ce7a96bfa76d9a75991e3a9d59ab426f1a77e4d'
+        '15450d985ecf1c9953de3d78144336465d6484e206a599c35c0ea259e088dd51dc4f38a68e7c420914ce85bceba636b4476e8e1279be56cf14c20f634accab57'
+        '5b7d42c1cddc2531148565e7de69b46baa51eec9ea8ba6ab397bb1d611e11e425c8b675e0bbff4017f975d48c3b73a0b87c6c13ff7e60f5abedb51af4b998419')
 
 prepare() {
   cd gjs
@@ -76,14 +84,13 @@ check() {
 }
 
 package() {
-  depends+=(libreadline.so)
   # Only the library: gjs keeps its own files, so the two install side by side.
   local dir="$pkgdir/usr/lib/gjs-smooth"
   install -Dm755 build/libgjs.so.0.0.0 -t "$dir"
   ln -s libgjs.so.0.0.0 "$dir/libgjs.so.0"
-  printf '%s\n' "$pkgver" > "$dir/version"
+  printf '%s\n' "$_tag" > "$dir/version"
   install -Dm755 select-library.sh "$dir/select-library"
-  install -Dm644 gjs-smooth.hook -t "$pkgdir/usr/share/libalpm/hooks"
+  install -Dm644 gjs-smooth.hook gjs-smooth-restore.hook -t "$pkgdir/usr/share/libalpm/hooks"
   install -Dm644 gjs/COPYING* -t "$pkgdir/usr/share/licenses/$pkgname"
 }
 

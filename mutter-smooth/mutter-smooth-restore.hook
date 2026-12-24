@@ -1,0 +1,14 @@
+# The files change one by one: until all are in place, only the original
+# libraries are sure to match.
+[Trigger]
+Type = Path
+Operation = Upgrade
+Operation = Remove
+Target = usr/lib/pkgconfig/libmutter-*.pc
+Target = usr/lib/mutter-smooth/version
+Target = usr/bin/gnome-shell
+
+[Action]
+Description = Restoring the original Mutter libraries...
+When = PreTransaction
+Exec = /usr/lib/mutter-smooth/select-library --restore

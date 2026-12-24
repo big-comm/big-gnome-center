@@ -1,0 +1,12 @@
+[Trigger]
+Type = Path
+Operation = Install
+Operation = Upgrade
+Target = usr/lib/pkgconfig/libmutter-*.pc
+Target = usr/lib/mutter-smooth/version
+Target = usr/bin/gnome-shell
+
+[Action]
+Description = Selecting the Mutter libraries...
+When = PostTransaction
+Exec = /usr/lib/mutter-smooth/select-library

@@ -1,0 +1,99 @@
+# Maintainer: Tales A. Mendonça
+# Contributor: Jan Alexander Steffens (heftig) <heftig@archlinux.org>
+# Contributor: Fabian Bornschein <fabiscafe@archlinux.org>
+
+# The libraries only work with the mutter they were built for, so the version is its
+# version: mutter 51.2-2 gives mutter-smooth 51.2.r2. Raise pkgrel when only this
+# recipe changes.
+_mutter=$(pacman -Sddp --print-format %v mutter)
+_tag=${_mutter%-*}
+
+pkgname=mutter-smooth
+pkgver=$_tag.r${_mutter##*-}
+pkgrel=1
+pkgdesc="Libraries of Mutter that do not blur a glass window again for what moves in front of it"
+url="https://gitlab.gnome.org/GNOME/mutter"
+arch=(x86_64)
+license=(GPL-2.0-or-later)
+depends=(mutter)
+makedepends=(
+  bash-completion
+  dbus
+  git
+  glib2-devel
+  gobject-introspection
+  meson
+  sysprof
+  wayland-protocols
+)
+source=(
+  "git+https://gitlab.gnome.org/GNOME/mutter.git#tag=$_tag"
+  "git+https://gitlab.gnome.org/GNOME/gvdb.git#commit=b54bc5da25127ef416858a3ad92e57159ff565b3"
+  mr-5545-blur-cache.patch
+  mr-5511-wallpaper-color.patch
+  reuse-backdrop-in-front.patch
+  mutter-smooth.hook
+  mutter-smooth-restore.hook
+  select-library.sh
+)
+b2sums=('SKIP'
+        'f989bc2ceb52aad3c6a23c439df3bbc672bc11d561a247d19971d30cc85ed5d42295de40f8e55b13404ed32aa44f12307c9f5b470f2e288d1c9c8329255c43bf'
+        '592db4e00080beb3eedb1777cd1466e3d70bb03a33fceaf63e4fbec5c8878fb493db9898684ab24b76ff473a98c29f7e1525f55ffa843411a896bad11b0c8788'
+        'd353a1121fcdb87de7ed7979a67286dc11fbd5d21ae74b99f5926cd8cc254e4db1ff50fe047844b6009d80af7fc85a379dd5a43491c69f9bfb06b46f08a043d3'
+        '78d606b172e0f7dbf700c462d958ed0354100bfbcb0e0a2bd44c5316704e3431e717a0f7f8d693f922e2674df867f2da35b1fbbbff7db7b2237845a304a48b40'
+        '37e5c10f8a49efc6f0e47493dd175f1e710835df0cfa24e73ae2732f674408c355aea7d676298c9441d0c630a0b83c1a12bd6fc60cc9fd4586c150cb9cf085cc'
+        '5f28f1d2a070793ca287da1d02ef78ad9eb3c2b88787466773449b49beb632ceb1c4f4f77ec1b3b7b106ee7e1ffb097a3beb8018da78947de15ea8510ba4734a'
+        '213fee073b1f651bd2d113a21bc7e17ceab6deb957c1c1bd021fb076862674cd5d90cacfa8406f5059648bc946f41e4f7780ce9b74f22c81f75bf721c1208c48')
+
+prepare() {
+  cd mutter
+
+  local patch
+  for patch in mr-5545-blur-cache mr-5511-wallpaper-color reuse-backdrop-in-front; do
+    git apply "$srcdir/$patch.patch"
+  done
+  # The libraries find each other in the directory of this package.
+  sed -i "s|install_rpath: pkglibdir|install_rpath: '/usr/lib/$pkgname'|" \
+    mtk/mtk/meson.build cogl/cogl/meson.build clutter/clutter/meson.build src/meson.build
+  sed -i "/^subdir('doc\/man')/d" meson.build
+}
+
+build() {
+  CFLAGS="${CFLAGS/-O2/-O3} -fno-semantic-interposition"
+  LDFLAGS+=" -Wl,-Bsymbolic-functions"
+  export MESON_PACKAGE_CACHE_DIR="$srcdir"
+
+  arch-meson mutter build -D devkit=disabled -D docs=false \
+    -D installed_tests=false -D tests=disabled
+  meson compile -C build
+}
+
+check() {
+  # The new libraries have to start a session and keep a window on it.
+  printf 'color { bounds: 0 0 300 200; color: rgba(255,0,0,0.5); }\n' > window.node
+  local run
+  run=$(mktemp -d)
+  XDG_RUNTIME_DIR=$run LIBGL_ALWAYS_SOFTWARE=1 \
+    GDK_BACKEND=wayland GSK_RENDERER=cairo GTK_A11Y=none \
+    timeout 60 dbus-run-session -- build/src/mutter --headless --wayland --no-x11 \
+    --virtual-monitor 800x600 -- \
+    sh -c 'timeout 5 gtk4-rendernode-tool show window.node; [ $? -eq 124 ]'
+  rm -r "$run"
+}
+
+package() {
+  # Only the libraries: mutter keeps its own files, so the two install side by side.
+  local dir="$pkgdir/usr/lib/$pkgname" api=${pkgver%%.*} lib
+  meson install -C build --no-rebuild --destdir "$srcdir/root"
+  for lib in mutter mutter-mtk mutter-cogl mutter-clutter; do
+    install -Dm755 "$(find "$srcdir/root" -name "lib$lib-$api.so.0.0.0")" -t "$dir"
+    ln -s "lib$lib-$api.so.0.0.0" "$dir/lib$lib-$api.so.0"
+  done
+  printf '%s\n' "$_tag" > "$dir/version"
+  printf '%s\n' "$api" > "$dir/api"
+  install -Dm755 select-library.sh "$dir/select-library"
+  install -Dm644 mutter-smooth.hook mutter-smooth-restore.hook -t "$pkgdir/usr/share/libalpm/hooks"
+  install -Dm644 mutter/COPYING -t "$pkgdir/usr/share/licenses/$pkgname"
+}
+
+# vim:set sw=2 sts=-1 et:
