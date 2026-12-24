@@ -344,7 +344,7 @@ def test_shell_surfaces_preserve_theme_corner_geometry():
 def test_dock_material_discovers_the_runtime_dock_background():
     discovery = (EXTENSION / "shellSurfaces.js").read_text()
 
-    assert "name === 'dashtodockContainer'" in discovery
+    assert "actor.name !== 'dashtodockContainer'" in discovery
     assert "styleClasses(child).has('dash-background')" in discovery
     assert "targets.set(background, 'dash-to-dock')" in discovery
     assert "global.layoutSwitcherRuntime?.dockActor" not in discovery
@@ -411,7 +411,7 @@ def test_calendar_and_notifications_are_an_independent_surface():
     assert "Main.messageTray?._bannerBin" in discovery
     assert "Main.messageTray?._banner" in discovery
     assert "targets.set(banner, 'notification-banner')" in discovery
-    assert "bannerBin.connect(signal, () => this._queueBannerRefresh())" in discovery
+    assert "this._watch(bannerBin, signal, () => this._queueBannerRefresh())" in discovery
     assert ".frosted-glass-shell-surface.notification-banner" in stylesheet
     assert ".message:second-in-stack" in stylesheet
     assert ".message:lower-in-stack" in stylesheet
@@ -429,7 +429,7 @@ def test_system_dialogs_are_an_independent_surface():
     assert "Main.layoutManager.modalDialogGroup" in discovery
     assert "styleClasses(candidate).has('modal-dialog')" in discovery
     assert "targets.set(dialog, 'system-dialog')" in discovery
-    assert "modalGroup.connect('child-added'" in discovery
+    assert "this._watch(Main.layoutManager.modalDialogGroup, 'child-added'," in discovery
     assert "this._queueRefresh()" in discovery
     assert "get_boolean('system-dialogs-enabled')" in extension
     assert ".frosted-glass-shell-surface.modal-dialog .modal-dialog-button" in stylesheet

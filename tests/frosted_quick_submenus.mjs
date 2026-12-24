@@ -52,7 +52,9 @@ const Main = {uiGroup: null, layoutManager: {}, panel: null};
 const ShellSurfaces = vm.runInNewContext(`${source}\n;ShellSurfaces`, {
     GLib,
     Main,
+    global: {},
     ShellBlurSurface: class {},
+    OVERLAY_NAME_PREFIX: 'frosted-glass-',
     console: {warn() {}, debug() {}},
 });
 
@@ -79,17 +81,23 @@ surfaces._syncQuickSubmenus(new Set(), false);
 surfaces.destroy();
 assert.equal(doomed.touches, touches, 'disposed submenu was accessed again');
 
-// Logout disposes the Shell UI with extensions still enabled: scanning stops
+// Logout disposes the Shell UI with extensions still enabled: refreshes stop
 // and no tracked actor is touched afterwards.
 Main.uiGroup = new Actor();
 const shell = new ShellSurfaces(() => ({enabled: false}));
 shell.enable();
-assert.ok(shell._scanId, 'periodic scan is scheduled');
+const stageWatches = [...Main.uiGroup.signals.values()]
+    .filter(({signal}) => signal === 'child-added' || signal === 'child-removed');
+assert.equal(stageWatches.length, 2, 'stage changes are watched');
+shell._queueRefresh();
+assert.equal(sources.size, 1);
 const submenu = new Actor();
 shell._syncQuickSubmenus(new Set([submenu]), false);
 const before = submenu.touches;
 Main.uiGroup.dispose();
 assert.equal(sources.size, 0, 'refresh sources survive Shell teardown');
+stageWatches.forEach(({callback}) => callback(Main.uiGroup, new Actor()));
+assert.equal(sources.size, 0, 'a disposed stage queues refreshes');
 assert.equal(shell._quickSubmenus.size, 0);
 shell.refresh();
 shell.destroy();

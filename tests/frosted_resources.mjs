@@ -12,7 +12,7 @@ function load(file, name, context) {
     return vm.runInNewContext(`${source}\n;${name}`, {console: {warn() {}, debug() {}}, ...context});
 }
 function actors() {
-    const all = [], managers = [], failures = new Set(), timers = new Map();
+    const all = [], managers = [], failures = new Set(), timers = new Map(), periodic = [];
     let id = 0;
     function hit(name) { if (failures.has(name)) throw new Error(name); }
     class Actor {
@@ -24,14 +24,20 @@ function actors() {
         }
         connect(signal, callback) { this.signals.set(++id, {signal, callback}); return id; }
         disconnect(id) { hit(`disconnect:${this.name}`); this.signals.delete(id); }
-        emit(signal) {
+        emit(signal, ...args) {
             for (const [id, record] of [...this.signals])
-                if (record.signal === signal && this.signals.has(id)) record.callback(this);
+                if (record.signal === signal && this.signals.has(id)) record.callback(this, ...args);
         }
         get_parent() { return this.parent; }
         get_children() { return [...this.children]; }
-        add_child(actor) { hit('add-child'); this.children.push(actor); actor.parent = this; }
-        remove_child(actor) { hit('remove-child'); this.children = this.children.filter(a => a !== actor); actor.parent = null; }
+        add_child(actor) {
+            hit('add-child'); this.children.push(actor); actor.parent = this;
+            this.emit('child-added', actor);
+        }
+        remove_child(actor) {
+            hit('remove-child'); this.children = this.children.filter(a => a !== actor); actor.parent = null;
+            this.emit('child-removed', actor);
+        }
         destroy() {
             hit(`destroy:${this.name}`);
             if (this.destroyed) return;
@@ -59,17 +65,20 @@ function actors() {
     class Effect { queue_repaint() {} }
     const group = new Actor({name: 'group'});
     const monitor = {index: 0, x: 0, y: 0, width: 1280, height: 800};
-    const Main = {uiGroup: group, layoutManager: {uiGroup: group, modalDialogGroup: new Actor(),
-        primaryMonitor: monitor, monitors: [monitor], findMonitorForActor: () => monitor}};
+    const Main = {uiGroup: group, layoutManager: new Actor({name: 'layout-manager', uiGroup: group,
+        modalDialogGroup: new Actor({name: 'modal-group'}), primaryMonitor: monitor, monitors: [monitor],
+        findMonitorForActor: () => monitor})};
     const laters = new Map();
     const compositor = {get_laters: () => ({
         add(_type, cb) { laters.set(++id, cb); return id; },
         remove(id) { laters.delete(id); },
     })};
-    const context = {Main, global: {stage: {}, compositor}, Clutter: {}, Meta: {LaterType: {BEFORE_REDRAW: 1}},
+    const shellGlobal = {stage: {}, compositor};
+    const context = {Main, global: shellGlobal, Clutter: {}, Meta: {LaterType: {BEFORE_REDRAW: 1}},
         GLib: {PRIORITY_DEFAULT: 0, PRIORITY_DEFAULT_IDLE: 0, SOURCE_REMOVE: false, SOURCE_CONTINUE: true,
             idle_add(_p, cb) { timers.set(++id, cb); return id; },
-            timeout_add_seconds(_p, _s, cb) { timers.set(++id, cb); return id; },
+            timeout_add(_p, interval, cb) { periodic.push(interval); timers.set(++id, cb); return id; },
+            timeout_add_seconds(_p, seconds, cb) { periodic.push(seconds * 1000); timers.set(++id, cb); return id; },
             source_remove(id) { hit('source-remove'); timers.delete(id); }},
         St: {Widget: Actor, Corner: {TOPLEFT: 0}, ThemeContext: {get_for_stage: () => ({scale_factor: 1})}},
         Shell: {BlurEffect: Effect, BlurMode: {ACTOR: 0}}, RoundedCornersEffect: Effect,
@@ -83,7 +92,8 @@ function actors() {
         }},
     };
     const Surface = load('shellBlurSurface.js', 'ShellBlurSurface', context);
-    const Surfaces = load('shellSurfaces.js', 'ShellSurfaces', {...context, ShellBlurSurface: Surface});
+    const Surfaces = load('shellSurfaces.js', 'ShellSurfaces', {...context, ShellBlurSurface: Surface,
+        OVERLAY_NAME_PREFIX: load('shellBlurSurface.js', 'OVERLAY_NAME_PREFIX', context)});
     function surface(kind = 'dash-to-dock') {
         const pointer = new Actor({name: 'pointer', style: 'pointer-original;'});
         pointer.classes.add('popup-menu-boxpointer');
@@ -97,7 +107,18 @@ function actors() {
         return {s, actor, pointer, border: pointer._border, content: actor.panel};
     }
     const config = {enabled: true, mode: 'dynamic', radius: 30, brightness: 0.9, tintOpacity: 0.1, lightMode: false};
-    return {Actor, Surface, Surfaces, surface, config, all, managers, failures, timers, laters, group, Main};
+    // Runs queued idle refreshes the way the main loop would.
+    function settle() {
+        for (let round = 0; timers.size && round < 10; round++) {
+            for (const [timer, callback] of [...timers]) {
+                timers.delete(timer);
+                callback();
+            }
+        }
+        assert.equal(timers.size, 0, 'refreshes keep queueing more refreshes');
+    }
+    return {Actor, Surface, Surfaces, surface, config, all, managers, failures, timers, periodic, laters,
+        group, Main, shellGlobal, settle};
 }
 
 const cases = [];
@@ -239,6 +260,27 @@ test('resources', 'allocation changes move the blur at once and resize it before
     f.actor.width = 90; f.actor.emit('notify::allocation'); assert.equal(h.laters.size, 1);
     f.s.destroy(); assert.equal(h.laters.size, 0, 'destroy drops the pending later');
 });
+for (const [kind, estimate] of [['panel', 80], ['notification-banner', 88]]) {
+    test('resources', `${kind} glass drops the size its target only requested`, () => {
+        // Clutter reports the requested size, margins included, until the
+        // layout runs, and no allocation change when it gives the old size.
+        const h = actors(), f = h.surface(kind); f.s.update(h.config);
+        f.actor.has_allocation = () => false;
+        f.actor.get_transformed_size = () => [88, 44];
+        f.s._geometryChanged();
+        assert.equal(f.s._overlay.width, estimate); assert.equal(h.laters.size, 1);
+        f.actor.has_allocation = () => true;
+        f.actor.get_transformed_size = () => [80, 40];
+        const [[id, later]] = [...h.laters]; h.laters.delete(id); later();
+        assert.equal(f.s._overlay.width, 80); assert.equal(f.s._overlay.height, 40);
+        assert.equal(h.laters.size, 0, 'a finished layout ends the wait');
+        // A hidden actor never gets one.
+        f.actor.has_allocation = () => false; f.actor.mapped = false;
+        f.s._geometryChanged();
+        assert.equal(h.laters.size, 0); assert.equal(f.s._overlay.visible, false);
+        f.s.destroy();
+    });
+}
 test('resources', 'a banner leaving the tray takes no blur over the panel', () => {
     // The message tray clips banners to the area below a 30 px panel.
     const h = actors(), f = h.surface('notification-banner');
@@ -315,6 +357,29 @@ test('resources', 'failed target setup does not prevent other surfaces', () => {
     surfaces.refresh(); assert(surfaces._records.has(good)); assert(!surfaces._records.has(f.actor));
     surfaces.destroy(); f.s.destroy();
 });
+test('resources', 'a banner hidden by an open menu waits without redraws and returns with its glass', () => {
+    const h = actors(), tray = new h.Actor({name: 'tray', clip_to_allocation: true}),
+        bin = new h.Actor({name: 'banner-bin'}), banner = new h.Actor({name: 'banner'});
+    h.group.add_child(tray); tray.add_child(bin);
+    h.Main.messageTray = {_bannerBin: bin, _banner: banner};
+    h.Main.panel = {};
+    const surfaces = new h.Surfaces(() => ({...discovery(h), panelEnabled: false, calendarEnabled: true}));
+    surfaces.enable(); bin.add_child(banner); h.settle(); surfaces.refresh(); h.laters.clear();
+    const surface = surfaces._records.get(banner);
+    assert.equal(surface._overlay.visible, true);
+    tray.has_allocation = () => false; banner.has_allocation = () => false;
+    banner.mapped = false; surface._geometryChanged();
+    assert.equal(surface._overlay.visible, false);
+    assert.equal(h.laters.size, 0, 'a hidden banner asks for no frame');
+    surfaces.refresh();
+    assert.equal(surfaces._records.get(banner), surface);
+    assert.equal(h.laters.size, 0);
+    tray.has_allocation = () => true; banner.has_allocation = () => true;
+    banner.mapped = true; banner.emit('notify::mapped');
+    for (const later of [...h.laters.values()]) later();
+    assert.equal(surface._overlay.visible, true);
+    surfaces.destroy(); delete h.Main.messageTray;
+});
 test('resources', 'a new banner is styled before its next frame, not when idle', () => {
     const h = actors(), bin = new h.Actor({name: 'banner-bin'});
     h.Main.messageTray = {_bannerBin: bin};
@@ -349,7 +414,7 @@ test('resources', 'failed timer removal leaves retired callbacks inert', () => {
     const callbacks = [...h.timers.values()]; h.failures.add('source-remove');
     surfaces.destroy();
     assert(callbacks.every(callback => callback() === false));
-    assert.equal(surfaces._scanId, 0); assert.equal(surfaces._refreshId, 0);
+    assert.equal(surfaces._refreshId, 0);
 });
 test('styles', 'quick submenu classes retain external and preexisting styles', () => {
     const h = actors(), surfaces = new h.Surfaces(() => h.config), a = new h.Actor();
@@ -360,6 +425,187 @@ test('styles', 'quick submenu classes retain external and preexisting styles', (
     const b = new h.Actor(); surfaces._syncQuickSubmenus(new Set([b]), true);
     b.classes.delete('frosted-glass-light'); surfaces.destroy();
     assert(!b.classes.has('frosted-glass-light')); assert(!b.classes.has('frosted-glass-quick-submenu'));
+});
+
+test('material', 'an unchanged update neither restyles the tint nor repaints the blur', () => {
+    const h = actors(), f = h.surface();
+    f.s.update(h.config);
+    let styles = 0, repaints = 0;
+    const tint = f.s._tint, setStyle = tint.set_style.bind(tint);
+    tint.set_style = value => { styles++; setStyle(value); };
+    f.s._effect.queue_repaint = () => { repaints++; };
+    for (let i = 0; i < 3; i++) f.s.update({...h.config});
+    assert.equal(styles, 0); assert.equal(repaints, 0);
+    f.s.update({...h.config, tintOpacity: 0.2});
+    assert.equal(styles, 1); assert.equal(repaints, 1);
+    f.s.destroy();
+});
+test('material', 'a layout class on the target reshapes its glass before the next frame', () => {
+    const h = actors(), f = h.surface('panel');
+    f.s.update(h.config);
+    assert(f.s._tint.style.includes('border: 1px solid'));
+    f.actor.classes.add('layout-switcher-minimal-panel');
+    f.actor.emit('style-changed');
+    assert.equal(h.laters.size, 1);
+    const [[laterId, later]] = [...h.laters]; h.laters.delete(laterId); later();
+    assert(f.s._tint.style.includes('border: none'));
+    assert(f.s._tint.style.includes('border-radius: 0px'));
+    f.s.destroy();
+});
+
+// Every kind of shell surface, all enabled; quick settings and the calendar
+// read Main.panel, which these tests add only where they need it.
+const discovery = h => ({...h.config, panelEnabled: true, dockEnabled: true, layoutMenusEnabled: true,
+    quickSettingsEnabled: false, calendarEnabled: false, systemDialogsEnabled: true});
+function dock(h) {
+    const container = new h.Actor({name: 'dashtodockContainer'});
+    const background = new h.Actor({name: 'dash-background'});
+    background.classes.add('dash-background');
+    container.add_child(background);
+    return {container, background};
+}
+test('signals', 'enabled glass keeps no periodic timer at rest', () => {
+    const h = actors(), surfaces = new h.Surfaces(() => discovery(h));
+    surfaces.enable(); h.settle();
+    assert.deepEqual(h.periodic, []);
+    assert.equal(h.laters.size, 0);
+    surfaces.destroy();
+});
+test('signals', 'a dock added to the stage gets the glass, and its overlay is no news', () => {
+    const h = actors(), surfaces = new h.Surfaces(() => discovery(h));
+    surfaces.enable(); h.settle();
+    const {container, background} = dock(h);
+    h.group.add_child(container);
+    assert.equal(h.timers.size, 1, 'one refresh queued');
+    h.settle();
+    assert(surfaces._records.has(background));
+    assert(h.group.children.some(actor => actor.name === 'frosted-glass-dash-to-dock'));
+    container.destroy();
+    h.settle();
+    assert(!surfaces._records.has(background), 'the destroyed dock is forgotten');
+    surfaces.destroy();
+});
+test('signals', 'a layout menu added to the stage gets the glass', () => {
+    const h = actors(), surfaces = new h.Surfaces(() => discovery(h));
+    surfaces.enable(); h.settle();
+    const menu = new h.Actor({name: 'menu'}), content = new h.Actor({name: 'content'});
+    menu.classes.add('community-menu'); content.classes.add('popup-menu-content');
+    menu.add_child(content);
+    h.group.add_child(menu); h.settle();
+    assert(surfaces._records.has(content));
+    surfaces.destroy();
+});
+test('signals', 'taskbar panels created again get the glass', () => {
+    const h = actors(), surfaces = new h.Surfaces(() => discovery(h));
+    const taskbar = new h.Actor({name: 'taskbar'});
+    taskbar.panels = [];
+    h.shellGlobal.dashToPanel = taskbar;
+    const clip = new h.Actor({name: 'clip'});
+    h.group.add_child(clip);
+    surfaces.enable(); h.settle();
+    // Panels move into chrome that is already on the stage.
+    const panel = new h.Actor({name: 'dash-to-panel'});
+    clip.add_child(panel);
+    taskbar.panels = [panel];
+    taskbar.emit('panels-created');
+    assert.equal(h.timers.size, 1);
+    h.settle();
+    assert(surfaces._records.has(panel));
+    // A new taskbar replaces the emitter; the old one is released.
+    const next = new h.Actor({name: 'next-taskbar'});
+    next.panels = [panel];
+    h.shellGlobal.dashToPanel = next;
+    h.group.add_child(new h.Actor({name: 'chrome'})); h.settle();
+    assert.equal([...taskbar.signals.values()].filter(r => r.signal === 'panels-created').length, 0);
+    next.emit('panels-created');
+    assert.equal(h.timers.size, 1);
+    surfaces.destroy();
+    assert.equal(next.signals.size, 0);
+    delete h.shellGlobal.dashToPanel;
+});
+test('signals', 'a quick toggle added later gets the submenu glass', () => {
+    const h = actors();
+    const box = new h.Actor({name: 'quick-settings-box'}), overlay = new h.Actor({name: 'qs-overlay'});
+    box.classes.add('quick-settings');
+    const menuActor = new h.Actor({name: 'qs-menu'});
+    menuActor.add_child(box); menuActor.add_child(overlay);
+    h.group.add_child(menuActor);
+    h.Main.panel = new h.Actor({name: 'panel'});
+    h.Main.panel.statusArea = {quickSettings: {menu: {actor: menuActor, _overlay: overlay}}};
+    const surfaces = new h.Surfaces(() => ({...discovery(h), quickSettingsEnabled: true}));
+    surfaces.enable(); h.settle();
+    assert(surfaces._records.has(box));
+    const submenu = new h.Actor({name: 'submenu'});
+    submenu.classes.add('quick-toggle-menu');
+    overlay.add_child(submenu);
+    assert.equal(h.timers.size, 1);
+    h.settle();
+    assert(submenu.classes.has('frosted-glass-quick-submenu'));
+    surfaces.destroy();
+    assert(!submenu.classes.has('frosted-glass-quick-submenu'));
+    assert.equal(overlay.signals.size, 0);
+    delete h.Main.panel;
+});
+test('signals', 'a monitor change moves static glass to the new monitor', () => {
+    const h = actors(), surfaces = new h.Surfaces(() => ({...discovery(h), mode: 'static'}));
+    const {container, background} = dock(h);
+    h.group.add_child(container);
+    surfaces.enable(); h.settle();
+    assert.equal(surfaces._records.get(background)._monitorIndex, 0);
+    const second = {index: 1, x: 1280, y: 0, width: 1920, height: 1080};
+    h.Main.layoutManager.monitors.push(second);
+    h.Main.layoutManager.findMonitorForActor = () => second;
+    h.Main.layoutManager.emit('monitors-changed');
+    assert.equal(h.timers.size, 1);
+    h.settle();
+    assert.equal(surfaces._records.get(background)._monitorIndex, 1);
+    surfaces.destroy();
+});
+test('signals', 'static glass takes the wallpaper of the monitor its target is laid out on', () => {
+    const h = actors(), f = h.surface('date-menu');
+    const second = {index: 1, x: 1280, y: 0, width: 1920, height: 1080};
+    h.Main.layoutManager.monitors.push(second);
+    h.Main.layoutManager.findMonitorForActor = actor =>
+        h.Main.layoutManager.monitors[actor.get_transformed_position()[0] < 1280 ? 0 : 1];
+    f.s.update({...h.config, mode: 'static'});
+    assert.equal(f.s._monitorIndex, 0);
+    f.actor.get_transformed_position = () => [1400, 30];
+    f.actor.emit('notify::allocation');
+    assert.equal(h.laters.size, 1);
+    const [[id, later]] = [...h.laters]; h.laters.delete(id); later();
+    assert.equal(f.s._monitorIndex, 1);
+    assert.deepEqual(f.s._wallpaper.translation, [-120, -30]);
+    f.actor.emit('notify::allocation');
+    assert.equal(h.laters.size, 0, 'glass on the right monitor waits for nothing');
+    f.s.destroy();
+});
+test('signals', 'a system dialog gets the glass', () => {
+    const h = actors(), surfaces = new h.Surfaces(() => discovery(h));
+    surfaces.enable(); h.settle();
+    const dialog = new h.Actor({name: 'dialog'});
+    dialog.classes.add('modal-dialog');
+    h.Main.layoutManager.modalDialogGroup.add_child(dialog);
+    h.settle();
+    assert(surfaces._records.has(dialog));
+    surfaces.destroy();
+});
+test('signals', 'disable releases every signal it watched', () => {
+    const h = actors(), surfaces = new h.Surfaces(() => discovery(h));
+    surfaces.enable(); h.settle();
+    surfaces.destroy();
+    for (const object of [h.group, h.Main.layoutManager, h.Main.layoutManager.modalDialogGroup])
+        assert.equal(object.signals.size, 0, `${object.name} keeps a handler`);
+    h.group.add_child(new h.Actor({name: 'late'}));
+    assert.equal(h.timers.size, 0);
+});
+test('signals', 'logout releases the emitters that outlive the stage', () => {
+    const h = actors(), surfaces = new h.Surfaces(() => discovery(h));
+    h.shellGlobal.dashToPanel = Object.assign(new h.Actor({name: 'taskbar'}), {panels: []});
+    surfaces.enable(); h.settle();
+    h.group.emit('destroy');
+    for (const object of [h.Main.layoutManager, h.shellGlobal.dashToPanel])
+        assert.equal(object.signals.size, 0, `${object.name} keeps a handler`);
+    surfaces.destroy();
 });
 
 function writer() {

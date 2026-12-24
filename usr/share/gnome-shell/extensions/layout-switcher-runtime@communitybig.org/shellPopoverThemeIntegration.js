@@ -6,7 +6,6 @@ import GLib from 'gi://GLib';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 const INTERFACE_SCHEMA = 'org.gnome.desktop.interface';
-const SCAN_INTERVAL_SECONDS = 2;
 const STYLE_CLASSES = {
     'quick-settings': 'layout-switcher-light-quick-settings',
     'date-menu': 'layout-switcher-light-date-menu',
@@ -47,6 +46,9 @@ export class ShellPopoverThemeIntegration {
         this._layout = 'Minimal';
         this._records = new Map();
         this._messageTraySignals = [];
+        this._stageSignals = [];
+        this._dashToPanel = null;
+        this._dashToPanelSignal = 0;
         this._actorDestroyCount = 0;
         this._refreshCount = 0;
     }
@@ -70,12 +72,32 @@ export class ShellPopoverThemeIntegration {
                 }
             }
         }
-        this._scanId = GLib.timeout_add_seconds(
-            GLib.PRIORITY_DEFAULT, SCAN_INTERVAL_SECONDS, () => {
-                this._refresh();
-                return GLib.SOURCE_CONTINUE;
-            });
+        // Taskbar panels join the stage as top-level chrome, and with them
+        // their menus.
+        this._uiGroup = Main.uiGroup;
+        for (const signal of ['child-added', 'child-removed']) {
+            this._stageSignals.push(
+                this._uiGroup.connect(signal, () => this._queueRefresh()));
+        }
+        // Logout disposes the stage with the runtime still enabled.
+        this._stageSignals.push(
+            this._uiGroup.connect('destroy', () => this._leaveStage()));
         this._refresh();
+    }
+
+    _leaveStage() {
+        for (const id of this._stageSignals.splice(0))
+            this._uiGroup.disconnect(id);
+        this._uiGroup = null;
+        for (const [object, id] of this._messageTraySignals.splice(0))
+            object.disconnect(id);
+        this._watchDashToPanel(null);
+        this._interfaceSettings.disconnect(this._schemeSignal);
+        this._schemeSignal = 0;
+        if (this._refreshId) {
+            GLib.source_remove(this._refreshId);
+            this._refreshId = 0;
+        }
     }
 
     apply(layout) {
@@ -84,24 +106,8 @@ export class ShellPopoverThemeIntegration {
     }
 
     destroy() {
-        if (this._refreshId) {
-            GLib.source_remove(this._refreshId);
-            this._refreshId = 0;
-        }
-        if (this._scanId) {
-            GLib.source_remove(this._scanId);
-            this._scanId = 0;
-        }
-        if (this._schemeSignal)
-            this._interfaceSettings?.disconnect(this._schemeSignal);
-        this._schemeSignal = 0;
-        for (const [object, id] of this._messageTraySignals.splice(0)) {
-            try {
-                object.disconnect(id);
-            } catch (error) {
-                // Shell teardown may dispose the banner container first.
-            }
-        }
+        if (this._uiGroup)
+            this._leaveStage();
         this._syncRecords(new Map());
         this._interfaceSettings = null;
     }
@@ -122,8 +128,23 @@ export class ShellPopoverThemeIntegration {
     }
 
     _refresh() {
+        if (!this._uiGroup)
+            return;
         this._refreshCount++;
+        this._watchDashToPanel(global.dashToPanel ?? null);
         this._syncRecords(this._discover());
+    }
+
+    // The taskbar replaces its emitter on every enable and recreates its
+    // panels on monitor changes.
+    _watchDashToPanel(emitter) {
+        if (emitter === this._dashToPanel)
+            return;
+        if (this._dashToPanelSignal)
+            this._dashToPanel.disconnect(this._dashToPanelSignal);
+        this._dashToPanel = emitter;
+        this._dashToPanelSignal = emitter?.connect('panels-created',
+            () => this._queueRefresh()) ?? 0;
     }
 
     _discover() {

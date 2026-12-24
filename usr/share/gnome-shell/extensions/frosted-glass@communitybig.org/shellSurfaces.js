@@ -5,9 +5,8 @@ import Meta from 'gi://Meta';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import {ShellBlurSurface} from './shellBlurSurface.js';
+import {OVERLAY_NAME_PREFIX, ShellBlurSurface} from './shellBlurSurface.js';
 
-const TARGET_CLASS = 'frosted-glass-shell-surface';
 const QUICK_SUBMENU_CLASS = 'frosted-glass-quick-submenu';
 const LIGHT_STYLE_CLASS = 'frosted-glass-light';
 const DESTROY_SIGNAL = Symbol('destroy-signal');
@@ -101,11 +100,10 @@ export class ShellSurfaces {
         this._quickSubmenus = new Map();
         this._destroyed = false;
         this._enabled = false;
-        this._scanId = 0;
         this._refreshId = 0;
         this._bannerRefreshId = 0;
-        this._modalDialogSignal = 0;
-        this._messageTraySignals = [];
+        this._watches = new Map();
+        this._dashToPanel = null;
         this._uiGroupSignal = 0;
     }
 
@@ -123,7 +121,7 @@ export class ShellSurfaces {
 
     _enable() {
         // Logout disposes the whole Shell UI while extensions stay enabled.
-        // Stop scanning then, or refreshes walk disposed actors.
+        // Stop listening then, or refreshes walk disposed actors.
         const uiGroup = Main.uiGroup;
         if (uiGroup) {
             this._uiGroupObject = uiGroup;
@@ -131,38 +129,69 @@ export class ShellSurfaces {
                 this._uiGroupSignal = 0;
                 this._abandon();
             });
-        }
-        this.refresh();
-        const modalGroup = Main.layoutManager.modalDialogGroup;
-        if (modalGroup) {
-            this._modalDialogObject = modalGroup;
-            this._modalDialogSignal = modalGroup.connect('child-added', () =>
-                this._queueRefresh());
-        }
-        const bannerBin = Main.messageTray?._bannerBin;
-        if (bannerBin) {
+            // Docks, panels and layout menus join the stage as top-level
+            // chrome; the overlays this class adds there are no news.
             for (const signal of ['child-added', 'child-removed']) {
-                try {
-                    this._messageTraySignals.push([
-                        bannerBin,
-                        bannerBin.connect(signal, () => this._queueBannerRefresh()),
-                    ]);
-                } catch (error) {
-                    // Message tray internals may differ across Shell releases.
-                }
+                this._watch(uiGroup, signal, (_group, child) => {
+                    if (!child?.name?.startsWith(OVERLAY_NAME_PREFIX))
+                        this._queueRefresh();
+                });
             }
         }
-        this._scanId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 2, () => {
-            if (this._destroyed)
-                return GLib.SOURCE_REMOVE;
-            this.refresh();
-            return GLib.SOURCE_CONTINUE;
-        });
+        this.refresh();
+        this._watch(Main.layoutManager, 'monitors-changed', () => this._queueRefresh());
+        this._watch(Main.layoutManager.modalDialogGroup, 'child-added',
+            () => this._queueRefresh());
+        const bannerBin = Main.messageTray?._bannerBin;
+        for (const signal of ['child-added', 'child-removed'])
+            this._watch(bannerBin, signal, () => this._queueBannerRefresh());
+    }
+
+    _watch(object, signal, callback) {
+        if (!object)
+            return;
+        let signals = this._watches.get(object);
+        if (signals?.has(signal))
+            return;
+        if (!signals) {
+            signals = new Map();
+            this._watches.set(object, signals);
+            try {
+                // Disconnect while the emitter is still alive, not after disposal.
+                signals.set('destroy', object.connect('destroy', () => this._unwatch(object)));
+            } catch (error) {
+                // Only actors have a destroy signal.
+            }
+        }
+        try {
+            signals.set(signal, object.connect(signal, callback));
+        } catch (error) {
+            console.debug(`Frosted Glass: cannot watch ${signal}: ${error}`);
+        }
+    }
+
+    _unwatch(object) {
+        const signals = this._watches.get(object);
+        this._watches.delete(object);
+        for (const id of signals?.values() ?? []) {
+            try {
+                object.disconnect(id);
+            } catch (error) {
+                // Shell teardown may dispose the emitter first.
+            }
+        }
     }
 
     refresh() {
         if (this._destroyed)
             return;
+        // The taskbar replaces its emitter on every enable and recreates its
+        // panels on monitor changes.
+        if (global.dashToPanel !== this._dashToPanel) {
+            this._unwatch(this._dashToPanel);
+            this._dashToPanel = global.dashToPanel ?? null;
+            this._watch(this._dashToPanel, 'panels-created', () => this._queueRefresh());
+        }
         const config = this._getConfig();
         const quickSubmenus = new Set();
         const targets = config.enabled
@@ -221,15 +250,16 @@ export class ShellSurfaces {
     }
 
     _abandon() {
-        // The actors are gone; release bookkeeping without touching them.
+        // The surfaces' actors are going; release bookkeeping without
+        // touching them. What the Shell keeps alive must not call back.
         this._stopSources();
+        for (const object of [...this._watches.keys()])
+            this._unwatch(object);
         this._destroyed = true;
         this._enabled = false;
         this._records.clear();
         this._quickSubmenus.clear();
-        this._modalDialogSignal = 0;
-        this._modalDialogObject = null;
-        this._messageTraySignals.length = 0;
+        this._dashToPanel = null;
         this._uiGroupObject = null;
     }
 
@@ -243,15 +273,13 @@ export class ShellSurfaces {
                 console.debug(`Frosted Glass: cannot remove later: ${error}`);
             }
         }
-        for (const property of ['_refreshId', '_scanId']) {
-            const id = this[property];
-            this[property] = 0;
-            if (id) {
-                try {
-                    GLib.source_remove(id);
-                } catch (error) {
-                    console.debug(`Frosted Glass: cannot remove source: ${error}`);
-                }
+        const id = this._refreshId;
+        this._refreshId = 0;
+        if (id) {
+            try {
+                GLib.source_remove(id);
+            } catch (error) {
+                console.debug(`Frosted Glass: cannot remove source: ${error}`);
             }
         }
     }
@@ -271,23 +299,9 @@ export class ShellSurfaces {
             this._uiGroupSignal = 0;
         }
         this._uiGroupObject = null;
-        if (this._modalDialogSignal) {
-            try {
-                this._modalDialogObject.disconnect(
-                    this._modalDialogSignal);
-            } catch (error) {
-                // Shell teardown may dispose the group first.
-            }
-            this._modalDialogSignal = 0;
-        }
-        this._modalDialogObject = null;
-        for (const [object, id] of this._messageTraySignals.splice(0)) {
-            try {
-                object.disconnect(id);
-            } catch (error) {
-                // Message tray may be disposed during Shell teardown.
-            }
-        }
+        for (const object of [...this._watches.keys()])
+            this._unwatch(object);
+        this._dashToPanel = null;
         const surfaces = [...this._records.values()];
         this._records.clear();
         for (const surface of surfaces)
@@ -355,24 +369,22 @@ export class ShellSurfaces {
         }
     }
 
+    // Docks and layout menus are top-level chrome. Walking the whole stage
+    // would visit every overview icon on each refresh.
     _discoverDocks(targets) {
-        const roots = [Main.layoutManager.uiGroup, Main.uiGroup].filter(Boolean);
-        for (const root of roots) {
-            for (const actor of findDescendants(root, candidate => {
-                const name = candidate.name ?? '';
-                return name === 'dashtodockContainer';
-            }, 5)) {
-                const backgrounds = findDescendants(actor,
-                    child => styleClasses(child).has('dash-background'), 5);
-                for (const background of backgrounds)
-                    targets.set(background, 'dash-to-dock');
-            }
+        for (const actor of Main.uiGroup?.get_children() ?? []) {
+            if (actor.name !== 'dashtodockContainer')
+                continue;
+            const backgrounds = findDescendants(actor,
+                child => styleClasses(child).has('dash-background'), 5);
+            for (const background of backgrounds)
+                targets.set(background, 'dash-to-dock');
         }
     }
 
     _discoverLayoutMenus(targets) {
-        for (const actor of findDescendants(Main.uiGroup,
-            candidate => styleClasses(candidate).has('community-menu'))) {
+        for (const actor of (Main.uiGroup?.get_children() ?? [])
+            .filter(candidate => styleClasses(candidate).has('community-menu'))) {
             const contents = findDescendants(actor,
                 child => styleClasses(child).has('popup-menu-content'), 5);
             if (contents.length) {
@@ -388,10 +400,12 @@ export class ShellSurfaces {
         const panels = [Main.panel, ...(global.dashToPanel?.panels ?? [])];
         for (const panelInfo of panels) {
             const panel = panelInfo.panel ?? panelInfo;
-            const root = panel?.statusArea?.quickSettings?.menu?.actor ??
-                panel?.statusArea?.quickSettings?.menu?._overlay;
+            const menu = panel?.statusArea?.quickSettings?.menu;
+            const root = menu?.actor ?? menu?._overlay;
             if (!root)
                 continue;
+            // Toggles added later bring their submenus here.
+            this._watch(menu._overlay, 'child-added', () => this._queueRefresh());
             for (const submenu of findDescendants(root,
                 candidate => styleClasses(candidate).has('quick-toggle-menu'), 10))
                 quickSubmenus.add(submenu);
@@ -500,7 +514,8 @@ export class ShellSurfaces {
         const banner = Main.messageTray?._banner ??
             findFirstDescendant(bannerBin,
                 candidate => styleClasses(candidate).has('notification-banner'), 2);
-        if (banner?.mapped)
+        // An open calendar hides the tray and shows the same banner later.
+        if (banner)
             targets.set(banner, 'notification-banner');
     }
 
