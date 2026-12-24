@@ -235,6 +235,8 @@ export default class FrostedGlassExtension extends Extension {
             panelTintOpacity: this._panelTintOpacity(),
             materialOpacity,
             windowOpacity: opacityPercent,
+            fullscreenGlass:
+                this._settings.get_string('fullscreen-behavior') === 'keep',
             useAccentColor: this._settings.settings_schema.has_key('use-accent-color') &&
                 this._settings.get_boolean('use-accent-color'),
             lightMode,
@@ -332,7 +334,7 @@ export default class FrostedGlassExtension extends Extension {
             const wayland = Boolean(global.context?.get_wayland_compositor?.());
             this._windowStyles.refresh(FULL_BACKEND_AVAILABLE && wayland &&
                 config.enabled && config.windowsEnabled && config.liveWindows &&
-                config.radius > 0, config.windowOpacity);
+                config.radius > 0, config.windowOpacity, !config.fullscreenGlass);
         } catch (error) {
             // GTK integration must never interrupt Shell surface rendering.
             console.warn(`Frosted Glass window styles unavailable: ${error}`);

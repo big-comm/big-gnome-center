@@ -43,5 +43,8 @@ void blur_add_rounded (cairo_region_t *shape, int x, int y, int width, int heigh
 /* Whether the compositor on `display` draws blur now. */
 gboolean blur_offered (struct wl_display *display);
 
+/* Whether the blur last sent for `owner` includes all of `shape`. */
+gboolean blur_covers (GObject *owner, const cairo_region_t *shape);
+
 /* Take the blur away from a surface `blur_set_region` gave it. */
 void blur_clear (GObject *owner, struct wl_surface *surface);

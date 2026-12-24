@@ -651,7 +651,7 @@ for (const failure of ['exit', 'communication', 'spawn']) {
         h.failSpawn(false); w.refresh(true, 40);
         assert.equal(h.processes.length, failure === 'spawn' ? 1 : 2);
         h.processes.at(-1).finish();
-        assert.equal(w._applied, JSON.stringify([true, 40]));
+        assert.equal(w._applied, JSON.stringify([true, 40, false]));
         w.refresh(true, 40); assert.equal(h.processes.length, failure === 'spawn' ? 1 : 2);
     });
 }
@@ -668,7 +668,7 @@ test('writer', 'communication failure holds final disable until confirmed exit',
     w.destroy(); assert(w._busy); assert.equal(h.processes.length, 1);
     h.processes[0].finishWait(); assert.equal(h.processes.length, 2);
     assert(!h.processes[1].argv.includes('--enable'));
-    h.processes[1].finish(); assert.equal(w._applied, JSON.stringify([false, 37]));
+    h.processes[1].finish(); assert.equal(w._applied, JSON.stringify([false, 37, false]));
 });
 test('writer', 'final disable stays serialized behind failed enable', () => {
     const h = writer(), w = h.styles;
@@ -676,7 +676,7 @@ test('writer', 'final disable stays serialized behind failed enable', () => {
     assert.equal(h.processes.length, 1);
     h.processes[0].successful = false; h.processes[0].finish();
     assert.equal(h.processes.length, 2); assert(!h.processes[1].argv.includes('--enable'));
-    h.processes[1].finish(); assert.equal(w._applied, JSON.stringify([false, 37]));
+    h.processes[1].finish(); assert.equal(w._applied, JSON.stringify([false, 37, false]));
 });
 test('writer', 'latest explicit refresh during a failed request retries once', () => {
     const h = writer(), w = h.styles;
@@ -692,7 +692,7 @@ test('writer', 'spawned writer stays owned after communication registration fail
     h.failRegistration(false); w.destroy(); assert.equal(h.processes.length, 1);
     h.processes[0].finishWait(); assert.equal(h.processes.length, 2);
     h.processes[0].finish(); assert(w._busy, 'old completion released the new writer');
-    h.processes[1].finish(); assert.equal(w._applied, JSON.stringify([false, 37]));
+    h.processes[1].finish(); assert.equal(w._applied, JSON.stringify([false, 37, false]));
 });
 test('writer', 'failed exit observer is retried without starting concurrent writers', () => {
     const h = writer(), w = h.styles; h.failRegistration(true); h.failWait(true);
@@ -704,7 +704,7 @@ test('writer', 'failed exit observer is retried without starting concurrent writ
 test('writer', 'stderr warning on successful exit does not force a retry', () => {
     const h = writer(), w = h.styles; w.refresh(true);
     h.processes[0].stderr = 'diagnostic'; h.processes[0].finish(); w.refresh(true);
-    assert.equal(h.processes.length, 1); assert.equal(w._applied, JSON.stringify([true, 37]));
+    assert.equal(h.processes.length, 1); assert.equal(w._applied, JSON.stringify([true, 37, false]));
 });
 test('resources', 'blurred wallpapers stay one pixel past their container', () => {
     const overscan = load('wallpaperOverscan.js', 'overscanWallpapers', {});

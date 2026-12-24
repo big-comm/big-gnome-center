@@ -16,7 +16,7 @@
   <img alt="Python 3.10 or newer" src="https://img.shields.io/badge/Python-3.10%2B-3776ab.svg?logo=python&logoColor=white">
   <img alt="GTK 4" src="https://img.shields.io/badge/GTK-4-4a86cf.svg?logo=gnome&logoColor=white">
   <img alt="GNOME Shell 45 through 51" src="https://img.shields.io/badge/GNOME_Shell-45--51-4a86cf.svg?logo=gnome&logoColor=white">
-  <img alt="1939 tests" src="https://img.shields.io/badge/tests-1939-success.svg">
+  <img alt="1941 tests" src="https://img.shields.io/badge/tests-1941-success.svg">
   <img alt="29 translations" src="https://img.shields.io/badge/i18n-29_languages-9141ac.svg">
 </p>
 
@@ -291,7 +291,7 @@ ruff format --check .
 python3 -m pytest tests/ -q
 ```
 
-The suite currently contains 1939 tests. 47 of them need a graphical session
+The suite currently contains 1941 tests. 47 of them need a graphical session
 and are skipped without one.
 
 ### Project structure

@@ -13,8 +13,9 @@ export class WindowStyles {
         this._waitRetry = null;
     }
 
-    refresh(enabled, opacity = 37) {
-        this._desired = JSON.stringify([enabled, enabled ? opacity : 37]);
+    refresh(enabled, opacity = 37, opaqueFullscreen = false) {
+        this._desired = JSON.stringify([
+            enabled, enabled ? opacity : 37, enabled && opaqueFullscreen]);
         this._revision++;
         this._waitRetry?.();
         this._drain();
@@ -25,10 +26,12 @@ export class WindowStyles {
             return;
         const request = this._desired;
         const revision = this._revision;
-        const [enabled, opacity] = JSON.parse(request);
+        const [enabled, opacity, opaqueFullscreen] = JSON.parse(request);
         const argv = ['/usr/bin/python3', this._helperPath];
         if (enabled)
             argv.push('--enable', '--opacity', `${opacity}`);
+        if (opaqueFullscreen)
+            argv.push('--opaque-fullscreen');
         this._busy = true;
         try {
             const process = Gio.Subprocess.new(argv, Gio.SubprocessFlags.STDERR_PIPE);

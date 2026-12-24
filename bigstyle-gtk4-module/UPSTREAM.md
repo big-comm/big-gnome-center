@@ -1,7 +1,7 @@
 # BigStyle GTK 4 module
 
-Copied from BigStyle (`packages/gtk4-module`, `Makefile` and `src/`), with one
-local change listed below:
+Copied from BigStyle (`packages/gtk4-module`, `Makefile` and `src/`), with the
+local changes listed below:
 
 - Repository: https://github.com/biglinux/bigstyle
 - Branch: `dev-bigbruno`
@@ -24,10 +24,14 @@ surface, a Wayland protocol error that ends the program.
 In big-compositor and KDE sessions the module still asks for KDE's blur and adds
 its own window frame, which BigStyle stopped doing for GTK 4 windows there.
 
-## Local change
+## Local changes
 
-`src/bigstyle-gtk4.c`: `backdrop_shape` returns NULL when the window has no
-frame to read, and `apply` then keeps the blur and reads the next frame.
-Without it a window resized while its surface is frozen (hidden behind
-another window, waiting for the compositor's frame callback) loses its blur
-until the program restarts.
+- `src/bigstyle-gtk4.c`: `backdrop_shape` returns NULL when the window has no
+  frame to read, and `apply` then keeps the blur and reads the next frame.
+  Without it a window resized while its surface is frozen (hidden behind
+  another window, waiting for the compositor's frame callback) loses its blur
+  until the program restarts.
+- `src/bigstyle-gtk4.c`, `src/background-effect.c`: the blur request leaves out
+  the part the window's own content hides. `follow_cover` reads the opaque part
+  of every drawn frame, and `blur_covers` says whether the region already asked
+  for still holds the visible one.
