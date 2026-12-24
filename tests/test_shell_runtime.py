@@ -4,6 +4,7 @@
 import ast
 import gettext
 import json
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -285,6 +286,16 @@ def test_runtime_owns_light_shell_popovers_except_for_minimal():
     assert ".layout-switcher-light-date-menu .calendar-day" in stylesheet
     assert ".layout-switcher-light-date-menu .message" in stylesheet
     assert ".popup-menu-content.frosted-glass-shell-surface.quick-settings" in stylesheet
+
+
+def test_light_popovers_follow_new_panels_without_a_periodic_scan():
+    subprocess.run(
+        ["node", str(ROOT / "tests/shell_popover_theme.mjs")],
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
 
 
 def test_runtime_applies_owned_dock_settings_without_rebuilding_active_surface():

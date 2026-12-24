@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 
-@pytest.mark.parametrize("group", ["styles", "resources", "writer"])
+@pytest.mark.parametrize("group", ["styles", "resources", "material", "signals", "writer"])
 def test_frosted_resources(group):
     result = subprocess.run(
         ["node", str(Path(__file__).with_name("frosted_resources.mjs")), group],

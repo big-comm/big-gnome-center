@@ -13,6 +13,7 @@ import {createBackgroundEffect} from './roundedBackend.js';
 import {createRedrawGuard} from './redrawGuard.js';
 import {overscanWallpapers} from './wallpaperOverscan.js';
 
+export const OVERLAY_NAME_PREFIX = 'frosted-glass-';
 const EFFECT_NAME = 'communitybig-frosted-glass-shell';
 const CORNER_EFFECT_NAME = 'communitybig-frosted-glass-shell-corners';
 const REDRAW_GUARD_NAME = 'communitybig-frosted-glass-shell-redraw';
@@ -122,6 +123,8 @@ export class ShellBlurSurface {
         this._destroyed = false;
         this._lastConfig = null;
         this._pendingUpdate = false;
+        this._restylePending = false;
+        this._material = null;
         this._materialApplied = false;
         this._styles = new Map();
         this._classes = new Map();
@@ -149,6 +152,13 @@ export class ShellBlurSurface {
 
     _connectTargets() {
         this._connectGeometryHierarchy();
+        // Layout classes and theme reloads change the corner radius and border.
+        this._connect(this.actor, 'style-changed', () => {
+            if (this._isStyleMutation(this.actor))
+                return;
+            this._restylePending = true;
+            this._queueGeometryChanged();
+        });
         if (this._kind === 'panel') {
             this._connect(this.actor, 'style-changed', () => {
                 if (this._materialApplied && !this._destroyed &&
@@ -186,22 +196,32 @@ export class ShellBlurSurface {
             return;
         }
         this._pendingUpdate = false;
+        this._restylePending = false;
         this._cornerRadius = this._resolveCornerRadius();
         const borderless = this._isBorderlessSurface();
         this._setClass(this.actor, LIGHT_STYLE_CLASS, config.lightMode);
-        const monitor = Main.layoutManager.findMonitorForActor(this.actor) ??
-            Main.layoutManager.primaryMonitor;
-        const monitorChanged = config.mode === 'static' && monitor &&
-            monitor.index !== this._monitorIndex;
         const cornerMaskChanged = config.mode === 'static' &&
             Boolean(this._cornerEffect) !== (this._cornerRadius > 0);
-        if (!this._overlay || this._mode !== config.mode || monitorChanged ||
-            cornerMaskChanged)
-            this._rebuild(config.mode, monitor);
-        if (!this._overlay || !this._syncGeometry())
+        if (!this._overlay || this._mode !== config.mode ||
+            this._isWallpaperElsewhere() || cornerMaskChanged)
+            this._rebuild(config.mode, this._targetMonitor());
+        if (!this._overlay)
             return;
+        if (!this._syncGeometry()) {
+            this._pendingUpdate = true;
+            return;
+        }
 
         const scale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
+        // A restyle reflows the tint and a queued repaint redraws the blur;
+        // most updates change neither.
+        const material = [config.lightMode, config.tintOpacity, config.radius,
+            config.brightness, this._mode, this._monitorIndex, scale,
+            this._cornerRadius, borderless].join();
+        this._applyTargetStyle();
+        if (material === this._material)
+            return;
+        this._material = material;
         this._effect.radius = Math.max(0, Math.round(config.radius * scale));
         this._effect.brightness = config.brightness;
         if (this._mode === 'dynamic' && 'corner_radius' in this._effect)
@@ -216,7 +236,6 @@ export class ShellBlurSurface {
             `background-color: rgba(${tintColor}, ${config.tintOpacity.toFixed(3)}); ` +
             (borderless ? 'border: none; ' : `border: 1px solid ${borderColor}; `) +
             `border-radius: ${this._cornerRadius}px;`);
-        this._applyTargetStyle();
         this._effect.queue_repaint();
     }
 
@@ -464,7 +483,7 @@ export class ShellBlurSurface {
         this._mode = mode;
         this._monitorIndex = monitor?.index ?? -1;
         this._overlay = new St.Widget({
-            name: `frosted-glass-${this._kind}`,
+            name: `${OVERLAY_NAME_PREFIX}${this._kind}`,
             reactive: false,
             clip_to_allocation: true,
         });
@@ -508,7 +527,22 @@ export class ShellBlurSurface {
     _syncGeometry(duringLayout = false) {
         if (this._destroyed || !this._overlay || !this.actor)
             return false;
+        // A hidden target gets no layout to wait for; its mapping is watched.
+        if (!this.actor.mapped) {
+            this._overlay.visible = false;
+            return true;
+        }
         try {
+            // An actor waiting for its layout reports the size it requests,
+            // margins included, and stays silent when the layout then gives
+            // it the size it had. Read it again after that layout.
+            if (this.actor.has_allocation?.() === false) {
+                this._queueGeometryChanged();
+                // The top panel does not grow frame by frame as popups do,
+                // so it needs no estimate.
+                if (this._kind === 'panel' && this._overlay.width > 0)
+                    return true;
+            }
             const [stageX, stageY] = this.actor.get_transformed_position();
             const [stageWidth, stageHeight] = this.actor.get_transformed_size();
             const [groupX, groupY] = Main.uiGroup.get_transformed_position();
@@ -549,8 +583,7 @@ export class ShellBlurSurface {
             }
             const hasVisibleArea = !visibleClip ||
                 (visibleClip.width >= 1 && visibleClip.height >= 1);
-            this._overlay.visible = this.actor.visible && this.actor.mapped &&
-                hasVisibleArea;
+            this._overlay.visible = this.actor.visible && hasVisibleArea;
             this._overlay.opacity = this.actor.get_paint_opacity?.() ??
                 this.actor.opacity;
             this._tint?.set_size(width, height);
@@ -604,6 +637,20 @@ export class ShellBlurSurface {
         return visible;
     }
 
+    _targetMonitor() {
+        return Main.layoutManager.findMonitorForActor(this.actor) ??
+            Main.layoutManager.primaryMonitor;
+    }
+
+    // Static glass shows one monitor's wallpaper, and its target may reach
+    // another monitor only with the layout that follows an update.
+    _isWallpaperElsewhere() {
+        if (this._mode !== 'static')
+            return false;
+        const monitor = this._targetMonitor();
+        return Boolean(monitor) && monitor.index !== this._monitorIndex;
+    }
+
     _isReady() {
         if (!this.actor?.mapped)
             return false;
@@ -631,14 +678,16 @@ export class ShellBlurSurface {
     // overlay there leaves it unallocated until the next frame, and Clutter
     // warns for every animated frame; a resize waits for that frame.
     _allocationChanged() {
-        if (!this._overlay || this._pendingUpdate || !this._syncGeometry(true))
+        if (!this._overlay || this._pendingUpdate || !this._syncGeometry(true) ||
+            this._isWallpaperElsewhere())
             this._queueGeometryChanged();
     }
 
     _geometryChanged() {
         if (this._destroyed)
             return;
-        if ((!this._overlay || this._pendingUpdate) && this._lastConfig && this._isReady())
+        if ((!this._overlay || this._pendingUpdate || this._restylePending ||
+            this._isWallpaperElsewhere()) && this._lastConfig && this._isReady())
             this.update(this._lastConfig);
         else
             this._syncGeometry();
@@ -668,6 +717,7 @@ export class ShellBlurSurface {
         this._effect = null;
         this._cornerEffect = null;
         this._redrawGuard = null;
+        this._material = null;
         this._mode = null;
         this._monitorIndex = -1;
         const cleanup = action => {

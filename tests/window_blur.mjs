@@ -104,9 +104,11 @@ assert.equal(commands.length, beforeRepeat, 'Ignore unchanged requests');
 console.log('Window style helper serialization and rapid re-enable passed');
 
 const surfaceSource = fs.readFileSync(new URL('shellBlurSurface.js', base), 'utf8')
-    .replace(/^import .*;\n/gm, '').replace('export class', 'class');
+    .replace(/^import .*;\n/gm, '').replace(/^export /gm, '');
+// Style changes queue a restyle before the next frame.
+const shellGlobal = {compositor: {get_laters: () => ({add: () => 1, remove() {}})}};
 const Surface = vm.runInNewContext(surfaceSource + '\nShellBlurSurface;', {
-    console, Main: {uiGroup: {}},
+    console, global: shellGlobal, Meta: {LaterType: {BEFORE_REDRAW: 1}}, Main: {uiGroup: {}},
 });
 let panelStyle = 'background-color: rgba(0,0,0,0.7);';
 const panelSignals = new Map();
@@ -172,7 +174,7 @@ assert.equal(childSignals.size, 0);
 let disposedOverlay = false;
 let overlayDestroy;
 const OverlaySurface = vm.runInNewContext(surfaceSource + '\nShellBlurSurface;', {
-    console, Main: {uiGroup: {add_child() {}}},
+    console, global: shellGlobal, Meta: {LaterType: {BEFORE_REDRAW: 1}}, Main: {uiGroup: {add_child() {}}},
     attachBlurRepaint() {}, createBackgroundEffect: () => ({}), createRedrawGuard: () => ({}),
     St: {Widget: class {
         connect(_signal, callback) { overlayDestroy = callback; }
