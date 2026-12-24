@@ -1,0 +1,1849 @@
+From c49f30bb8d52d2cd76df7fe7d58252e87bf51b56 Mon Sep 17 00:00:00 2001
+From: Kristof Imeri <kristof@lanth.me>
+Date: Mon, 21 Dec 2026 14:23:59 +0100
+Subject: [PATCH 1/5] clutter/paint-nodes: Reuse the background blur snippet
+
+Cogl compares snippets by pointer. Keep the saturation and noise
+snippet on the ClutterContext so successive frames can reuse the
+compiled program. Release it with the context and continue to set
+effect parameters per pipeline.
+
+Closes: https://gitlab.gnome.org/GNOME/mutter/-/issues/5273
+---
+ clutter/clutter/clutter-paint-nodes.c | 20 ++++++++++++++++----
+ 1 file changed, 16 insertions(+), 4 deletions(-)
+
+diff --git a/clutter/clutter/clutter-paint-nodes.c b/clutter/clutter/clutter-paint-nodes.c
+index 92545b72e8b..30c860bd39d 100644
+--- a/clutter/clutter/clutter-paint-nodes.c
++++ b/clutter/clutter/clutter-paint-nodes.c
+@@ -1446,6 +1446,8 @@ add_blur_framebuffer_effect (CoglPipeline *pipeline,
+                              float         noise_width,
+                              float         noise_height)
+ {
++  static GQuark snippet_quark;
++  ClutterContext *context;
+   CoglSnippet *snippet;
+   int saturation_uniform;
+   int noise_uniform;
+@@ -1454,11 +1456,21 @@ add_blur_framebuffer_effect (CoglPipeline *pipeline,
+   if (saturation == 1.0f && noise == 0.0f)
+     return;
+ 
+-  snippet = cogl_snippet_new (COGL_SNIPPET_HOOK_FRAGMENT,
+-                              blur_framebuffer_effect_declarations,
+-                              blur_framebuffer_effect_source);
++  if (G_UNLIKELY (snippet_quark == 0))
++    snippet_quark = g_quark_from_static_string ("clutter-blur-framebuffer-snippet");
++
++  context = _clutter_context_get_default ();
++  snippet = g_object_get_qdata (G_OBJECT (context), snippet_quark);
++  if (G_UNLIKELY (!snippet))
++    {
++      snippet = cogl_snippet_new (COGL_SNIPPET_HOOK_FRAGMENT,
++                                  blur_framebuffer_effect_declarations,
++                                  blur_framebuffer_effect_source);
++      g_object_set_qdata_full (G_OBJECT (context), snippet_quark,
++                               snippet, g_object_unref);
++    }
++
+   cogl_pipeline_add_snippet (pipeline, snippet);
+-  g_object_unref (snippet);
+ 
+   saturation_uniform =
+     cogl_pipeline_get_uniform_location (pipeline,
+-- 
+GitLab
+
+
+From d20cd83f8b20e5ee5a0ac59261062ee49fd072e8 Mon Sep 17 00:00:00 2001
+From: Kristof Imeri <kristof@lanth.me>
+Date: Mon, 21 Dec 2026 14:26:04 +0100
+Subject: [PATCH 2/5] clutter/paint-nodes: Reuse background blur render targets
+
+Keep the capture and blur passes alive across paints of the same
+surface. Recreating them for each frame allocates textures and checks
+framebuffer completeness, which can force Mesa to drain its GL queue.
+
+Keep the source framebuffer and compositing parameters on the paint
+node. Reallocate the targets when their dimensions, radius or context
+change and release them with the background effect.
+
+https://gitlab.gnome.org/GNOME/mutter/-/issues/5273
+---
+ clutter/clutter/clutter-paint-node-private.h |   8 +-
+ clutter/clutter/clutter-paint-nodes.c        | 266 ++++++++++++-------
+ src/compositor/meta-background-effect.c      |  15 +-
+ src/compositor/meta-background-effect.h      |   3 +-
+ src/compositor/meta-surface-actor.c          |   3 +-
+ 5 files changed, 193 insertions(+), 102 deletions(-)
+
+diff --git a/clutter/clutter/clutter-paint-node-private.h b/clutter/clutter/clutter-paint-node-private.h
+index f54afbc0f0b..3aa329cef23 100644
+--- a/clutter/clutter/clutter-paint-node-private.h
++++ b/clutter/clutter/clutter-paint-node-private.h
+@@ -107,6 +107,11 @@ ClutterPaintNode *      _clutter_dummy_node_new                         (Clutter
+ G_GNUC_INTERNAL
+ guint                   clutter_paint_node_get_n_children               (ClutterPaintNode      *node);
+ 
++typedef struct _ClutterBlurCache ClutterBlurCache;
++
++CLUTTER_EXPORT
++void clutter_blur_cache_unref (ClutterBlurCache *cache);
++
+ CLUTTER_EXPORT
+ ClutterPaintNode * clutter_blur_node_new_from_framebuffer          (CoglFramebuffer       *framebuffer,
+                                                                     int                    src_x,
+@@ -116,7 +121,8 @@ ClutterPaintNode * clutter_blur_node_new_from_framebuffer          (CoglFramebuf
+                                                                     float                  radius,
+                                                                     float                  saturation,
+                                                                     float                  noise,
+-                                                                    uint8_t                opacity);
++                                                                    uint8_t                opacity,
++                                                                    ClutterBlurCache     **cache_slot);
+ 
+ #define CLUTTER_TYPE_EFFECT_NODE                (clutter_effect_node_get_type ())
+ #define CLUTTER_EFFECT_NODE(obj)                (G_TYPE_CHECK_INSTANCE_CAST ((obj), CLUTTER_TYPE_EFFECT_NODE, ClutterEffectNode))
+diff --git a/clutter/clutter/clutter-paint-nodes.c b/clutter/clutter/clutter-paint-nodes.c
+index 30c860bd39d..06971c069c7 100644
+--- a/clutter/clutter/clutter-paint-nodes.c
++++ b/clutter/clutter/clutter-paint-nodes.c
+@@ -1357,29 +1357,53 @@ clutter_blit_node_add_blit_rectangle (ClutterBlitNode *blit_node,
+  * ClutterBlurNode:
+  */
+ 
++struct _ClutterBlurCache
++{
++  ClutterBlur *blur;
++  CoglFramebuffer *offscreen;
++  CoglFramebuffer *capture_framebuffer;
++  CoglPipeline *capture_pipeline;
++  unsigned int width;
++  unsigned int height;
++  float radius;
++};
++
++static void
++clutter_blur_cache_clear (gpointer data)
++{
++  ClutterBlurCache *cache = data;
++
++  g_clear_pointer (&cache->blur, clutter_blur_free);
++  g_clear_object (&cache->offscreen);
++  g_clear_object (&cache->capture_framebuffer);
++  g_clear_object (&cache->capture_pipeline);
++}
++
++void
++clutter_blur_cache_unref (ClutterBlurCache *cache)
++{
++  g_rc_box_release_full (cache, clutter_blur_cache_clear);
++}
++
+ struct _ClutterBlurNode
+ {
+   ClutterLayerNode parent_instance;
+ 
+-  ClutterBlur *blur;
++  ClutterBlurCache *cache;
+   CoglFramebuffer *source_framebuffer;
+-  CoglFramebuffer *capture_framebuffer;
+-  CoglPipeline *capture_pipeline;
+   int source_x;
+   int source_y;
+-  int source_width;
+-  int source_height;
+ };
+ 
+ G_DEFINE_TYPE (ClutterBlurNode, clutter_blur_node, CLUTTER_TYPE_LAYER_NODE)
+ 
+ static gboolean
+-create_blur_capture_render_objects (ClutterBlurNode *blur_node,
+-                                    unsigned int     width,
+-                                    unsigned int     height)
++create_blur_capture_render_objects (ClutterBlurCache *cache,
++                                    unsigned int      width,
++                                    unsigned int      height)
+ {
+   CoglContext *cogl_context =
+-    cogl_framebuffer_get_context (blur_node->source_framebuffer);
++    cogl_framebuffer_get_context (cache->offscreen);
+   g_autoptr (CoglTexture) texture = NULL;
+   g_autoptr (CoglOffscreen) offscreen = NULL;
+   g_autoptr (GError) error = NULL;
+@@ -1394,13 +1418,13 @@ create_blur_capture_render_objects (ClutterBlurNode *blur_node,
+       return FALSE;
+     }
+ 
+-  blur_node->capture_pipeline = cogl_pipeline_copy (default_texture_pipeline);
+-  cogl_pipeline_set_layer_filters (blur_node->capture_pipeline, 0,
++  cache->capture_pipeline = cogl_pipeline_copy (default_texture_pipeline);
++  cogl_pipeline_set_layer_filters (cache->capture_pipeline, 0,
+                                    COGL_PIPELINE_FILTER_LINEAR,
+                                    COGL_PIPELINE_FILTER_LINEAR);
+-  cogl_pipeline_set_layer_texture (blur_node->capture_pipeline, 0, texture);
++  cogl_pipeline_set_layer_texture (cache->capture_pipeline, 0, texture);
+ 
+-  blur_node->capture_framebuffer =
++  cache->capture_framebuffer =
+     COGL_FRAMEBUFFER (g_steal_pointer (&offscreen));
+ 
+   return TRUE;
+@@ -1512,8 +1536,8 @@ clutter_blur_node_post_draw (ClutterPaintNode    *node,
+       CoglFramebuffer *capture_target;
+       g_autoptr (GError) error = NULL;
+ 
+-      capture_target = blur_node->capture_framebuffer
+-        ? blur_node->capture_framebuffer
++      capture_target = blur_node->cache->capture_framebuffer
++        ? blur_node->cache->capture_framebuffer
+         : layer_node->offscreen;
+ 
+       should_blur =
+@@ -1523,15 +1547,15 @@ clutter_blur_node_post_draw (ClutterPaintNode    *node,
+                                blur_node->source_y,
+                                0,
+                                0,
+-                               blur_node->source_width,
+-                               blur_node->source_height,
++                               blur_node->cache->width,
++                               blur_node->cache->height,
+                                &error);
+       if (!should_blur)
+         {
+           g_warning ("Failed to capture blur node framebuffer: %s",
+                      error->message);
+         }
+-      else if (blur_node->capture_framebuffer)
++      else if (blur_node->cache->capture_framebuffer)
+         {
+           CoglColor transparent;
+           float dst_width;
+@@ -1545,7 +1569,7 @@ clutter_blur_node_post_draw (ClutterPaintNode    *node,
+                                   COGL_BUFFER_BIT_COLOR,
+                                   &transparent);
+           cogl_framebuffer_draw_textured_rectangle (layer_node->offscreen,
+-                                                    blur_node->capture_pipeline,
++                                                    blur_node->cache->capture_pipeline,
+                                                     0.0, 0.0,
+                                                     dst_width, dst_height,
+                                                     0.0, 0.0,
+@@ -1554,7 +1578,7 @@ clutter_blur_node_post_draw (ClutterPaintNode    *node,
+     }
+ 
+   if (should_blur)
+-    clutter_blur_apply (blur_node->blur);
++    clutter_blur_apply (blur_node->cache->blur);
+ 
+   parent_class->post_draw (node, paint_context);
+ }
+@@ -1564,10 +1588,8 @@ clutter_blur_node_finalize (ClutterPaintNode *node)
+ {
+   ClutterBlurNode *blur_node = CLUTTER_BLUR_NODE (node);
+ 
+-  g_clear_pointer (&blur_node->blur, clutter_blur_free);
++  g_clear_pointer (&blur_node->cache, clutter_blur_cache_unref);
+   g_clear_object (&blur_node->source_framebuffer);
+-  g_clear_object (&blur_node->capture_framebuffer);
+-  g_clear_object (&blur_node->capture_pipeline);
+ 
+   CLUTTER_PAINT_NODE_CLASS (clutter_blur_node_parent_class)->finalize (node);
+ }
+@@ -1587,41 +1609,24 @@ clutter_blur_node_init (ClutterBlurNode *blur_node)
+ {
+ }
+ 
+-/**
+- * clutter_blur_node_new:
+- * @width width of the blur layer
+- * @height: height of the blur layer
+- * @radius: radius (in pixels) of the blur
+- *
+- * Creates a new #ClutterBlurNode.
+- *
+- * Children of this node will be painted inside a separate framebuffer,
+- * which will be blurred and painted on the current draw framebuffer.
+- *
+- * Return value: (transfer full): the newly created #ClutterBlurNode.
+- *   Use clutter_paint_node_unref() when done.
+- */
+-ClutterPaintNode *
+-clutter_blur_node_new (unsigned int width,
+-                       unsigned int height,
+-                       float        radius)
++static ClutterBlurCache *
++clutter_blur_cache_new (unsigned int width,
++                        unsigned int height,
++                        float        radius)
+ {
+   g_autoptr (CoglOffscreen) offscreen = NULL;
+   g_autoptr (CoglTexture) texture = NULL;
+   g_autoptr (GError) error = NULL;
+-  ClutterLayerNode *layer_node;
+-  ClutterBlurNode *blur_node;
++  ClutterBlurCache *cache;
+   ClutterContext *context;
+   ClutterBackend *backend;
+   CoglContext *cogl_context;
+-  ClutterBlur *blur;
+ 
+   g_return_val_if_fail (radius >= 0.0, NULL);
+ 
+   context = _clutter_context_get_default ();
+   backend = clutter_context_get_backend (context);
+   cogl_context = clutter_backend_get_cogl_context (backend);
+-  blur_node = _clutter_paint_node_create (CLUTTER_TYPE_BLUR_NODE);
+   texture = cogl_texture_2d_new_with_size (cogl_context, width, height);
+ 
+   cogl_texture_set_premultiplied (texture, TRUE);
+@@ -1631,35 +1636,121 @@ clutter_blur_node_new (unsigned int width,
+     {
+       g_warning ("Unable to allocate paint node offscreen: %s",
+                  error->message);
+-      goto out;
++      return NULL;
+     }
+ 
+-  blur = clutter_blur_new (texture, radius);
+-  blur_node->blur = blur;
+-
+-  if (!blur)
++  cache = g_rc_box_new0 (ClutterBlurCache);
++  cache->blur = clutter_blur_new (texture, radius);
++  if (!cache->blur)
+     {
++      clutter_blur_cache_unref (cache);
+       g_warning ("Failed to create blur pipeline");
+-      goto out;
++      return NULL;
+     }
+ 
++  cache->offscreen = COGL_FRAMEBUFFER (g_steal_pointer (&offscreen));
++  cogl_framebuffer_orthographic (cache->offscreen,
++                                 0.0, 0.0,
++                                 width, height,
++                                 0.0, 1.0);
++
++  return cache;
++}
++
++static ClutterBlurNode *
++create_blur_node (ClutterBlurCache *cache)
++{
++  ClutterBlurNode *blur_node;
++  ClutterLayerNode *layer_node;
++
++  blur_node = _clutter_paint_node_create (CLUTTER_TYPE_BLUR_NODE);
++  blur_node->cache = cache;
+   layer_node = CLUTTER_LAYER_NODE (blur_node);
+-  layer_node->offscreen = COGL_FRAMEBUFFER (g_steal_pointer (&offscreen));
++  layer_node->offscreen = g_object_ref (cache->offscreen);
+   layer_node->pipeline = cogl_pipeline_copy (default_texture_pipeline);
+   cogl_pipeline_set_layer_filters (layer_node->pipeline, 0,
+                                    COGL_PIPELINE_FILTER_LINEAR,
+                                    COGL_PIPELINE_FILTER_LINEAR);
+-  cogl_pipeline_set_layer_texture (layer_node->pipeline,
+-                                   0,
+-                                   clutter_blur_get_texture (blur));
++  cogl_pipeline_set_layer_texture (layer_node->pipeline, 0,
++                                   clutter_blur_get_texture (cache->blur));
+ 
+-  cogl_framebuffer_orthographic (layer_node->offscreen,
+-                                 0.0, 0.0,
+-                                 width, height,
+-                                 0.0, 1.0);
++  return blur_node;
++}
++
++/**
++ * clutter_blur_node_new:
++ * @width width of the blur layer
++ * @height: height of the blur layer
++ * @radius: radius (in pixels) of the blur
++ *
++ * Creates a new #ClutterBlurNode.
++ *
++ * Children of this node will be painted inside a separate framebuffer,
++ * which will be blurred and painted on the current draw framebuffer.
++ *
++ * Return value: (transfer full): the newly created #ClutterBlurNode.
++ *   Use clutter_paint_node_unref() when done.
++ */
++ClutterPaintNode *
++clutter_blur_node_new (unsigned int width,
++                       unsigned int height,
++                       float        radius)
++{
++  ClutterBlurCache *cache;
++
++  cache = clutter_blur_cache_new (width, height, radius);
++  if (!cache)
++    return NULL;
++
++  return CLUTTER_PAINT_NODE (create_blur_node (cache));
++}
++
++static ClutterBlurCache *
++acquire_blur_cache (CoglFramebuffer   *framebuffer,
++                    unsigned int       width,
++                    unsigned int       height,
++                    float              radius,
++                    ClutterBlurCache **cache_slot)
++{
++  ClutterBlurCache *cache = cache_slot ? *cache_slot : NULL;
++  float downscale_factor;
++  unsigned int scaled_width;
++  unsigned int scaled_height;
++
++  if (cache &&
++      cache->width == width && cache->height == height &&
++      cache->radius == radius &&
++      cogl_framebuffer_get_context (cache->offscreen) ==
++      cogl_framebuffer_get_context (framebuffer))
++    return g_rc_box_acquire (cache);
++
++  if (cache_slot)
++    g_clear_pointer (cache_slot, clutter_blur_cache_unref);
++
++  downscale_factor =
++    clutter_blur_calculate_downscale_factor (width, height, radius);
++  scaled_width = MAX (1u, (unsigned int) floorf (width / downscale_factor));
++  scaled_height = MAX (1u, (unsigned int) floorf (height / downscale_factor));
++
++  cache = clutter_blur_cache_new (scaled_width, scaled_height,
++                                  radius / downscale_factor);
++  if (!cache)
++    return NULL;
++
++  cache->width = width;
++  cache->height = height;
++  cache->radius = radius;
++  if (downscale_factor > 1.0f &&
++      !create_blur_capture_render_objects (cache, width, height))
++    {
++      clutter_blur_cache_unref (cache);
++      return NULL;
++    }
+ 
+-out:
+-  return (ClutterPaintNode *) blur_node;
++  if (cache_slot)
++    *cache_slot = g_rc_box_acquire (cache);
++
++  return cache;
+ }
+ 
+ /**
+@@ -1673,6 +1764,7 @@ out:
+  * @saturation: saturation multiplier to apply after blurring
+  * @noise: noise amount to apply after blurring
+  * @opacity: opacity to paint the blurred contents with
++ * @cache_slot: (optional): reusable render targets for this blur
+  *
+  * Creates a new #ClutterBlurNode that captures a source framebuffer region
+  * instead of rendering child nodes into the blur layer.
+@@ -1681,25 +1773,22 @@ out:
+  *   Use clutter_paint_node_unref() when done.
+  */
+ ClutterPaintNode *
+-clutter_blur_node_new_from_framebuffer (CoglFramebuffer *framebuffer,
+-                                        int              src_x,
+-                                        int              src_y,
+-                                        unsigned int     width,
+-                                        unsigned int     height,
+-                                        float            radius,
+-                                        float            saturation,
+-                                        float            noise,
+-                                        uint8_t          opacity)
+-{
+-  ClutterPaintNode *node;
++clutter_blur_node_new_from_framebuffer (CoglFramebuffer  *framebuffer,
++                                        int               src_x,
++                                        int               src_y,
++                                        unsigned int      width,
++                                        unsigned int      height,
++                                        float             radius,
++                                        float             saturation,
++                                        float             noise,
++                                        uint8_t           opacity,
++                                        ClutterBlurCache **cache_slot)
++{
++  ClutterBlurCache *cache;
+   ClutterBlurNode *blur_node;
+   ClutterLayerNode *layer_node;
+   CoglColor color;
+   float opacity_f;
+-  float downscale_factor;
+-  unsigned int scaled_width;
+-  unsigned int scaled_height;
+-  float scaled_radius;
+ 
+   g_return_val_if_fail (COGL_IS_FRAMEBUFFER (framebuffer), NULL);
+   g_return_val_if_fail (width > 0, NULL);
+@@ -1708,31 +1797,14 @@ clutter_blur_node_new_from_framebuffer (CoglFramebuffer *framebuffer,
+   g_return_val_if_fail (saturation >= 0.0, NULL);
+   g_return_val_if_fail (noise >= 0.0, NULL);
+ 
+-  downscale_factor =
+-    clutter_blur_calculate_downscale_factor (width, height, radius);
+-  scaled_width = MAX (1u, (unsigned int) floorf (width / downscale_factor));
+-  scaled_height = MAX (1u, (unsigned int) floorf (height / downscale_factor));
+-  scaled_radius = radius / downscale_factor;
+-
+-  node = clutter_blur_node_new (scaled_width, scaled_height, scaled_radius);
+-  if (!node)
++  cache = acquire_blur_cache (framebuffer, width, height, radius, cache_slot);
++  if (!cache)
+     return NULL;
+ 
+-  blur_node = CLUTTER_BLUR_NODE (node);
++  blur_node = create_blur_node (cache);
+   blur_node->source_framebuffer = g_object_ref (framebuffer);
+   blur_node->source_x = src_x;
+   blur_node->source_y = src_y;
+-  blur_node->source_width = width;
+-  blur_node->source_height = height;
+-
+-  if (downscale_factor > 1.0f)
+-    {
+-      if (!create_blur_capture_render_objects (blur_node, width, height))
+-        {
+-          clutter_paint_node_unref (node);
+-          return NULL;
+-        }
+-    }
+ 
+   layer_node = CLUTTER_LAYER_NODE (blur_node);
+   layer_node->skip_color_state_transform = TRUE;
+@@ -1747,5 +1819,5 @@ clutter_blur_node_new_from_framebuffer (CoglFramebuffer *framebuffer,
+   cogl_color_init_from_4f (&color, opacity_f, opacity_f, opacity_f, opacity_f);
+   cogl_pipeline_set_color (layer_node->pipeline, &color);
+ 
+-  return node;
++  return CLUTTER_PAINT_NODE (blur_node);
+ }
+diff --git a/src/compositor/meta-background-effect.c b/src/compositor/meta-background-effect.c
+index 9ab395e86fe..c6517244dce 100644
+--- a/src/compositor/meta-background-effect.c
++++ b/src/compositor/meta-background-effect.c
+@@ -31,6 +31,7 @@ struct _MetaBackgroundBlur
+   ClutterActor *actor;
+   MtkRegion *blur_region;
+   float radius;
++  ClutterBlurCache *cache;
+   MetaStageRedrawClipFilter *redraw_clip_filter;
+ };
+ 
+@@ -285,6 +286,7 @@ meta_background_blur_destroy (MetaBackgroundBlur *blur)
+   g_clear_pointer (&blur->redraw_clip_filter,
+                    meta_stage_remove_redraw_clip_filter);
+   g_clear_pointer (&blur->blur_region, mtk_region_unref);
++  g_clear_pointer (&blur->cache, clutter_blur_cache_unref);
+   g_free (blur);
+ }
+ 
+@@ -567,7 +569,8 @@ add_blur_rectangle (ClutterPaintNode           *paint_node,
+ }
+ 
+ void
+-meta_background_effect_paint_blur_region (ClutterPaintNode       *root_node,
++meta_background_effect_paint_blur_region (MetaBackgroundBlur     *blur,
++                                          ClutterPaintNode       *root_node,
+                                           ClutterActor           *actor,
+                                           ClutterPaintContext    *paint_context,
+                                           const ClutterActorBox  *content_box,
+@@ -581,6 +584,8 @@ meta_background_effect_paint_blur_region (ClutterPaintNode       *root_node,
+                                           uint8_t                 opacity)
+ {
+   ClutterActor *stage;
++  ClutterBlurCache **cache_slot = NULL;
++  ClutterStageView *view;
+   CoglFramebuffer *source_framebuffer;
+   FramebufferTransform framebuffer_transform;
+   ClutterActorBox extents_actor_box;
+@@ -672,6 +677,11 @@ meta_background_effect_paint_blur_region (ClutterPaintNode       *root_node,
+                                          &source_rect))
+     return;
+ 
++  view = clutter_paint_context_get_stage_view (paint_context);
++  if (blur && view && !clutter_actor_is_in_clone_paint (actor) &&
++      source_framebuffer == clutter_stage_view_get_framebuffer (view))
++    cache_slot = &blur->cache;
++
+   blur_node =
+     clutter_blur_node_new_from_framebuffer (source_framebuffer,
+                                             source_rect.x,
+@@ -681,7 +691,8 @@ meta_background_effect_paint_blur_region (ClutterPaintNode       *root_node,
+                                             blur_radius,
+                                             saturation,
+                                             noise,
+-                                            opacity);
++                                            opacity,
++                                            cache_slot);
+   if (!blur_node)
+     return;
+ 
+diff --git a/src/compositor/meta-background-effect.h b/src/compositor/meta-background-effect.h
+index 15a02d89bc3..749b2d895c3 100644
+--- a/src/compositor/meta-background-effect.h
++++ b/src/compositor/meta-background-effect.h
+@@ -30,7 +30,8 @@ MetaBackgroundBlur * meta_background_blur_new (ClutterActor    *actor,
+                                                float            radius);
+ void meta_background_blur_destroy (MetaBackgroundBlur *blur);
+ 
+-void meta_background_effect_paint_blur_region (ClutterPaintNode       *root_node,
++void meta_background_effect_paint_blur_region (MetaBackgroundBlur     *blur,
++                                               ClutterPaintNode       *root_node,
+                                                ClutterActor           *actor,
+                                                ClutterPaintContext    *paint_context,
+                                                const ClutterActorBox  *content_box,
+diff --git a/src/compositor/meta-surface-actor.c b/src/compositor/meta-surface-actor.c
+index 472be85966e..eed1f6f29e0 100644
+--- a/src/compositor/meta-surface-actor.c
++++ b/src/compositor/meta-surface-actor.c
+@@ -823,7 +823,8 @@ meta_surface_actor_paint_background_effects (MetaSurfaceActor    *surface_actor,
+                                               &blur_radius,
+                                               &saturation,
+                                               &noise);
+-  meta_background_effect_paint_blur_region (root_node,
++  meta_background_effect_paint_blur_region (priv->background_blur,
++                                            root_node,
+                                             CLUTTER_ACTOR (surface_actor),
+                                             paint_context,
+                                             content_box,
+-- 
+GitLab
+
+
+From 525fee68df5e2e107602073b8e11a8e66420f35f Mon Sep 17 00:00:00 2001
+From: Kristof Imeri <kristof@lanth.me>
+Date: Mon, 21 Dec 2026 14:26:05 +0100
+Subject: [PATCH 3/5] clutter: Track the sole source of clipped redraws
+
+Pass the source actor through the stage view to redraw clip filters.
+Discard the source for mixed, accumulated or unclipped redraws.
+---
+ clutter/clutter/clutter-actor.c              | 15 ++++++++++-----
+ clutter/clutter/clutter-stage-private.h      |  3 ++-
+ clutter/clutter/clutter-stage-view-private.h |  7 ++++++-
+ clutter/clutter/clutter-stage-view.c         | 19 ++++++++++++++++++-
+ clutter/clutter/clutter-stage.c              | 15 +++++++++------
+ src/backends/meta-stage-impl.c               |  7 +++++--
+ src/backends/meta-stage-private.h            |  4 +++-
+ src/backends/meta-stage.c                    |  4 +++-
+ src/compositor/meta-background-effect.c      |  1 +
+ 9 files changed, 57 insertions(+), 18 deletions(-)
+
+diff --git a/clutter/clutter/clutter-actor.c b/clutter/clutter/clutter-actor.c
+index 538e3a1dc29..61280ab8e60 100644
+--- a/clutter/clutter/clutter-actor.c
++++ b/clutter/clutter/clutter-actor.c
+@@ -15014,7 +15014,12 @@ add_actor_to_redraw_clip (ClutterActor       *self,
+       unsigned int i;
+ 
+       for (i = 0; i < priv->next_redraw_clips->len; i++)
+-        clutter_stage_add_to_redraw_clip (stage, &g_array_index (priv->next_redraw_clips, ClutterPaintVolume, i));
++        {
++          ClutterPaintVolume *clip =
++            &g_array_index (priv->next_redraw_clips, ClutterPaintVolume, i);
++
++          clutter_stage_add_to_redraw_clip (stage, clip, self);
++        }
+ 
+       priv->next_redraw_clips->len = 0;
+     }
+@@ -15026,21 +15031,21 @@ add_actor_to_redraw_clip (ClutterActor       *self,
+       if (old_visible_paint_volume == NULL || !priv->visible_paint_volume_valid)
+         goto full_stage_redraw;
+ 
+-      clutter_stage_add_to_redraw_clip (stage, old_visible_paint_volume);
+-      clutter_stage_add_to_redraw_clip (stage, &priv->visible_paint_volume);
++      clutter_stage_add_to_redraw_clip (stage, old_visible_paint_volume, NULL);
++      clutter_stage_add_to_redraw_clip (stage, &priv->visible_paint_volume, NULL);
+     }
+   else
+     {
+       if (!priv->visible_paint_volume_valid)
+         goto full_stage_redraw;
+ 
+-      clutter_stage_add_to_redraw_clip (stage, &priv->visible_paint_volume);
++      clutter_stage_add_to_redraw_clip (stage, &priv->visible_paint_volume, NULL);
+     }
+ 
+   return;
+ 
+ full_stage_redraw:
+-  clutter_stage_add_to_redraw_clip (stage, NULL);
++  clutter_stage_add_to_redraw_clip (stage, NULL, NULL);
+ }
+ 
+ static gboolean
+diff --git a/clutter/clutter/clutter-stage-private.h b/clutter/clutter/clutter-stage-private.h
+index 32632537594..2986bbb685b 100644
+--- a/clutter/clutter/clutter-stage-private.h
++++ b/clutter/clutter/clutter-stage-private.h
+@@ -136,7 +136,8 @@ void clutter_stage_notify_action_implicit_grab (ClutterStage  *self,
+                                                 ClutterSprite *sprite);
+ 
+ void clutter_stage_add_to_redraw_clip (ClutterStage       *self,
+-                                       ClutterPaintVolume *clip);
++                                       ClutterPaintVolume *clip,
++                                       ClutterActor       *source);
+ 
+ CLUTTER_EXPORT
+ ClutterGrab * clutter_stage_grab_input_only_inactive (ClutterStage        *self,
+diff --git a/clutter/clutter/clutter-stage-view-private.h b/clutter/clutter/clutter-stage-view-private.h
+index deebba212c6..325f2f6a941 100644
+--- a/clutter/clutter/clutter-stage-view-private.h
++++ b/clutter/clutter/clutter-stage-view-private.h
+@@ -50,13 +50,18 @@ CLUTTER_EXPORT
+ void clutter_stage_view_add_redraw_clip (ClutterStageView   *view,
+                                          const MtkRectangle *clip);
+ 
++void clutter_stage_view_add_redraw_clip_for_actor (ClutterStageView   *view,
++                                                   const MtkRectangle *clip,
++                                                   ClutterActor       *source);
++
+ gboolean clutter_stage_view_has_full_redraw_clip (ClutterStageView *view);
+ 
+ CLUTTER_EXPORT
+ gboolean clutter_stage_view_has_redraw_clip (ClutterStageView *view);
+ 
+ CLUTTER_EXPORT
+-MtkRegion * clutter_stage_view_take_accumulated_redraw_clip (ClutterStageView *view);
++MtkRegion * clutter_stage_view_take_accumulated_redraw_clip (ClutterStageView  *view,
++                                                             ClutterActor     **source);
+ 
+ CLUTTER_EXPORT
+ void clutter_stage_view_accumulate_redraw_clip (ClutterStageView *view);
+diff --git a/clutter/clutter/clutter-stage-view.c b/clutter/clutter/clutter-stage-view.c
+index f4f2f0416bc..305a0e19697 100644
+--- a/clutter/clutter/clutter-stage-view.c
++++ b/clutter/clutter/clutter-stage-view.c
+@@ -88,6 +88,7 @@ typedef struct _ClutterStageViewPrivate
+ 
+   CoglScanout *next_scanout;
+ 
++  ClutterActor *redraw_actor;
+   gboolean has_redraw_clip;
+   MtkRegion *redraw_clip;
+   gboolean has_accumulated_redraw_clip;
+@@ -733,6 +734,14 @@ maybe_mark_full_redraw (ClutterStageView  *view,
+ void
+ clutter_stage_view_add_redraw_clip (ClutterStageView   *view,
+                                     const MtkRectangle *clip)
++{
++  clutter_stage_view_add_redraw_clip_for_actor (view, clip, NULL);
++}
++
++void
++clutter_stage_view_add_redraw_clip_for_actor (ClutterStageView   *view,
++                                              const MtkRectangle *clip,
++                                              ClutterActor       *source)
+ {
+   ClutterStageViewPrivate *priv =
+     clutter_stage_view_get_instance_private (view);
+@@ -740,6 +749,11 @@ clutter_stage_view_add_redraw_clip (ClutterStageView   *view,
+   if (priv->has_redraw_clip && !priv->redraw_clip)
+     return;
+ 
++  if (!priv->has_redraw_clip)
++    g_set_weak_pointer (&priv->redraw_actor, source);
++  else if (priv->redraw_actor != source)
++    g_clear_weak_pointer (&priv->redraw_actor);
++
+   if (!clip)
+     {
+       g_clear_pointer (&priv->redraw_clip, mtk_region_unref);
+@@ -783,13 +797,15 @@ clutter_stage_view_has_full_redraw_clip (ClutterStageView *view)
+ }
+ 
+ MtkRegion *
+-clutter_stage_view_take_accumulated_redraw_clip (ClutterStageView *view)
++clutter_stage_view_take_accumulated_redraw_clip (ClutterStageView  *view,
++                                                 ClutterActor     **source)
+ {
+   ClutterStageViewPrivate *priv =
+     clutter_stage_view_get_instance_private (view);
+ 
+   g_return_val_if_fail (priv->has_redraw_clip, NULL);
+ 
++  *source = priv->has_accumulated_redraw_clip ? NULL : priv->redraw_actor;
+   clutter_stage_view_accumulate_redraw_clip (view);
+ 
+   priv->has_accumulated_redraw_clip = FALSE;
+@@ -1315,6 +1331,7 @@ clutter_stage_view_dispose (GObject *object)
+   g_clear_object (&priv->offscreen);
+   g_clear_object (&priv->offscreen_pipeline);
+   g_clear_object (&priv->output_color_state);
++  g_clear_weak_pointer (&priv->redraw_actor);
+   g_clear_pointer (&priv->redraw_clip, mtk_region_unref);
+   g_clear_pointer (&priv->accumulated_redraw_clip, mtk_region_unref);
+   g_clear_pointer (&priv->frame_clock, clutter_frame_clock_destroy);
+diff --git a/clutter/clutter/clutter-stage.c b/clutter/clutter/clutter-stage.c
+index 4599e32f984..c89d258998e 100644
+--- a/clutter/clutter/clutter-stage.c
++++ b/clutter/clutter/clutter-stage.c
+@@ -206,7 +206,8 @@ clutter_stage_get_preferred_height (ClutterActor *self,
+ 
+ static void
+ clutter_stage_add_redraw_clip (ClutterStage *stage,
+-                               MtkRectangle *clip)
++                               MtkRectangle *clip,
++                               ClutterActor *source)
+ {
+   GList *l;
+ 
+@@ -226,7 +227,8 @@ clutter_stage_add_redraw_clip (ClutterStage *stage,
+           clutter_stage_view_get_layout (view, &view_layout);
+           if (mtk_rectangle_intersect (&view_layout, clip,
+                                        &intersection))
+-            clutter_stage_view_add_redraw_clip (view, &intersection);
++            clutter_stage_view_add_redraw_clip_for_actor (view, &intersection,
++                                                          source);
+         }
+     }
+ }
+@@ -249,7 +251,7 @@ queue_full_redraw (ClutterStage *stage)
+   if (stage_window == NULL)
+     return;
+ 
+-  clutter_stage_add_redraw_clip (stage, NULL);
++  clutter_stage_add_redraw_clip (stage, NULL, NULL);
+ }
+ 
+ static void
+@@ -2527,7 +2529,8 @@ clutter_stage_schedule_update (ClutterStage *stage)
+ 
+ void
+ clutter_stage_add_to_redraw_clip (ClutterStage       *stage,
+-                                  ClutterPaintVolume *redraw_clip)
++                                  ClutterPaintVolume *redraw_clip,
++                                  ClutterActor       *source)
+ {
+   ClutterStageWindow *stage_window;
+   ClutterActorBox bounding_box;
+@@ -2546,7 +2549,7 @@ clutter_stage_add_to_redraw_clip (ClutterStage       *stage,
+ 
+   if (redraw_clip == NULL)
+     {
+-      clutter_stage_add_redraw_clip (stage, NULL);
++      clutter_stage_add_redraw_clip (stage, NULL, NULL);
+       return;
+     }
+ 
+@@ -2577,7 +2580,7 @@ clutter_stage_add_to_redraw_clip (ClutterStage       *stage,
+   stage_clip.width = (int) (intersection_box.x2 - stage_clip.x);
+   stage_clip.height = (int) (intersection_box.y2 - stage_clip.y);
+ 
+-  clutter_stage_add_redraw_clip (stage, &stage_clip);
++  clutter_stage_add_redraw_clip (stage, &stage_clip, source);
+ }
+ 
+ int64_t
+diff --git a/src/backends/meta-stage-impl.c b/src/backends/meta-stage-impl.c
+index 1d9aa111151..7eb6a4019bc 100644
+--- a/src/backends/meta-stage-impl.c
++++ b/src/backends/meta-stage-impl.c
+@@ -516,6 +516,7 @@ meta_stage_impl_redraw_view_primary (MetaStageImpl    *stage_impl,
+   float fb_scale;
+   int fb_width, fb_height;
+   int buffer_age = 0;
++  ClutterActor *redraw_actor;
+ 
+   COGL_TRACE_BEGIN_SCOPED (RedrawViewPrimary,
+                            "Meta::StageImpl::redraw_view_primary()");
+@@ -532,10 +533,12 @@ meta_stage_impl_redraw_view_primary (MetaStageImpl    *stage_impl,
+     COGL_IS_ONSCREEN (onscreen) &&
+     cogl_context_has_winsys_feature (context, COGL_WINSYS_FEATURE_BUFFER_AGE);
+ 
+-  redraw_clip = clutter_stage_view_take_accumulated_redraw_clip (stage_view);
++  redraw_clip = clutter_stage_view_take_accumulated_redraw_clip (stage_view,
++                                                                 &redraw_actor);
+   meta_stage_apply_redraw_clip_filters (META_STAGE (stage_impl->wrapper),
+                                         stage_view,
+-                                        redraw_clip);
++                                        redraw_clip,
++                                        redraw_actor);
+ 
+   /* NB: a NULL redraw clip == full stage redraw */
+   if (!redraw_clip)
+diff --git a/src/backends/meta-stage-private.h b/src/backends/meta-stage-private.h
+index ed3063c68a0..c44ac35ef85 100644
+--- a/src/backends/meta-stage-private.h
++++ b/src/backends/meta-stage-private.h
+@@ -47,6 +47,7 @@ typedef void (* MetaStageWatchFunc) (MetaStage        *stage,
+ typedef gboolean (* MetaStageRedrawClipFilterFunc) (MetaStage        *stage,
+                                                     ClutterStageView *stage_view,
+                                                     MtkRegion        *redraw_clip,
++                                                    ClutterActor     *redraw_actor,
+                                                     gpointer          user_data);
+ 
+ ClutterActor     *meta_stage_new                     (MetaBackend *backend);
+@@ -86,7 +87,8 @@ MetaStageRedrawClipFilter * meta_stage_add_redraw_clip_filter (MetaStage
+ void meta_stage_remove_redraw_clip_filter (MetaStageRedrawClipFilter *filter);
+ void meta_stage_apply_redraw_clip_filters (MetaStage        *stage,
+                                            ClutterStageView *stage_view,
+-                                           MtkRegion        *redraw_clip);
++                                           MtkRegion        *redraw_clip,
++                                           ClutterActor     *redraw_actor);
+ 
+ void meta_stage_rebuild_views (MetaStage *stage);
+ 
+diff --git a/src/backends/meta-stage.c b/src/backends/meta-stage.c
+index 750ee902329..3146a5f2b08 100644
+--- a/src/backends/meta-stage.c
++++ b/src/backends/meta-stage.c
+@@ -618,7 +618,8 @@ meta_stage_remove_redraw_clip_filter (MetaStageRedrawClipFilter *filter)
+ void
+ meta_stage_apply_redraw_clip_filters (MetaStage        *stage,
+                                       ClutterStageView *stage_view,
+-                                      MtkRegion        *redraw_clip)
++                                      MtkRegion        *redraw_clip,
++                                      ClutterActor     *redraw_actor)
+ {
+   gboolean changed;
+ 
+@@ -639,6 +640,7 @@ meta_stage_apply_redraw_clip_filters (MetaStage        *stage,
+           changed |= filter->filter_func (stage,
+                                           stage_view,
+                                           redraw_clip,
++                                          redraw_actor,
+                                           filter->user_data);
+         }
+     }
+diff --git a/src/compositor/meta-background-effect.c b/src/compositor/meta-background-effect.c
+index c6517244dce..36ea9f6a597 100644
+--- a/src/compositor/meta-background-effect.c
++++ b/src/compositor/meta-background-effect.c
+@@ -205,6 +205,7 @@ static gboolean
+ meta_background_blur_expand_redraw_clip (MetaStage        *stage,
+                                          ClutterStageView *stage_view,
+                                          MtkRegion        *redraw_clip,
++                                         ClutterActor     *redraw_actor,
+                                          gpointer          user_data)
+ {
+   MetaBackgroundBlur *blur = user_data;
+-- 
+GitLab
+
+
+From a6d20d70f05920c93e18cd3b50d948b23a118d41 Mon Sep 17 00:00:00 2001
+From: Kristof Imeri <kristof@lanth.me>
+Date: Mon, 21 Dec 2026 14:26:05 +0100
+Subject: [PATCH 4/5] compositor: Reuse the blurred backdrop on surface-only
+ updates
+
+When only the blurred surface updated and its transform is unchanged,
+composite the cached result without expanding the redraw clip. Keep
+the stage view on the cache and invalidate it when the view changes.
+
+https://gitlab.gnome.org/GNOME/mutter/-/issues/5273
+---
+ clutter/clutter/clutter-paint-node-private.h | 11 +++
+ clutter/clutter/clutter-paint-nodes.c        | 73 ++++++++++++++++++--
+ src/compositor/meta-background-effect.c      | 70 +++++++++++--------
+ 3 files changed, 120 insertions(+), 34 deletions(-)
+
+diff --git a/clutter/clutter/clutter-paint-node-private.h b/clutter/clutter/clutter-paint-node-private.h
+index 3aa329cef23..d45b72f7919 100644
+--- a/clutter/clutter/clutter-paint-node-private.h
++++ b/clutter/clutter/clutter-paint-node-private.h
+@@ -109,6 +109,17 @@ guint                   clutter_paint_node_get_n_children               (Clutter
+ 
+ typedef struct _ClutterBlurCache ClutterBlurCache;
+ 
++CLUTTER_EXPORT
++gboolean clutter_blur_cache_is_valid_for_view (ClutterBlurCache *cache,
++                                               ClutterStageView *view);
++
++CLUTTER_EXPORT
++void clutter_blur_cache_update_current_view (ClutterBlurCache *cache,
++                                             ClutterStageView *view);
++
++CLUTTER_EXPORT
++void clutter_blur_cache_invalidate (ClutterBlurCache *cache);
++
+ CLUTTER_EXPORT
+ void clutter_blur_cache_unref (ClutterBlurCache *cache);
+ 
+diff --git a/clutter/clutter/clutter-paint-nodes.c b/clutter/clutter/clutter-paint-nodes.c
+index 06971c069c7..0e036d85c76 100644
+--- a/clutter/clutter/clutter-paint-nodes.c
++++ b/clutter/clutter/clutter-paint-nodes.c
+@@ -1042,18 +1042,13 @@ clutter_layer_node_pre_draw (ClutterPaintNode *node,
+ }
+ 
+ static void
+-clutter_layer_node_post_draw (ClutterPaintNode    *node,
++clutter_layer_node_composite (ClutterPaintNode    *node,
+                               ClutterPaintContext *paint_context)
+ {
+   ClutterLayerNode *lnode = CLUTTER_LAYER_NODE (node);
+   CoglFramebuffer *fb;
+   guint i;
+ 
+-  /* switch to the previous framebuffer */
+-  cogl_framebuffer_pop_matrix (lnode->offscreen);
+-  clutter_paint_context_pop_framebuffer (paint_context);
+-  clutter_paint_context_pop_target_color_state (paint_context);
+-
+   if (!node->operations)
+     return;
+ 
+@@ -1122,6 +1117,20 @@ clutter_layer_node_post_draw (ClutterPaintNode    *node,
+     }
+ }
+ 
++static void
++clutter_layer_node_post_draw (ClutterPaintNode    *node,
++                              ClutterPaintContext *paint_context)
++{
++  ClutterLayerNode *lnode = CLUTTER_LAYER_NODE (node);
++
++  /* switch to the previous framebuffer */
++  cogl_framebuffer_pop_matrix (lnode->offscreen);
++  clutter_paint_context_pop_framebuffer (paint_context);
++  clutter_paint_context_pop_target_color_state (paint_context);
++
++  clutter_layer_node_composite (node, paint_context);
++}
++
+ static void
+ clutter_layer_node_finalize (ClutterPaintNode *node)
+ {
+@@ -1361,6 +1370,10 @@ struct _ClutterBlurCache
+ {
+   ClutterBlur *blur;
+   CoglFramebuffer *offscreen;
++  gboolean valid;
++  ClutterStageView *view;
++  int source_x;
++  int source_y;
+   CoglFramebuffer *capture_framebuffer;
+   CoglPipeline *capture_pipeline;
+   unsigned int width;
+@@ -1373,12 +1386,34 @@ clutter_blur_cache_clear (gpointer data)
+ {
+   ClutterBlurCache *cache = data;
+ 
++  g_clear_weak_pointer (&cache->view);
+   g_clear_pointer (&cache->blur, clutter_blur_free);
+   g_clear_object (&cache->offscreen);
+   g_clear_object (&cache->capture_framebuffer);
+   g_clear_object (&cache->capture_pipeline);
+ }
+ 
++gboolean
++clutter_blur_cache_is_valid_for_view (ClutterBlurCache *cache,
++                                      ClutterStageView *view)
++{
++  return cache->valid && cache->view == view;
++}
++
++void
++clutter_blur_cache_update_current_view (ClutterBlurCache *cache,
++                                        ClutterStageView *view)
++{
++  if (g_set_weak_pointer (&cache->view, view))
++    clutter_blur_cache_invalidate (cache);
++}
++
++void
++clutter_blur_cache_invalidate (ClutterBlurCache *cache)
++{
++  cache->valid = FALSE;
++}
++
+ void
+ clutter_blur_cache_unref (ClutterBlurCache *cache)
+ {
+@@ -1521,6 +1556,24 @@ add_blur_framebuffer_effect (CoglPipeline *pipeline,
+     }
+ }
+ 
++static gboolean
++clutter_blur_node_pre_draw (ClutterPaintNode    *node,
++                            ClutterPaintContext *paint_context)
++{
++  ClutterBlurNode *blur_node = CLUTTER_BLUR_NODE (node);
++  ClutterBlurCache *cache = blur_node->cache;
++
++  if (cache->valid &&
++      cache->source_x == blur_node->source_x &&
++      cache->source_y == blur_node->source_y)
++    {
++      clutter_layer_node_composite (node, paint_context);
++      return FALSE;
++    }
++
++  return clutter_layer_node_pre_draw (node, paint_context);
++}
++
+ static void
+ clutter_blur_node_post_draw (ClutterPaintNode    *node,
+                              ClutterPaintContext *paint_context)
+@@ -1580,6 +1633,13 @@ clutter_blur_node_post_draw (ClutterPaintNode    *node,
+   if (should_blur)
+     clutter_blur_apply (blur_node->cache->blur);
+ 
++  if (blur_node->source_framebuffer)
++    {
++      blur_node->cache->source_x = blur_node->source_x;
++      blur_node->cache->source_y = blur_node->source_y;
++      blur_node->cache->valid = should_blur;
++    }
++
+   parent_class->post_draw (node, paint_context);
+ }
+ 
+@@ -1600,6 +1660,7 @@ clutter_blur_node_class_init (ClutterBlurNodeClass *klass)
+   ClutterPaintNodeClass *node_class;
+ 
+   node_class = CLUTTER_PAINT_NODE_CLASS (klass);
++  node_class->pre_draw = clutter_blur_node_pre_draw;
+   node_class->post_draw = clutter_blur_node_post_draw;
+   node_class->finalize = clutter_blur_node_finalize;
+ }
+diff --git a/src/compositor/meta-background-effect.c b/src/compositor/meta-background-effect.c
+index 36ea9f6a597..44eb66dabea 100644
+--- a/src/compositor/meta-background-effect.c
++++ b/src/compositor/meta-background-effect.c
+@@ -32,6 +32,7 @@ struct _MetaBackgroundBlur
+   MtkRegion *blur_region;
+   float radius;
+   ClutterBlurCache *cache;
++  graphene_matrix_t actor_to_stage;
+   MetaStageRedrawClipFilter *redraw_clip_filter;
+ };
+ 
+@@ -63,25 +64,6 @@ get_2d_transform_scale (const graphene_matrix_t *transform)
+   return (float) MAX (hypot (xx, yx), hypot (xy, yy));
+ }
+ 
+-static MtkRegion *
+-transform_region_to_stage (ClutterActor    *actor,
+-                           MetaStage       *stage,
+-                           const MtkRegion *region,
+-                           float           *scale)
+-{
+-  graphene_matrix_t actor_to_stage;
+-
+-  clutter_actor_get_relative_transformation_matrix (actor,
+-                                                    CLUTTER_ACTOR (stage),
+-                                                    &actor_to_stage);
+-  if (!graphene_matrix_is_2d (&actor_to_stage))
+-    return NULL;
+-
+-  *scale = get_2d_transform_scale (&actor_to_stage);
+-
+-  return mtk_region_apply_matrix_transform_expand (region, &actor_to_stage);
+-}
+-
+ static MtkRegion *
+ transform_region_to_clone_stage (ClutterActor    *actor,
+                                  ClutterActor    *source,
+@@ -201,6 +183,20 @@ expand_redraw_clip_for_clone (ClutterActor *source,
+   expand_redraw_clip (data, blur_region, scale);
+ }
+ 
++static gboolean
++can_reuse_backdrop (MetaBackgroundBlur      *blur,
++                    ClutterStageView        *view,
++                    ClutterActor            *redraw_actor,
++                    const graphene_matrix_t *actor_to_stage)
++{
++  return redraw_actor == blur->actor &&
++         blur->cache &&
++         clutter_blur_cache_is_valid_for_view (blur->cache, view) &&
++         !clutter_actor_has_mapped_clones (blur->actor) &&
++         graphene_matrix_is_2d (actor_to_stage) &&
++         graphene_matrix_equal_fast (actor_to_stage, &blur->actor_to_stage);
++}
++
+ static gboolean
+ meta_background_blur_expand_redraw_clip (MetaStage        *stage,
+                                          ClutterStageView *stage_view,
+@@ -227,16 +223,25 @@ meta_background_blur_expand_redraw_clip (MetaStage        *stage,
+   if (clutter_actor_is_mapped (blur->actor) &&
+       g_list_find (clutter_actor_peek_stage_views (blur->actor), stage_view))
+     {
+-      if (!redraw_clip)
++      graphene_matrix_t actor_to_stage;
++
++      clutter_actor_get_relative_transformation_matrix (blur->actor,
++                                                        CLUTTER_ACTOR (stage),
++                                                        &actor_to_stage);
++      if (redraw_clip &&
++          can_reuse_backdrop (blur, stage_view, redraw_actor, &actor_to_stage))
++        return FALSE;
++
++      blur->actor_to_stage = actor_to_stage;
++      if (!redraw_clip || !graphene_matrix_is_2d (&actor_to_stage))
+         data.intersects = TRUE;
+       else
+         {
+-          blur_region = transform_region_to_stage (blur->actor,
+-                                                   stage,
+-                                                   blur->blur_region,
+-                                                   &scale);
+-          if (blur_region)
+-            expand_redraw_clip (&data, blur_region, scale);
++          scale = get_2d_transform_scale (&actor_to_stage);
++          blur_region =
++            mtk_region_apply_matrix_transform_expand (blur->blur_region,
++                                                       &actor_to_stage);
++          expand_redraw_clip (&data, blur_region, scale);
+         }
+     }
+ 
+@@ -245,7 +250,12 @@ meta_background_blur_expand_redraw_clip (MetaStage        *stage,
+                                       &data);
+ 
+   if (data.intersects)
+-    clutter_actor_invalidate_paint_cache (blur->actor);
++    {
++      if (blur->cache &&
++          clutter_blur_cache_is_valid_for_view (blur->cache, stage_view))
++        clutter_blur_cache_invalidate (blur->cache);
++      clutter_actor_invalidate_paint_cache (blur->actor);
++    }
+ 
+   return data.changed;
+ }
+@@ -679,7 +689,8 @@ meta_background_effect_paint_blur_region (MetaBackgroundBlur     *blur,
+     return;
+ 
+   view = clutter_paint_context_get_stage_view (paint_context);
+-  if (blur && view && !clutter_actor_is_in_clone_paint (actor) &&
++  if (blur && view && clutter_paint_context_get_frame (paint_context) &&
++      !clutter_actor_is_in_clone_paint (actor) &&
+       source_framebuffer == clutter_stage_view_get_framebuffer (view))
+     cache_slot = &blur->cache;
+ 
+@@ -697,6 +708,9 @@ meta_background_effect_paint_blur_region (MetaBackgroundBlur     *blur,
+   if (!blur_node)
+     return;
+ 
++  if (cache_slot)
++    clutter_blur_cache_update_current_view (*cache_slot, view);
++
+   n_rects = mtk_region_num_rectangles (paint_region);
+   for (int i = 0; i < n_rects; i++)
+     {
+-- 
+GitLab
+
+
+From a03570099da8473fbeb19e853499b89170a52358 Mon Sep 17 00:00:00 2001
+From: Kristof Imeri <kristof@lanth.me>
+Date: Mon, 21 Dec 2026 14:26:06 +0100
+Subject: [PATCH 5/5] compositor: Exclude opaque areas from background blur
+ sampling
+
+Subtract the opaque region before adding the sampling margin so
+neighbouring translucent pixels can still sample behind opaque edges.
+Keep the resulting culling region until either input changes.
+
+Skip fully covered effects. For partial coverage, restrict the blit
+and both filter passes to the padded visible bounds, retaining the
+original texture coordinates for downsampling and noise. Use the full
+requested region when painting at reduced opacity.
+
+https://gitlab.gnome.org/GNOME/mutter/-/merge_requests/5071#note_2970157
+---
+ clutter/clutter/clutter-blur-private.h       |   3 +-
+ clutter/clutter/clutter-blur.c               |  20 +++-
+ clutter/clutter/clutter-paint-node-private.h |  10 +-
+ clutter/clutter/clutter-paint-nodes.c        |  86 +++++++++++-----
+ src/compositor/meta-background-effect.c      | 101 +++++++++++++++++--
+ src/compositor/meta-background-effect.h      |   3 +
+ src/compositor/meta-shaped-texture-private.h |   4 +-
+ src/compositor/meta-shaped-texture.c         |  11 +-
+ src/compositor/meta-surface-actor.c          |  43 +++++---
+ 9 files changed, 224 insertions(+), 57 deletions(-)
+
+diff --git a/clutter/clutter/clutter-blur-private.h b/clutter/clutter/clutter-blur-private.h
+index bbc9bdcd787..41815424184 100644
+--- a/clutter/clutter/clutter-blur-private.h
++++ b/clutter/clutter/clutter-blur-private.h
+@@ -32,7 +32,8 @@ float clutter_blur_calculate_downscale_factor (float width,
+ ClutterBlur * clutter_blur_new (CoglTexture *texture,
+                                 float        radius);
+ 
+-void clutter_blur_apply (ClutterBlur *blur);
++void clutter_blur_apply (ClutterBlur        *blur,
++                         const MtkRectangle *clip);
+ 
+ CoglTexture * clutter_blur_get_texture (ClutterBlur *blur);
+ 
+diff --git a/clutter/clutter/clutter-blur.c b/clutter/clutter/clutter-blur.c
+index 5151a4af66b..c1500d900da 100644
+--- a/clutter/clutter/clutter-blur.c
++++ b/clutter/clutter/clutter-blur.c
+@@ -308,7 +308,8 @@ clutter_blur_calculate_downscale_factor (float width,
+ }
+ 
+ static void
+-apply_blur_pass (BlurPass *pass)
++apply_blur_pass (BlurPass           *pass,
++                 const MtkRectangle *clip)
+ {
+   CoglColor transparent;
+ 
+@@ -318,11 +319,20 @@ apply_blur_pass (BlurPass *pass)
+                           COGL_BUFFER_BIT_COLOR,
+                           &transparent);
+ 
++  if (clip)
++    cogl_framebuffer_push_rectangle_clip (pass->framebuffer,
++                                          clip->x, clip->y,
++                                          clip->x + clip->width,
++                                          clip->y + clip->height);
++
+   cogl_framebuffer_draw_rectangle (pass->framebuffer,
+                                    pass->pipeline,
+                                    0, 0,
+                                    cogl_texture_get_width (pass->texture),
+                                    cogl_texture_get_height (pass->texture));
++
++  if (clip)
++    cogl_framebuffer_pop_clip (pass->framebuffer);
+ }
+ 
+ static void
+@@ -384,18 +394,20 @@ out:
+ /**
+  * clutter_blur_apply:
+  * @blur: a #ClutterBlur
++ * @clip: (nullable): padded sample bounds in blur texture coordinates
+  *
+  * Applies the blur. The resulting texture can be retrieved by
+  * [method@Clutter.Blur.get_texture].
+  */
+ void
+-clutter_blur_apply (ClutterBlur *blur)
++clutter_blur_apply (ClutterBlur        *blur,
++                    const MtkRectangle *clip)
+ {
+   if (G_APPROX_VALUE (blur->sigma, 0.0, FLT_EPSILON))
+     return;
+ 
+-  apply_blur_pass (&blur->pass[VERTICAL]);
+-  apply_blur_pass (&blur->pass[HORIZONTAL]);
++  apply_blur_pass (&blur->pass[VERTICAL], clip);
++  apply_blur_pass (&blur->pass[HORIZONTAL], clip);
+ }
+ 
+ /**
+diff --git a/clutter/clutter/clutter-paint-node-private.h b/clutter/clutter/clutter-paint-node-private.h
+index d45b72f7919..7b48f387fed 100644
+--- a/clutter/clutter/clutter-paint-node-private.h
++++ b/clutter/clutter/clutter-paint-node-private.h
+@@ -117,6 +117,10 @@ CLUTTER_EXPORT
+ void clutter_blur_cache_update_current_view (ClutterBlurCache *cache,
+                                              ClutterStageView *view);
+ 
++CLUTTER_EXPORT
++void clutter_blur_cache_update_with_occlusion (ClutterBlurCache *cache,
++                                               gboolean          with_occlusion);
++
+ CLUTTER_EXPORT
+ void clutter_blur_cache_invalidate (ClutterBlurCache *cache);
+ 
+@@ -125,10 +129,8 @@ void clutter_blur_cache_unref (ClutterBlurCache *cache);
+ 
+ CLUTTER_EXPORT
+ ClutterPaintNode * clutter_blur_node_new_from_framebuffer          (CoglFramebuffer       *framebuffer,
+-                                                                    int                    src_x,
+-                                                                    int                    src_y,
+-                                                                    unsigned int           width,
+-                                                                    unsigned int           height,
++                                                                    const MtkRectangle    *source_rect,
++                                                                    const MtkRectangle    *sample_rect,
+                                                                     float                  radius,
+                                                                     float                  saturation,
+                                                                     float                  noise,
+diff --git a/clutter/clutter/clutter-paint-nodes.c b/clutter/clutter/clutter-paint-nodes.c
+index 0e036d85c76..675f59c4e1c 100644
+--- a/clutter/clutter/clutter-paint-nodes.c
++++ b/clutter/clutter/clutter-paint-nodes.c
+@@ -1372,6 +1372,7 @@ struct _ClutterBlurCache
+   CoglFramebuffer *offscreen;
+   gboolean valid;
+   ClutterStageView *view;
++  gboolean with_occlusion;
+   int source_x;
+   int source_y;
+   CoglFramebuffer *capture_framebuffer;
+@@ -1408,6 +1409,17 @@ clutter_blur_cache_update_current_view (ClutterBlurCache *cache,
+     clutter_blur_cache_invalidate (cache);
+ }
+ 
++void
++clutter_blur_cache_update_with_occlusion (ClutterBlurCache *cache,
++                                          gboolean          with_occlusion)
++{
++  if (cache->with_occlusion == with_occlusion)
++    return;
++
++  cache->with_occlusion = with_occlusion;
++  clutter_blur_cache_invalidate (cache);
++}
++
+ void
+ clutter_blur_cache_invalidate (ClutterBlurCache *cache)
+ {
+@@ -1426,6 +1438,7 @@ struct _ClutterBlurNode
+ 
+   ClutterBlurCache *cache;
+   CoglFramebuffer *source_framebuffer;
++  MtkRectangle sample_rect;
+   int source_x;
+   int source_y;
+ };
+@@ -1574,6 +1587,32 @@ clutter_blur_node_pre_draw (ClutterPaintNode    *node,
+   return clutter_layer_node_pre_draw (node, paint_context);
+ }
+ 
++static void
++apply_node_blur (ClutterBlurNode *node)
++{
++  ClutterBlurCache *cache = node->cache;
++  MtkRectangle *sample = &node->sample_rect;
++  MtkRectangle clip;
++  CoglTexture *texture;
++  graphene_rect_t rect;
++
++  if (!node->source_framebuffer ||
++      (sample->width == cache->width && sample->height == cache->height))
++    {
++      clutter_blur_apply (cache->blur, NULL);
++      return;
++    }
++
++  texture = clutter_blur_get_texture (cache->blur);
++  rect = mtk_rectangle_to_graphene_rect (sample);
++  graphene_rect_scale (&rect,
++                       (float) cogl_texture_get_width (texture) / cache->width,
++                       (float) cogl_texture_get_height (texture) / cache->height,
++                       &rect);
++  mtk_rectangle_from_graphene_rect (&rect, MTK_ROUNDING_STRATEGY_GROW, &clip);
++  clutter_blur_apply (cache->blur, &clip);
++}
++
+ static void
+ clutter_blur_node_post_draw (ClutterPaintNode    *node,
+                              ClutterPaintContext *paint_context)
+@@ -1596,12 +1635,12 @@ clutter_blur_node_post_draw (ClutterPaintNode    *node,
+       should_blur =
+         cogl_framebuffer_blit (blur_node->source_framebuffer,
+                                capture_target,
+-                               blur_node->source_x,
+-                               blur_node->source_y,
+-                               0,
+-                               0,
+-                               blur_node->cache->width,
+-                               blur_node->cache->height,
++                               blur_node->source_x + blur_node->sample_rect.x,
++                               blur_node->source_y + blur_node->sample_rect.y,
++                               blur_node->sample_rect.x,
++                               blur_node->sample_rect.y,
++                               blur_node->sample_rect.width,
++                               blur_node->sample_rect.height,
+                                &error);
+       if (!should_blur)
+         {
+@@ -1631,7 +1670,7 @@ clutter_blur_node_post_draw (ClutterPaintNode    *node,
+     }
+ 
+   if (should_blur)
+-    clutter_blur_apply (blur_node->cache->blur);
++    apply_node_blur (blur_node);
+ 
+   if (blur_node->source_framebuffer)
+     {
+@@ -1817,10 +1856,8 @@ acquire_blur_cache (CoglFramebuffer   *framebuffer,
+ /**
+  * clutter_blur_node_new_from_framebuffer:
+  * @framebuffer: the source framebuffer
+- * @src_x: source x position in [method@Cogl.Framebuffer.blit] coordinates
+- * @src_y: source y position in [method@Cogl.Framebuffer.blit] coordinates
+- * @width: width of the source region
+- * @height: height of the source region
++ * @source_rect: framebuffer bounds defining the blur texture coordinates
++ * @sample_rect: part of @source_rect needed by visible pixels, including padding
+  * @radius: radius (in pixels) of the blur
+  * @saturation: saturation multiplier to apply after blurring
+  * @noise: noise amount to apply after blurring
+@@ -1834,22 +1871,22 @@ acquire_blur_cache (CoglFramebuffer   *framebuffer,
+  *   Use clutter_paint_node_unref() when done.
+  */
+ ClutterPaintNode *
+-clutter_blur_node_new_from_framebuffer (CoglFramebuffer  *framebuffer,
+-                                        int               src_x,
+-                                        int               src_y,
+-                                        unsigned int      width,
+-                                        unsigned int      height,
+-                                        float             radius,
+-                                        float             saturation,
+-                                        float             noise,
+-                                        uint8_t           opacity,
+-                                        ClutterBlurCache **cache_slot)
++clutter_blur_node_new_from_framebuffer (CoglFramebuffer    *framebuffer,
++                                        const MtkRectangle *source_rect,
++                                        const MtkRectangle *sample_rect,
++                                        float               radius,
++                                        float               saturation,
++                                        float               noise,
++                                        uint8_t             opacity,
++                                        ClutterBlurCache  **cache_slot)
+ {
+   ClutterBlurCache *cache;
+   ClutterBlurNode *blur_node;
+   ClutterLayerNode *layer_node;
+   CoglColor color;
+   float opacity_f;
++  unsigned int width = source_rect->width;
++  unsigned int height = source_rect->height;
+ 
+   g_return_val_if_fail (COGL_IS_FRAMEBUFFER (framebuffer), NULL);
+   g_return_val_if_fail (width > 0, NULL);
+@@ -1864,8 +1901,11 @@ clutter_blur_node_new_from_framebuffer (CoglFramebuffer  *framebuffer,
+ 
+   blur_node = create_blur_node (cache);
+   blur_node->source_framebuffer = g_object_ref (framebuffer);
+-  blur_node->source_x = src_x;
+-  blur_node->source_y = src_y;
++  blur_node->source_x = source_rect->x;
++  blur_node->source_y = source_rect->y;
++  blur_node->sample_rect = *sample_rect;
++  blur_node->sample_rect.x -= source_rect->x;
++  blur_node->sample_rect.y -= source_rect->y;
+ 
+   layer_node = CLUTTER_LAYER_NODE (blur_node);
+   layer_node->skip_color_state_transform = TRUE;
+diff --git a/src/compositor/meta-background-effect.c b/src/compositor/meta-background-effect.c
+index 44eb66dabea..8e8c846b346 100644
+--- a/src/compositor/meta-background-effect.c
++++ b/src/compositor/meta-background-effect.c
+@@ -30,6 +30,8 @@ struct _MetaBackgroundBlur
+ {
+   ClutterActor *actor;
+   MtkRegion *blur_region;
++  MtkRegion *visible_region;
++  MtkRegion *cull_region;
+   float radius;
+   ClutterBlurCache *cache;
+   graphene_matrix_t actor_to_stage;
+@@ -183,6 +185,16 @@ expand_redraw_clip_for_clone (ClutterActor *source,
+   expand_redraw_clip (data, blur_region, scale);
+ }
+ 
++static const MtkRegion *
++get_effect_region (MetaBackgroundBlur *blur,
++                   uint8_t             opacity)
++{
++  if (opacity == 255 && blur->visible_region)
++    return blur->visible_region;
++
++  return blur->blur_region;
++}
++
+ static gboolean
+ can_reuse_backdrop (MetaBackgroundBlur      *blur,
+                     ClutterStageView        *view,
+@@ -223,8 +235,21 @@ meta_background_blur_expand_redraw_clip (MetaStage        *stage,
+   if (clutter_actor_is_mapped (blur->actor) &&
+       g_list_find (clutter_actor_peek_stage_views (blur->actor), stage_view))
+     {
++      const MtkRegion *region =
++        get_effect_region (blur, clutter_actor_get_paint_opacity (blur->actor));
+       graphene_matrix_t actor_to_stage;
+ 
++      if (blur->cache)
++        clutter_blur_cache_update_with_occlusion (blur->cache,
++                                                  region == blur->visible_region);
++
++      if (mtk_region_is_empty (region) &&
++          !clutter_actor_has_mapped_clones (blur->actor))
++        {
++          g_clear_pointer (&blur->cache, clutter_blur_cache_unref);
++          return FALSE;
++        }
++
+       clutter_actor_get_relative_transformation_matrix (blur->actor,
+                                                         CLUTTER_ACTOR (stage),
+                                                         &actor_to_stage);
+@@ -239,8 +264,7 @@ meta_background_blur_expand_redraw_clip (MetaStage        *stage,
+         {
+           scale = get_2d_transform_scale (&actor_to_stage);
+           blur_region =
+-            mtk_region_apply_matrix_transform_expand (blur->blur_region,
+-                                                       &actor_to_stage);
++            mtk_region_apply_matrix_transform_expand (region, &actor_to_stage);
+           expand_redraw_clip (&data, blur_region, scale);
+         }
+     }
+@@ -291,12 +315,47 @@ meta_background_blur_new (ClutterActor    *actor,
+   return blur;
+ }
+ 
++void
++meta_background_blur_set_opaque_region (MetaBackgroundBlur *blur,
++                                        const MtkRegion    *opaque_region)
++{
++  g_autoptr (MtkRegion) sample_region = NULL;
++
++  g_clear_pointer (&blur->visible_region, mtk_region_unref);
++  g_clear_pointer (&blur->cull_region, mtk_region_unref);
++  if (blur->cache)
++    clutter_blur_cache_invalidate (blur->cache);
++
++  if (!opaque_region || mtk_region_is_empty (opaque_region))
++    return;
++
++  blur->visible_region = mtk_region_copy (blur->blur_region);
++  mtk_region_subtract (blur->visible_region, opaque_region);
++
++  sample_region =
++    meta_background_effect_create_blur_sample_region (blur->visible_region,
++                                                      blur->radius);
++  blur->cull_region = mtk_region_copy (opaque_region);
++  mtk_region_subtract (blur->cull_region, sample_region);
++
++  if (mtk_region_equal (blur->visible_region, blur->blur_region))
++    g_clear_pointer (&blur->visible_region, mtk_region_unref);
++}
++
++const MtkRegion *
++meta_background_blur_get_cull_region (MetaBackgroundBlur *blur)
++{
++  return blur->cull_region;
++}
++
+ void
+ meta_background_blur_destroy (MetaBackgroundBlur *blur)
+ {
+   g_clear_pointer (&blur->redraw_clip_filter,
+                    meta_stage_remove_redraw_clip_filter);
+   g_clear_pointer (&blur->blur_region, mtk_region_unref);
++  g_clear_pointer (&blur->visible_region, mtk_region_unref);
++  g_clear_pointer (&blur->cull_region, mtk_region_unref);
+   g_clear_pointer (&blur->cache, clutter_blur_cache_unref);
+   g_free (blur);
+ }
+@@ -607,6 +666,7 @@ meta_background_effect_paint_blur_region (MetaBackgroundBlur     *blur,
+   MtkRectangle framebuffer_bounds_int;
+   MtkRectangle effect_framebuffer_rect;
+   MtkRectangle source_rect;
++  MtkRectangle sample_rect;
+   g_autoptr (MtkRegion) effect_region = NULL;
+   g_autoptr (MtkRegion) paint_region = NULL;
+   g_autoptr (ClutterPaintNode) blur_node = NULL;
+@@ -617,6 +677,10 @@ meta_background_effect_paint_blur_region (MetaBackgroundBlur     *blur,
+   if (opacity == 0)
+     return;
+ 
++  if (blur && opacity == 255 && blur->visible_region &&
++      mtk_region_is_empty (blur->visible_region))
++    return;
++
+   stage = clutter_actor_get_stage (actor);
+   if (!stage)
+     return;
+@@ -688,6 +752,26 @@ meta_background_effect_paint_blur_region (MetaBackgroundBlur     *blur,
+                                          &source_rect))
+     return;
+ 
++  sample_rect = source_rect;
++  if (blur && opacity == 255 && blur->visible_region)
++    {
++      MtkRectangle visible = mtk_region_get_extents (blur->visible_region);
++      ClutterActorBox box;
++      graphene_rect_t bounds;
++      MtkRectangle rect;
++
++      if (!region_rect_to_actor_box (&visible, content_box,
++                                     content_width, content_height, &box) ||
++          !actor_box_to_framebuffer_rect (&box, &framebuffer_transform, &bounds))
++        return;
++
++      mtk_rectangle_from_graphene_rect (&bounds, MTK_ROUNDING_STRATEGY_GROW,
++                                        &rect);
++      if (!expand_framebuffer_rect_for_blur (&rect, &source_rect,
++                                             blur_radius, &sample_rect))
++        return;
++    }
++
+   view = clutter_paint_context_get_stage_view (paint_context);
+   if (blur && view && clutter_paint_context_get_frame (paint_context) &&
+       !clutter_actor_is_in_clone_paint (actor) &&
+@@ -696,10 +780,8 @@ meta_background_effect_paint_blur_region (MetaBackgroundBlur     *blur,
+ 
+   blur_node =
+     clutter_blur_node_new_from_framebuffer (source_framebuffer,
+-                                            source_rect.x,
+-                                            source_rect.y,
+-                                            source_rect.width,
+-                                            source_rect.height,
++                                            &source_rect,
++                                            &sample_rect,
+                                             blur_radius,
+                                             saturation,
+                                             noise,
+@@ -709,7 +791,12 @@ meta_background_effect_paint_blur_region (MetaBackgroundBlur     *blur,
+     return;
+ 
+   if (cache_slot)
+-    clutter_blur_cache_update_current_view (*cache_slot, view);
++    {
++      gboolean with_occlusion = opacity == 255 && blur->visible_region;
++
++      clutter_blur_cache_update_current_view (*cache_slot, view);
++      clutter_blur_cache_update_with_occlusion (*cache_slot, with_occlusion);
++    }
+ 
+   n_rects = mtk_region_num_rectangles (paint_region);
+   for (int i = 0; i < n_rects; i++)
+diff --git a/src/compositor/meta-background-effect.h b/src/compositor/meta-background-effect.h
+index 749b2d895c3..80f320d9bed 100644
+--- a/src/compositor/meta-background-effect.h
++++ b/src/compositor/meta-background-effect.h
+@@ -28,6 +28,9 @@ MtkRegion * meta_background_effect_create_blur_sample_region (const MtkRegion *b
+ MetaBackgroundBlur * meta_background_blur_new (ClutterActor    *actor,
+                                                const MtkRegion *blur_region,
+                                                float            radius);
++void meta_background_blur_set_opaque_region (MetaBackgroundBlur *blur,
++                                             const MtkRegion    *opaque_region);
++const MtkRegion * meta_background_blur_get_cull_region (MetaBackgroundBlur *blur);
+ void meta_background_blur_destroy (MetaBackgroundBlur *blur);
+ 
+ void meta_background_effect_paint_blur_region (MetaBackgroundBlur     *blur,
+diff --git a/src/compositor/meta-shaped-texture-private.h b/src/compositor/meta-shaped-texture-private.h
+index 5cd10f5fea6..dc539496c2f 100644
+--- a/src/compositor/meta-shaped-texture-private.h
++++ b/src/compositor/meta-shaped-texture-private.h
+@@ -69,8 +69,8 @@ float meta_shaped_texture_get_unscaled_height (MetaShapedTexture *stex);
+ void meta_shaped_texture_set_clip_region (MetaShapedTexture *stex,
+                                           MtkRegion         *clip_region);
+ MtkRegion * meta_shaped_texture_get_clip_region (MetaShapedTexture *stex);
+-void meta_shaped_texture_set_opaque_region (MetaShapedTexture *stex,
+-                                            MtkRegion         *opaque_region);
++gboolean meta_shaped_texture_set_opaque_region (MetaShapedTexture *stex,
++                                                MtkRegion         *opaque_region);
+ 
+ void meta_shaped_texture_ensure_size_valid (MetaShapedTexture *stex);
+ 
+diff --git a/src/compositor/meta-shaped-texture.c b/src/compositor/meta-shaped-texture.c
+index f9153d79629..21e9b3644bf 100644
+--- a/src/compositor/meta-shaped-texture.c
++++ b/src/compositor/meta-shaped-texture.c
+@@ -1278,21 +1278,28 @@ meta_shaped_texture_get_texture (MetaShapedTexture *stex)
+ /**
+  * meta_shaped_texture_set_opaque_region:
+  * @stex: a #MetaShapedTexture
+- * @opaque_region: (transfer full): the region of the texture that
++ * @opaque_region: (nullable) (transfer none): the region of the texture that
+  *   can have blending turned off.
+  *
+  * As most windows have a large portion that does not require blending,
+  * we can easily turn off blending if we know the areas that do not
+  * require blending. This sets the region where we will not blend for
+  * optimization purposes.
++ *
++ * Returns: %TRUE if the opaque region changed
+  */
+-void
++gboolean
+ meta_shaped_texture_set_opaque_region (MetaShapedTexture *stex,
+                                        MtkRegion         *opaque_region)
+ {
++  if (mtk_region_equal (stex->opaque_region, opaque_region))
++    return FALSE;
++
+   g_clear_pointer (&stex->opaque_region, mtk_region_unref);
+   if (opaque_region)
+     stex->opaque_region = mtk_region_ref (opaque_region);
++
++  return TRUE;
+ }
+ 
+ MtkRegion *
+diff --git a/src/compositor/meta-surface-actor.c b/src/compositor/meta-surface-actor.c
+index eed1f6f29e0..d528c047bec 100644
+--- a/src/compositor/meta-surface-actor.c
++++ b/src/compositor/meta-surface-actor.c
+@@ -433,23 +433,22 @@ subtract_opaque_region (MetaSurfaceActor *surface_actor,
+ 
+   if (opacity == 0xff)
+     {
+-      MetaShapedTexture *texture = meta_surface_actor_get_texture (surface_actor);
+-      MtkRegion *opaque_region;
+-      g_autoptr (MtkRegion) effective_opaque_region = NULL;
+-
+-      opaque_region = meta_shaped_texture_get_opaque_region (texture);
+-      if (!opaque_region)
+-        return;
++      const MtkRegion *opaque_region;
+ 
+-      if (priv->background_blur_sample_region)
++      if (priv->background_blur)
++        {
++          opaque_region =
++            meta_background_blur_get_cull_region (priv->background_blur);
++        }
++      else
+         {
+-          effective_opaque_region = mtk_region_copy (opaque_region);
+-          mtk_region_subtract (effective_opaque_region,
+-                               priv->background_blur_sample_region);
+-          opaque_region = effective_opaque_region;
++          MetaShapedTexture *texture = meta_surface_actor_get_texture (surface_actor);
++
++          opaque_region = meta_shaped_texture_get_opaque_region (texture);
+         }
+ 
+-      mtk_region_subtract (region, opaque_region);
++      if (opaque_region)
++        mtk_region_subtract (region, opaque_region);
+     }
+ }
+ 
+@@ -508,6 +507,13 @@ sync_background_blur (MetaSurfaceActor *surface_actor)
+     meta_background_blur_new (actor,
+                               priv->background_blur_region,
+                               blur_radius);
++  if (priv->background_blur)
++    {
++      MetaShapedTexture *texture = meta_surface_actor_get_texture (surface_actor);
++
++      meta_background_blur_set_opaque_region (
++        priv->background_blur, meta_shaped_texture_get_opaque_region (texture));
++    }
+ }
+ 
+ static void
+@@ -751,9 +757,18 @@ void
+ meta_surface_actor_set_opaque_region (MetaSurfaceActor *self,
+                                       MtkRegion        *region)
+ {
++  MetaSurfaceActorPrivate *priv =
++    meta_surface_actor_get_instance_private (self);
+   MetaShapedTexture *texture = meta_surface_actor_get_texture (self);
+ 
+-  meta_shaped_texture_set_opaque_region (texture, region);
++  if (!meta_shaped_texture_set_opaque_region (texture, region))
++    return;
++
++  if (priv->background_blur)
++    {
++      meta_background_blur_set_opaque_region (priv->background_blur, region);
++      queue_redraw_for_region (self, priv->background_blur_region);
++    }
+ }
+ 
+ void
+-- 
+GitLab
+

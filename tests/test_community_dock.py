@@ -100,7 +100,7 @@ def test_helper_and_applier_own_only_community_dock():
 
 
 def test_package_compiles_dock_schema_and_installs_its_license():
-    pkgbuild = (ROOT / "pkgbuild/PKGBUILD").read_text()
+    pkgbuild = (ROOT / "package/PKGBUILD").read_text()
 
     assert (
         '"${pkgdir}/usr/share/gnome-shell/extensions/community-dock@communitybig.org/schemas"'

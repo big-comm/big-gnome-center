@@ -27,6 +27,11 @@
 #define WATCHED_KEY "bigstyle-blur-watched"
 #define CARET_KEY "bigstyle-caret-watched"
 #define FRAME_KEY "bigstyle-frame-watched"
+#define COVER_KEY "bigstyle-blur-cover"
+/* How long the opaque part of a window stays the same before the blur behind
+ * it is dropped: each change makes the compositor redraw what the blur reads,
+ * which scrolling an opaque picture would do on every frame. */
+#define COVER_SETTLE_MS 250
 /* Twice GTK's stock share of the line height (BigStyle's
  * `HIGH_CONTRAST_CARET_ASPECT`). */
 #define CONTRAST_CARET_ASPECT 0.08
@@ -77,6 +82,16 @@ static gboolean bigstyle_session;
  * asked. */
 static gboolean gtk_has_effect;
 static GdkDisplay *effect_display;
+/* The blur a native asks for and the opaque part of its last frame. The
+ * compositor blurs a region whole even where the window hides it, so the region
+ * sent leaves the hidden part out. */
+typedef struct
+{
+  cairo_region_t *asked;
+  cairo_rectangle_int_t opaque;
+  guint settle;
+} Cover;
+
 /* The user's GDK_WAYLAND_DISABLE, put back once that display is open. */
 static char *user_disabled;
 /* Every window and popover shown, so a change of settings reaches them. */
@@ -319,6 +334,100 @@ find_plane (GskRenderNode *node, double x, double y, const graphene_rect_t *area
     }
 }
 
+/* The widget's own render node of its last frame, placed at `x`, `y` in the
+ * surface, or NULL when there is no frame to read. */
+static GskRenderNode *
+last_frame (GtkWidget *native, double *x, double *y)
+{
+  g_autoptr (GdkPaintable) paintable = NULL;
+  GtkSnapshot *snapshot;
+  graphene_rect_t bounds;
+
+  if (!gtk_widget_compute_bounds (native, native, &bounds))
+    return NULL;
+  /* The paintable shows the node translated by the bounds' origin. */
+  paintable = gtk_widget_paintable_new (native);
+  snapshot = gtk_snapshot_new ();
+  gdk_paintable_snapshot (paintable, snapshot, ceilf (bounds.size.width),
+                          ceilf (bounds.size.height));
+  gtk_native_get_surface_transform (GTK_NATIVE (native), x, y);
+  *x += bounds.origin.x;
+  *y += bounds.origin.y;
+  return gtk_snapshot_free_to_node (snapshot);
+}
+
+/* The largest opaque rectangle `node` paints. GTK draws a window as a clip around
+ * its shadows, its background and its content, the last two through the window's
+ * outline. An outline that holds all of `asked` counts square: the corners it cuts
+ * show nothing, and what is asked is rounded alike. */
+static gboolean
+find_opaque (GskRenderNode *node, const graphene_rect_t *asked, graphene_rect_t *opaque)
+{
+  gboolean found = gsk_render_node_get_opaque_rect (node, opaque);
+  GskRenderNode **children;
+  gsize n_children;
+
+  if (gsk_render_node_get_node_type (node) == GSK_CLIP_NODE)
+    node = gsk_clip_node_get_child (node);
+  if (gsk_render_node_get_node_type (node) != GSK_CONTAINER_NODE)
+    return found;
+  children = gsk_render_node_get_children (node, &n_children);
+  for (gsize i = 0; i < n_children; i++)
+    {
+      graphene_rect_t part;
+
+      if (gsk_render_node_get_node_type (children[i]) != GSK_ROUNDED_CLIP_NODE
+          || !graphene_rect_contains_rect (
+              &gsk_rounded_clip_node_get_clip (children[i])->bounds, asked)
+          || !gsk_render_node_get_opaque_rect (gsk_rounded_clip_node_get_child (children[i]),
+                                               &part))
+        continue;
+      if (!found || graphene_rect_get_area (&part) > graphene_rect_get_area (opaque))
+        *opaque = part;
+      found = TRUE;
+    }
+  return found;
+}
+
+/* The pixels of `asked` the frame paints wholly opaque, as one rectangle. */
+static cairo_rectangle_int_t
+opaque_part (GskRenderNode *node, double x, double y, const cairo_region_t *asked)
+{
+  cairo_rectangle_int_t part = { 0 };
+  cairo_rectangle_int_t all;
+  graphene_rect_t opaque;
+
+  cairo_region_get_extents (asked, &all);
+  if (!find_opaque (node, &GRAPHENE_RECT_INIT (all.x - x, all.y - y, all.width, all.height),
+                    &opaque))
+    return part;
+  part.x = (int) ceil (opaque.origin.x + x);
+  part.y = (int) ceil (opaque.origin.y + y);
+  part.width = MAX ((int) floor (opaque.origin.x + opaque.size.width + x) - part.x, 0);
+  part.height = MAX ((int) floor (opaque.origin.y + opaque.size.height + y) - part.y, 0);
+  gdk_rectangle_intersect (&part, &all, &part);
+  return part;
+}
+
+/* The blur asked for without what the opaque part hides. The compositor blurs
+ * the bounds of a region, so a hole that keeps the bounds would save nothing. */
+static cairo_region_t *
+visible_blur (const Cover *cover)
+{
+  cairo_region_t *visible = cairo_region_copy (cover->asked);
+  cairo_rectangle_int_t all, left;
+
+  cairo_region_subtract_rectangle (visible, &cover->opaque);
+  cairo_region_get_extents (cover->asked, &all);
+  cairo_region_get_extents (visible, &left);
+  if (left.width == all.width && left.height == all.height)
+    {
+      cairo_region_destroy (visible);
+      return cairo_region_reference (cover->asked);
+    }
+  return visible;
+}
+
 /* What the native's last frame asks to have blurred behind it, in its surface:
  * the backdrops its stylesheet blurs, and the plane of a window it makes
  * translucent. A window that dropped GTK's `background` class is meant to show
@@ -326,35 +435,25 @@ find_plane (GskRenderNode *node, double x, double y, const graphene_rect_t *area
  * a window's frame when a draw is queued, and a frozen surface, as one waiting
  * for the compositor's frame callback, runs frame cycles without drawing. */
 static cairo_region_t *
-backdrop_shape (GtkWidget *native, gboolean *translucent)
+backdrop_shape (GtkWidget *native, gboolean *translucent, cairo_rectangle_int_t *opaque)
 {
   cairo_region_t *shape = cairo_region_create ();
-  g_autoptr (GdkPaintable) paintable = NULL;
   g_autoptr (GskRenderNode) node = NULL;
-  GtkSnapshot *snapshot;
   graphene_rect_t bounds, clip, area;
   GskRoundedRect plane;
   float alpha;
   double x, y;
 
   *translucent = FALSE;
+  *opaque = (cairo_rectangle_int_t) { 0 };
   if (!gtk_widget_compute_bounds (native, native, &bounds))
     return shape;
-  /* The widget's own render node, which the paintable shows translated by
-   * the bounds' origin. */
-  paintable = gtk_widget_paintable_new (native);
-  snapshot = gtk_snapshot_new ();
-  gdk_paintable_snapshot (paintable, snapshot, ceilf (bounds.size.width),
-                          ceilf (bounds.size.height));
-  node = gtk_snapshot_free_to_node (snapshot);
+  node = last_frame (native, &x, &y);
   if (node == NULL)
     {
       cairo_region_destroy (shape);
       return NULL;
     }
-  gtk_native_get_surface_transform (GTK_NATIVE (native), &x, &y);
-  x += bounds.origin.x;
-  y += bounds.origin.y;
   gsk_render_node_get_bounds (node, &clip);
   graphene_rect_offset (&clip, x, y);
   add_backdrops (node, x, y, &clip, shape);
@@ -365,6 +464,7 @@ backdrop_shape (GtkWidget *native, gboolean *translucent)
       add_box (shape, &plane, 0, 0, &clip);
       *translucent = TRUE;
     }
+  *opaque = opaque_part (node, x, y, shape);
   return shape;
 }
 
@@ -410,6 +510,106 @@ follow_blurred (GtkWidget *native, gboolean blurred)
 static void apply_after_paint (GtkWidget *native);
 
 static void
+free_cover (gpointer data)
+{
+  Cover *cover = data;
+
+  g_clear_handle_id (&cover->settle, g_source_remove);
+  cairo_region_destroy (cover->asked);
+  g_free (cover);
+}
+
+static void
+send_visible (GdkSurface *surface, const cairo_region_t *visible)
+{
+  GdkDisplay *display = gdk_surface_get_display (surface);
+  struct wl_surface *wl_surface = gdk_wayland_surface_get_wl_surface (surface);
+
+  if (cairo_region_is_empty (visible))
+    blur_clear (G_OBJECT (surface), wl_surface);
+  else
+    blur_set_shape (G_OBJECT (surface), gdk_wayland_display_get_wl_display (display),
+                    gdk_wayland_display_get_wl_compositor (display), wl_surface, visible);
+}
+
+static void
+on_cover_settled (gpointer data)
+{
+  GtkWidget *native = data;
+  GdkSurface *surface = gtk_native_get_surface (GTK_NATIVE (native));
+  Cover *cover = g_object_get_data (G_OBJECT (native), COVER_KEY);
+  cairo_region_t *visible;
+
+  cover->settle = 0;
+  if (surface == NULL)
+    return;
+  visible = visible_blur (cover);
+  send_visible (surface, visible);
+  cairo_region_destroy (visible);
+}
+
+/* A part that turns translucent gets its blur at once. One that turns opaque
+ * loses it when it has stayed so. */
+static void
+on_frame_drawn (GdkFrameClock *clock, gpointer native)
+{
+  GdkSurface *surface = gtk_native_get_surface (GTK_NATIVE (native));
+  Cover *cover = g_object_get_data (G_OBJECT (native), COVER_KEY);
+  g_autoptr (GskRenderNode) node = NULL;
+  cairo_rectangle_int_t opaque;
+  cairo_region_t *visible;
+  double x, y;
+
+  if (cover == NULL || surface == NULL || !gtk_widget_get_mapped (native))
+    return;
+  node = last_frame (native, &x, &y);
+  if (node == NULL)
+    return;
+  opaque = opaque_part (node, x, y, cover->asked);
+  if (gdk_rectangle_equal (&opaque, &cover->opaque))
+    return;
+  cover->opaque = opaque;
+  visible = visible_blur (cover);
+  /* All of it, so opaque content that keeps moving sends this once. */
+  if (!blur_covers (G_OBJECT (surface), visible))
+    send_visible (surface, cover->asked);
+  cairo_region_destroy (visible);
+  g_clear_handle_id (&cover->settle, g_source_remove);
+  cover->settle = g_timeout_add_once (COVER_SETTLE_MS, on_cover_settled, native);
+}
+
+/* Ask for the blur of `asked`, and follow what each frame hides of it. */
+static void
+follow_cover (GtkWidget *native, GdkSurface *surface, cairo_region_t *asked,
+              const cairo_rectangle_int_t *opaque)
+{
+  GdkFrameClock *clock = gdk_surface_get_frame_clock (surface);
+  Cover *cover = g_new0 (Cover, 1);
+  cairo_region_t *visible;
+
+  cover->asked = cairo_region_reference (asked);
+  cover->opaque = *opaque;
+  g_object_set_data_full (G_OBJECT (native), COVER_KEY, cover, free_cover);
+  visible = visible_blur (cover);
+  send_visible (surface, visible);
+  cairo_region_destroy (visible);
+  if (clock == NULL)
+    return;
+  g_signal_handlers_disconnect_by_func (clock, on_frame_drawn, native);
+  g_signal_connect_object (clock, "after-paint", G_CALLBACK (on_frame_drawn), native, 0);
+}
+
+static void
+unfollow_cover (GtkWidget *native, GdkSurface *surface)
+{
+  GdkFrameClock *clock = gdk_surface_get_frame_clock (surface);
+
+  if (clock != NULL)
+    g_signal_handlers_disconnect_by_func (clock, on_frame_drawn, native);
+  g_object_set_data (G_OBJECT (native), COVER_KEY, NULL);
+}
+
+static void
 apply (GtkWidget *native)
 {
   GdkSurface *surface = gtk_native_get_surface (GTK_NATIVE (native));
@@ -417,6 +617,7 @@ apply (GtkWidget *native)
   struct wl_display *wl_display;
   struct wl_surface *wl_surface;
   cairo_region_t *shape;
+  cairo_rectangle_int_t opaque;
   graphene_rect_t area;
   gboolean whole, asked, offered, translucent;
 
@@ -435,6 +636,7 @@ apply (GtkWidget *native)
       whole = gtk_has_effect && !gdk_wayland_display_query_registry (display, KDE_BLUR_MANAGER);
       if (!whole)
         {
+          unfollow_cover (native, surface);
           follow_blurred (native, FALSE);
           blur_clear (G_OBJECT (surface), wl_surface);
           return;
@@ -450,6 +652,7 @@ apply (GtkWidget *native)
     whole = blur_windows;
   if (whole)
     {
+      unfollow_cover (native, surface);
       follow_unblurred (native, FALSE);
       follow_blurred (native, TRUE);
       if (content_area (native, &area))
@@ -462,7 +665,7 @@ apply (GtkWidget *native)
   /* In BigStyle's sessions its theme wins over another program's material:
    * what the theme keeps opaque stays opaque, blur or not. Elsewhere the
    * module asks for the blur and changes nothing else. */
-  shape = backdrop_shape (native, &translucent);
+  shape = backdrop_shape (native, &translucent, &opaque);
   /* Nothing drawn says nothing about the blur: keep it and read the next frame. */
   if (shape == NULL)
     {
@@ -476,10 +679,12 @@ apply (GtkWidget *native)
   follow_unblurred (native, asked && bigstyle_session);
   follow_blurred (native, offered && translucent);
   if (offered)
-    blur_set_shape (G_OBJECT (surface), wl_display, gdk_wayland_display_get_wl_compositor (display),
-                    wl_surface, shape);
+    follow_cover (native, surface, shape, &opaque);
   else
-    blur_clear (G_OBJECT (surface), wl_surface);
+    {
+      unfollow_cover (native, surface);
+      blur_clear (G_OBJECT (surface), wl_surface);
+    }
   cairo_region_destroy (shape);
 }
 

@@ -155,7 +155,7 @@ def test_notification_choices_are_reenabled_after_each_request():
 
 
 def test_gtk4_ding_dependency_is_retained():
-    pkgbuild = (ROOT / "pkgbuild/PKGBUILD").read_text()
+    pkgbuild = (ROOT / "package/PKGBUILD").read_text()
 
     assert "gnome-shell-extension-gtk4-desktop-icons-ng" in pkgbuild
 

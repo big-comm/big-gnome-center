@@ -1,0 +1,502 @@
+From e03f87653139939680357fc74ed860c3138c88ba Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Pavel=20Ondra=C4=8Dka?= <pavel.ondracka@gmail.com>
+Date: Sun, 29 Nov 2026 17:28:27 +0100
+Subject: [PATCH] background: Cache monitor textures in the paint target's
+ color space
+
+When the wallpaper and target color spaces differ, the color profile
+conversion runs in the shader on every paint, which is slow. Convert the
+wallpaper to the target color space on first use and reuse the texture
+later. Use the source texture for gradients, vignettes and targets that
+need more than 8 bits.
+
+Tested on RV370 with a 1920x1080 screen using sRGB primaries and gamma
+2.2. The test texture uses Display P3, like GNOME's default Adwaita
+wallpaper. Time per rounded background paint drops from 94 to 52 ms.
+
+Related: https://gitlab.gnome.org/GNOME/mutter/-/issues/4996
+Assisted-by: LLM
+---
+ src/compositor/meta-background-content.c |  63 +++++++---
+ src/compositor/meta-background-private.h |   4 +
+ src/compositor/meta-background.c         | 110 +++++++++++++++--
+ src/tests/background-color-cache-tests.c | 143 +++++++++++++++++++++++
+ src/tests/meson.build                    |   5 +
+ 5 files changed, 298 insertions(+), 27 deletions(-)
+ create mode 100644 src/tests/background-color-cache-tests.c
+
+diff --git a/src/compositor/meta-background-content.c b/src/compositor/meta-background-content.c
+index 4ea86ba4fe3..f369d0c3166 100644
+--- a/src/compositor/meta-background-content.c
++++ b/src/compositor/meta-background-content.c
+@@ -227,6 +227,8 @@ struct _MetaBackgroundContent
+   ChangedFlags changed;
+   CoglPipeline *pipeline;
+   PipelineFlags pipeline_flags;
++  ClutterColorState *target_color_state;
++  gboolean color_converted;
+   MtkRectangle texture_area;
+   int texture_width, texture_height;
+ 
+@@ -402,6 +404,20 @@ setup_pipeline (MetaBackgroundContent *self,
+   CoglPipelineFilter min_filter, mag_filter;
+   MetaTransforms transforms = { 0 };
+   CoglColor color;
++  ClutterColorState *source_color_state;
++  ClutterColorState *target_color_state;
++
++  source_color_state = meta_background_get_color_state (self->background);
++  target_color_state =
++    clutter_paint_context_get_target_color_state (paint_context);
++
++  /* Apply source-space effects before the color transform. An actor may
++   * also override the color state supplied with the background texture.
++   */
++  if (self->vignette || self->gradient ||
++      !clutter_color_state_equals (source_color_state,
++                                   clutter_paint_context_get_color_state (paint_context)))
++    target_color_state = NULL;
+ 
+   opacity = clutter_actor_get_paint_opacity (actor);
+   if (opacity < 255)
+@@ -413,23 +429,39 @@ setup_pipeline (MetaBackgroundContent *self,
+   if (self->has_rounded_clip)
+     pipeline_flags |= PIPELINE_ROUNDED_CLIP | PIPELINE_BLEND;
+ 
+-  if (pipeline_flags != self->pipeline_flags)
+-    g_clear_object (&self->pipeline);
+-
+-  if (self->pipeline == NULL)
++  if (!self->pipeline ||
++      pipeline_flags != self->pipeline_flags ||
++      (self->changed & CHANGED_BACKGROUND) ||
++      !clutter_color_state_equals (target_color_state, self->target_color_state))
+     {
+-      self->pipeline_flags = pipeline_flags;
+-      self->pipeline = make_pipeline (cogl_context, pipeline_flags);
+-      self->changed = CHANGED_ALL;
+-    }
++      CoglPipelineWrapMode wrap_mode = COGL_PIPELINE_WRAP_MODE_CLAMP_TO_EDGE;
++      gboolean color_converted;
++      CoglTexture *texture;
++
++      texture = meta_background_get_texture (self->background,
++                                             self->monitor,
++                                             target_color_state,
++                                             &color_converted,
++                                             &self->texture_area,
++                                             &wrap_mode);
++      if (!self->pipeline || pipeline_flags != self->pipeline_flags ||
++          color_converted != self->color_converted)
++        {
++          g_clear_object (&self->pipeline);
++          self->pipeline_flags = pipeline_flags;
++          self->pipeline = make_pipeline (cogl_context, pipeline_flags);
++          self->color_converted = color_converted;
++
++          /* The paint node would otherwise convert the texture again. */
++          if (color_converted)
++            cogl_pipeline_add_capability (self->pipeline,
++                                          CLUTTER_PIPELINE_CAPABILITY,
++                                          CLUTTER_PIPELINE_CAPABILITY_COLOR_STATE);
++
++          self->changed = CHANGED_ALL;
++        }
+ 
+-  if (self->changed & CHANGED_BACKGROUND)
+-    {
+-      CoglPipelineWrapMode wrap_mode;
+-      CoglTexture *texture = meta_background_get_texture (self->background,
+-                                                          self->monitor,
+-                                                          &self->texture_area,
+-                                                          &wrap_mode);
++      g_set_object (&self->target_color_state, target_color_state);
+ 
+       if (texture)
+         {
+@@ -842,6 +874,7 @@ meta_background_content_dispose (GObject *object)
+   meta_background_content_set_background (self, NULL);
+ 
+   g_clear_object (&self->pipeline);
++  g_clear_object (&self->target_color_state);
+ 
+   G_OBJECT_CLASS (meta_background_content_parent_class)->dispose (object);
+ }
+diff --git a/src/compositor/meta-background-private.h b/src/compositor/meta-background-private.h
+index 056e274dbac..1970ecd7785 100644
+--- a/src/compositor/meta-background-private.h
++++ b/src/compositor/meta-background-private.h
+@@ -3,10 +3,14 @@
+ #pragma once
+ 
+ #include "cogl/cogl.h"
++#include "core/util-private.h"
+ #include "meta/meta-background.h"
+ 
++META_EXPORT_TEST
+ CoglTexture * meta_background_get_texture (MetaBackground         *self,
+                                            int                     monitor_index,
++                                           ClutterColorState      *target_color_state,
++                                           gboolean               *color_converted,
+                                            MtkRectangle           *texture_area,
+                                            CoglPipelineWrapMode   *wrap_mode);
+ 
+diff --git a/src/compositor/meta-background.c b/src/compositor/meta-background.c
+index 81fdc3e0421..f61605510aa 100644
+--- a/src/compositor/meta-background.c
++++ b/src/compositor/meta-background.c
+@@ -24,6 +24,7 @@
+ #include <string.h>
+ 
+ #include "backends/meta-backend-private.h"
++#include "clutter/clutter-color-pipeline-shader.h"
+ #include "clutter/clutter-color-state.h"
+ #include "compositor/cogl-utils.h"
+ #include "meta/compositor.h"
+@@ -47,6 +48,8 @@ struct _MetaBackgroundMonitor
+   gboolean dirty;
+   CoglTexture *texture;
+   CoglFramebuffer *fbo;
++  CoglTexture *converted_texture;
++  ClutterColorState *target_color_state;
+ };
+ 
+ struct _MetaBackground
+@@ -86,6 +89,13 @@ G_DEFINE_TYPE (MetaBackground, meta_background, G_TYPE_OBJECT)
+ 
+ static gboolean texture_has_alpha (CoglTexture *texture);
+ 
++static void
++clear_converted_texture (MetaBackgroundMonitor *monitor)
++{
++  g_clear_object (&monitor->converted_texture);
++  g_clear_object (&monitor->target_color_state);
++}
++
+ static void
+ free_fbos (MetaBackground *self)
+ {
+@@ -97,6 +107,7 @@ free_fbos (MetaBackground *self)
+ 
+       g_clear_object (&monitor->fbo);
+       g_clear_object (&monitor->texture);
++      clear_converted_texture (monitor);
+     }
+ }
+ 
+@@ -205,7 +216,10 @@ mark_changed (MetaBackground *self)
+     free_fbos (self);
+ 
+   for (i = 0; i < self->n_monitors; i++)
+-    self->monitors[i].dirty = TRUE;
++    {
++      self->monitors[i].dirty = TRUE;
++      clear_converted_texture (&self->monitors[i]);
++    }
+ 
+   g_signal_emit (self, signals[CHANGED], 0);
+ }
+@@ -655,32 +669,66 @@ get_best_mipmap_level (CoglTexture *texture,
+   return MAX (0, halves - 1);
+ }
+ 
++static CoglTexture *
++convert_texture (CoglTexture       *source,
++                 ClutterColorState *source_color_state,
++                 ClutterColorState *target_color_state)
++{
++  CoglContext *cogl_context = cogl_texture_get_context (source);
++  int width = cogl_texture_get_width (source);
++  int height = cogl_texture_get_height (source);
++  g_autoptr (CoglTexture) texture = NULL;
++  g_autoptr (CoglOffscreen) offscreen = NULL;
++  g_autoptr (CoglPipeline) pipeline = NULL;
++  CoglFramebuffer *fb;
++
++  texture = meta_create_texture (width, height, cogl_context,
++                                 COGL_TEXTURE_COMPONENTS_RGBA,
++                                 META_TEXTURE_FLAGS_NONE);
++  offscreen = cogl_offscreen_new_with_texture (texture);
++  fb = COGL_FRAMEBUFFER (offscreen);
++  if (!cogl_framebuffer_allocate (fb, NULL))
++    return NULL;
++
++  pipeline = create_pipeline (cogl_context, PIPELINE_REPLACE);
++  cogl_pipeline_set_layer_texture (pipeline, 0, source);
++  cogl_pipeline_set_layer_filters (pipeline, 0,
++                                   COGL_PIPELINE_FILTER_NEAREST,
++                                   COGL_PIPELINE_FILTER_NEAREST);
++  clutter_color_pipeline_shader_set_color_state (pipeline,
++                                                 source_color_state,
++                                                 target_color_state, 0);
++  cogl_framebuffer_orthographic (fb, 0, 0, width, height, -1.0f, 1.0f);
++  cogl_framebuffer_draw_rectangle (fb, pipeline, 0, 0, width, height);
++
++  return g_steal_pointer (&texture);
++}
++
+ CoglTexture *
+ meta_background_get_texture (MetaBackground       *self,
+                              int                   monitor_index,
++                             ClutterColorState    *target_color_state,
++                             gboolean             *color_converted,
+                              MtkRectangle         *texture_area,
+                              CoglPipelineWrapMode *wrap_mode)
+ {
+   MetaBackgroundMonitor *monitor;
+-  MtkRectangle geometry;
+   MtkRectangle monitor_area;
+   float monitor_scale;
+   MetaContext *context = meta_display_get_context (self->display);
+   MetaBackend *backend = meta_context_get_backend (context);
+   ClutterBackend *clutter_backend = meta_backend_get_clutter_backend (backend);
+   CoglContext *cogl_context = clutter_backend_get_cogl_context (clutter_backend);
++  gboolean source_was_cached;
+ 
++  *color_converted = FALSE;
+   g_return_val_if_fail (META_IS_BACKGROUND (self), NULL);
+   g_return_val_if_fail (monitor_index >= 0 && monitor_index < self->n_monitors, NULL);
+ 
+   monitor = &self->monitors[monitor_index];
+ 
+-  meta_display_get_monitor_geometry (self->display, monitor_index, &geometry);
++  meta_display_get_monitor_geometry (self->display, monitor_index, &monitor_area);
+   monitor_scale = meta_display_get_monitor_scale (self->display, monitor_index);
+-  monitor_area.x = geometry.x;
+-  monitor_area.y = geometry.y;
+-  monitor_area.width = geometry.width;
+-  monitor_area.height = geometry.height;
+ 
+   if (self->texture1 == NULL && self->texture2 == NULL)
+     {
+@@ -704,7 +752,25 @@ meta_background_get_texture (MetaBackground       *self,
+       return self->wallpaper_texture;
+     }
+ 
+-  if (monitor->dirty)
++  if (texture_area)
++    set_texture_area_from_monitor_area (&monitor_area, texture_area);
++
++  if (wrap_mode)
++    *wrap_mode = COGL_PIPELINE_WRAP_MODE_CLAMP_TO_EDGE;
++
++  if (target_color_state &&
++      clutter_color_state_equals (target_color_state, monitor->target_color_state))
++    {
++      /* A failed allocation leaves the source texture cached. */
++      if (!monitor->converted_texture)
++        return monitor->texture;
++
++      *color_converted = TRUE;
++      return monitor->converted_texture;
++    }
++
++  source_was_cached = monitor->texture && !monitor->dirty;
++  if (!source_was_cached)
+     {
+       g_autoptr (GError) catch_error = NULL;
+       gboolean bare_region_visible = FALSE;
+@@ -834,11 +900,31 @@ meta_background_get_texture (MetaBackground       *self,
+       monitor->dirty = FALSE;
+     }
+ 
+-  if (texture_area)
+-    set_texture_area_from_monitor_area (&geometry, texture_area);
++  if (target_color_state && self->color_state &&
++      clutter_color_state_required_format (target_color_state) <=
++      CLUTTER_ENCODING_REQUIRED_FORMAT_UINT8 &&
++      clutter_color_pipeline_shader_needs_color_state (self->color_state,
++                                                       target_color_state, 0))
++    {
++      clear_converted_texture (monitor);
++      monitor->target_color_state = g_object_ref (target_color_state);
++      monitor->converted_texture = convert_texture (monitor->texture,
++                                                    self->color_state,
++                                                    target_color_state);
++      if (monitor->converted_texture)
++        {
++          /* Keep the source cache only if a paint requested it separately. */
++          if (!source_was_cached)
++            {
++              g_clear_object (&monitor->fbo);
++              g_clear_object (&monitor->texture);
++            }
++
++          *color_converted = TRUE;
++          return monitor->converted_texture;
++        }
++    }
+ 
+-  if (wrap_mode)
+-    *wrap_mode = COGL_PIPELINE_WRAP_MODE_CLAMP_TO_EDGE;
+   return monitor->texture;
+ }
+ 
+diff --git a/src/tests/background-color-cache-tests.c b/src/tests/background-color-cache-tests.c
+new file mode 100644
+index 00000000000..802f47efb33
+--- /dev/null
++++ b/src/tests/background-color-cache-tests.c
+@@ -0,0 +1,143 @@
++/*
++ * Copyright (C) 2026 Pavel Ondračka
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License as
++ * published by the Free Software Foundation; either version 2 of the
++ * License, or (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful, but
++ * WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
++ * General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program; if not, see <http://www.gnu.org/licenses/>.
++ */
++
++#include "config.h"
++
++#include "backends/meta-backend-private.h"
++#include "compositor/meta-background-private.h"
++#include "meta-test/meta-context-test.h"
++#include "tests/meta-test-utils.h"
++
++static MetaContext *test_context;
++
++static void
++assert_gray_texture (CoglTexture *texture,
++                     int          value)
++{
++  uint8_t pixels[8 * 8 * 4];
++
++  g_assert_cmpint (cogl_texture_get_width (texture), ==, 8);
++  g_assert_cmpint (cogl_texture_get_height (texture), ==, 8);
++  g_assert_cmpint (cogl_texture_get_data (texture, COGL_PIXEL_FORMAT_RGBA_8888,
++                                          0, pixels), ==, sizeof (pixels));
++  for (size_t i = 0; i < sizeof (pixels); i += 4)
++    {
++      for (int c = 0; c < 3; c++)
++        g_assert_cmpint (ABS (pixels[i + c] - value), <=, 1);
++      g_assert_cmpint (pixels[i + 3], ==, 255);
++    }
++}
++
++static void
++meta_test_background_color_cache (void)
++{
++  MetaBackend *backend = meta_context_get_backend (test_context);
++  ClutterContext *clutter_context = meta_backend_get_clutter_context (backend);
++  ClutterBackend *clutter_backend = clutter_context_get_backend (clutter_context);
++  CoglContext *cogl_context =
++    clutter_backend_get_cogl_context (clutter_backend);
++  g_autoptr (MetaVirtualMonitor) virtual_monitor = NULL;
++  g_autoptr (MetaBackground) background = NULL;
++  g_autoptr (CoglTexture) source = NULL;
++  g_autoptr (CoglTexture) converted = NULL;
++  g_autoptr (ClutterColorState) linear = NULL;
++  g_autoptr (ClutterColorState) gamma22 = NULL;
++  g_autoptr (ClutterColorState) srgb = NULL;
++  /* Use a dark gray so the gamma 2.2 and sRGB results are distinguishable. */
++  const uint8_t pixel[] = { 2, 2, 2 };
++  g_autoptr (GError) error = NULL;
++  CoglTexture *texture;
++  CoglPipelineWrapMode wrap_mode;
++  gboolean color_converted;
++
++  virtual_monitor = meta_create_test_monitor (test_context, 8, 8, 60.0f);
++  background = meta_background_new (meta_context_get_display (test_context));
++  linear = clutter_color_state_params_new (clutter_context,
++                                           CLUTTER_COLORSPACE_SRGB,
++                                           CLUTTER_TRANSFER_FUNCTION_LINEAR);
++  gamma22 = clutter_color_state_params_new (clutter_context,
++                                            CLUTTER_COLORSPACE_SRGB,
++                                            CLUTTER_TRANSFER_FUNCTION_GAMMA22);
++  srgb = clutter_color_state_params_new (clutter_context,
++                                         CLUTTER_COLORSPACE_SRGB,
++                                         CLUTTER_TRANSFER_FUNCTION_SRGB_PIECEWISE);
++  source = cogl_texture_2d_new_from_data (cogl_context, 1, 1,
++                                          COGL_PIXEL_FORMAT_RGB_888,
++                                          3, pixel, &error);
++  g_assert_no_error (error);
++  meta_background_set_texture (background, source,
++                               G_DESKTOP_BACKGROUND_STYLE_STRETCHED, linear);
++
++  texture = meta_background_get_texture (background, 0, gamma22,
++                                         &color_converted, NULL, NULL);
++  g_assert_true (color_converted);
++  assert_gray_texture (texture, 28);
++  converted = g_object_ref (texture);
++
++  /* An effect on another actor can still request the source pixels. */
++  texture = meta_background_get_texture (background, 0, NULL,
++                                         &color_converted, NULL, NULL);
++  g_assert_false (color_converted);
++  assert_gray_texture (texture, 2);
++  texture = meta_background_get_texture (background, 0, gamma22,
++                                         &color_converted, NULL, NULL);
++  g_assert_true (color_converted);
++  g_assert_true (texture == converted);
++
++  texture = meta_background_get_texture (background, 0, srgb,
++                                         &color_converted, NULL, NULL);
++  g_assert_true (color_converted);
++  assert_gray_texture (texture, 22);
++  assert_gray_texture (converted, 28);
++
++  meta_background_set_texture (background, source,
++                               G_DESKTOP_BACKGROUND_STYLE_STRETCHED, srgb);
++  texture = meta_background_get_texture (background, 0, gamma22,
++                                         &color_converted, NULL, NULL);
++  g_assert_true (color_converted);
++  assert_gray_texture (texture, 9);
++  texture = meta_background_get_texture (background, 0, linear,
++                                         &color_converted, NULL, NULL);
++  g_assert_false (color_converted);
++  assert_gray_texture (texture, 2);
++
++  meta_background_set_texture (background, source,
++                               G_DESKTOP_BACKGROUND_STYLE_WALLPAPER, srgb);
++  texture = meta_background_get_texture (background, 0, gamma22,
++                                         &color_converted, NULL, &wrap_mode);
++  g_assert_false (color_converted);
++  g_assert_cmpint (cogl_texture_get_width (texture), ==, 1);
++  g_assert_cmpint (wrap_mode, ==, COGL_PIPELINE_WRAP_MODE_REPEAT);
++}
++
++int
++main (int    argc,
++      char **argv)
++{
++  g_autoptr (MetaContext) context = NULL;
++
++  context = meta_create_test_context (META_CONTEXT_TEST_TYPE_HEADLESS,
++                                      META_CONTEXT_TEST_FLAG_NO_X11);
++  g_assert_true (meta_context_configure (context, &argc, &argv, NULL));
++
++  test_context = context;
++
++  g_test_add_func ("/background/color-cache", meta_test_background_color_cache);
++
++  return meta_context_test_run_tests (META_CONTEXT_TEST (context),
++                                      META_TEST_RUN_FLAG_NONE);
++}
+diff --git a/src/tests/meson.build b/src/tests/meson.build
+index 9211ecc6bd0..e1c207cfcd5 100644
+--- a/src/tests/meson.build
++++ b/src/tests/meson.build
+@@ -487,6 +487,11 @@ test_cases += [
+       x11_frames,
+     ],
+   },
++  {
++    'name': 'background-color-cache',
++    'suite': 'compositor',
++    'sources': [ 'background-color-cache-tests.c', ],
++  },
+   {
+     'name': 'edid',
+     'suite': 'unit',
+-- 
+GitLab
+

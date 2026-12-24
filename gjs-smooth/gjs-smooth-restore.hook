@@ -1,0 +1,14 @@
+# The files change one by one: until all are in place, only the original
+# library is sure to match.
+[Trigger]
+Type = Path
+Operation = Upgrade
+Operation = Remove
+Target = usr/lib/pkgconfig/gjs-1.0.pc
+Target = usr/lib/gjs-smooth/version
+Target = usr/bin/gnome-shell
+
+[Action]
+Description = Restoring the original GJS library...
+When = PreTransaction
+Exec = /usr/lib/gjs-smooth/select-library --restore

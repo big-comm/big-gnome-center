@@ -42,10 +42,16 @@ PLANNING.old.md
 Thumbs.db
 
 # ── Local package build artifacts ───────────────────────────────────────────
-pkgbuild/pkg/
-pkgbuild/src/
-pkgbuild/*.pkg.tar.*
-pkgbuild/*.log
+package/pkg/
+package/src/
+package/*.pkg.tar.*
+package/*.log
+gjs-smooth/pkg/
+gjs-smooth/src/
+gjs-smooth/gjs/
+gjs-smooth/gobject-introspection-tests/
+gjs-smooth/*.pkg.tar*
+gjs-smooth/*.log
 
 # ── gettext source side-effects (keep the final .mo under git) ──────────────
 # .po files regenerated from the .pot are tracked. Intermediate merges aren't.

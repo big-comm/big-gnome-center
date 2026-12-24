@@ -1,0 +1,12 @@
+[Trigger]
+Type = Path
+Operation = Install
+Operation = Upgrade
+Target = usr/lib/pkgconfig/gjs-1.0.pc
+Target = usr/lib/gjs-smooth/version
+Target = usr/bin/gnome-shell
+
+[Action]
+Description = Selecting the GJS library...
+When = PostTransaction
+Exec = /usr/lib/gjs-smooth/select-library

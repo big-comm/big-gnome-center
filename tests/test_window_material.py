@@ -215,6 +215,20 @@ def test_embedded_dialogs_restore_background_palette():
     assert "backdrop-filter:" not in dialog
 
 
+@pytest.mark.parametrize("window", ["ashyterm-window", "bgc-bigcam"])
+def test_own_palette_windows_keep_their_glass_in_fullscreen(window):
+    assert f"{window}.fullscreen" not in material.render_css(37, True).decode()
+
+
+def test_fullscreen_windows_turn_opaque_only_when_asked():
+    selector = f"{material.SELECTORS}.fullscreen {{"
+    assert selector not in material.render_css(37).decode()
+    rule = material.render_css(37, True).decode().split(selector, 1)[1].split("}", 1)[0]
+    assert "--window-bg-color: @window_bg_color;" in rule
+    assert "background-color: @window_bg_color;" in rule
+    assert "backdrop-filter: none;" in rule
+
+
 @pytest.mark.parametrize("theme", ["postmodern", "smooth", "educational"])
 def test_mahjongg_theme_backdrop_keeps_its_hue_and_passes_the_blur(theme):
     css = material.render_css(30).decode()

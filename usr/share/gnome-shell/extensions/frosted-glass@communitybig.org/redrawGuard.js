@@ -4,10 +4,15 @@
 // Mutter repaints only the damaged part of the screen. A background blur
 // redrawn inside that clip samples a partial backdrop, so it no longer matches
 // the blur around it: hovering a dock icon or a calendar day leaves square
-// blocks until the next full redraw. When a paint does not cover the surface,
-// queue the whole surface, and every blurred surface overlapping it, once. The
-// next paint covers them, so this never repaints in a loop and does nothing
-// while the screen is idle. Blur My Shell (src/render/backdrop/) does the same.
+// blocks until the next full redraw. When a paint covers only part of the
+// surface, queue the whole surface, and every blurred surface overlapping it,
+// once. The next paint covers them, so this never repaints in a loop and does
+// nothing while the screen is idle. Blur My Shell (src/render/backdrop/) does
+// the same.
+//
+// Clutter also paints a blurred surface the redraw does not touch. Nothing
+// changed behind it, and queueing it there would make two such surfaces, a
+// panel and a dock, redraw each other forever.
 import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';
 import Mtk from 'gi://Mtk';
@@ -53,8 +58,14 @@ function visibleRegion(bounds) {
     return region;
 }
 
-function coveredBy(clip, bounds) {
-    const uncovered = visibleRegion(bounds);
+function touchedBy(clip, visible) {
+    const touched = visible.copy();
+    touched.intersect(clip);
+    return !touched.is_empty();
+}
+
+function coveredBy(clip, visible) {
+    const uncovered = visible.copy();
     uncovered.subtract(clip);
     return uncovered.is_empty();
 }
@@ -108,11 +119,12 @@ const PartialRedrawGuard = GObject.registerClass({
 
     _check(actor, clip) {
         const bounds = clip ? extents(actor) : null;
-        if (!bounds || coveredBy(clip, bounds)) {
+        const visible = bounds ? visibleRegion(bounds) : null;
+        if (!visible || coveredBy(clip, visible)) {
             this._requeues = 0;
             return;
         }
-        if (this._requeues >= MAX_REQUEUES)
+        if (this._requeues >= MAX_REQUEUES || !touchedBy(clip, visible))
             return;
         this._requeues++;
         queueOverlapping(actor, bounds);

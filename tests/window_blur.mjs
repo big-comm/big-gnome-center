@@ -101,6 +101,9 @@ queued.shift()();
 const beforeRepeat = commands.length;
 styles.refresh(true, 80);
 assert.equal(commands.length, beforeRepeat, 'Ignore unchanged requests');
+styles.refresh(true, 80, true);
+assert.deepEqual(commands.at(-1).slice(-3), ['--opacity', '80', '--opaque-fullscreen']);
+queued.shift()();
 console.log('Window style helper serialization and rapid re-enable passed');
 
 const surfaceSource = fs.readFileSync(new URL('shellBlurSurface.js', base), 'utf8')
@@ -206,6 +209,11 @@ for (const version of ['50.4', '51.beta']) {
     extension._syncWindowStyles();
     assert.equal(requests.at(-1)[0], version.startsWith('51'),
         'GNOME 51 native requests must not depend on the optional tuning API');
+    assert.equal(requests.at(-1)[2], true,
+        'Fullscreen windows are opaque unless kept as glass');
+    config.fullscreenGlass = true;
+    extension._syncWindowStyles();
+    assert.equal(requests.at(-1)[2], false);
     wayland = false;
     extension._syncWindowStyles();
     assert.equal(requests.at(-1)[0], false, 'Do not enable on an X11 compositor');

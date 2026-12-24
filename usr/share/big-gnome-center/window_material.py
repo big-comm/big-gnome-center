@@ -37,11 +37,27 @@ EXCLUDED = (
 )
 SELECTORS = "window.background" + "".join(f":not({name})" for name in EXCLUDED)
 DIALOG_SELECTORS = f"{SELECTORS} dialog"
+OPAQUE_PALETTE = """        --window-bg-color: @window_bg_color;
+        --view-bg-color: @view_bg_color;
+        --headerbar-bg-color: @headerbar_bg_color;
+        --headerbar-backdrop-color: @headerbar_backdrop_color;
+        --sidebar-bg-color: @sidebar_bg_color;
+        --sidebar-backdrop-color: @sidebar_backdrop_color;
+"""
 
 
-def render_css(opacity: int) -> bytes:
+def render_opaque(selectors: str) -> str:
+    return f"""    {selectors} {{
+{OPAQUE_PALETTE}        background-color: @window_bg_color;
+        backdrop-filter: none;
+    }}
+"""
+
+
+def render_css(opacity: int, opaque_fullscreen: bool = False) -> bytes:
     """Tint backgrounds only; keep foreground and widget states untouched."""
     alpha = (60 + max(0, min(100, opacity)) * 0.4) / 100
+    fullscreen = render_opaque(f"{SELECTORS}.fullscreen") if opaque_fullscreen else ""
     return (
         OWNER
         + f"""@media (prefers-contrast: no-preference) {{
@@ -55,14 +71,8 @@ def render_css(opacity: int) -> bytes:
         background-color: alpha(@window_bg_color, {alpha:.2f});
         backdrop-filter: blur(30px);
     }}
-    {DIALOG_SELECTORS} {{
-        --window-bg-color: @window_bg_color;
-        --view-bg-color: @view_bg_color;
-        --headerbar-bg-color: @headerbar_bg_color;
-        --headerbar-backdrop-color: @headerbar_backdrop_color;
-        --sidebar-bg-color: @sidebar_bg_color;
-        --sidebar-backdrop-color: @sidebar_backdrop_color;
-    }}
+{fullscreen}    {DIALOG_SELECTORS} {{
+{OPAQUE_PALETTE}    }}
     window.bigrecorder .app-bg,
     window.bigrecorder .flat-header,
     window.bigrecorder .flat-toolbar,
@@ -118,17 +128,7 @@ def render_reset() -> str:
     after the sheet is emptied; a live provider above it puts the palette back.
     """
     return f"""@media (prefers-contrast: no-preference) {{
-    {SELECTORS} {{
-        --window-bg-color: @window_bg_color;
-        --view-bg-color: @view_bg_color;
-        --headerbar-bg-color: @headerbar_bg_color;
-        --headerbar-backdrop-color: @headerbar_backdrop_color;
-        --sidebar-bg-color: @sidebar_bg_color;
-        --sidebar-backdrop-color: @sidebar_backdrop_color;
-        background-color: @window_bg_color;
-        backdrop-filter: none;
-    }}
-    window.ashyterm-window,
+{render_opaque(SELECTORS)}    window.ashyterm-window,
     window.bgc-bigcam {{
         backdrop-filter: none;
     }}
@@ -182,7 +182,9 @@ def replace_checked(path: Path, content: bytes, previous: bytes | None) -> None:
             os.unlink(temporary)
 
 
-def sync_styles(config_dir: Path, enabled: bool, opacity: int = 37) -> None:
+def sync_styles(
+    config_dir: Path, enabled: bool, opacity: int = 37, opaque_fullscreen: bool = False
+) -> None:
     directory = config_dir / "gtk-4.0"
     if directory.is_symlink():
         raise ValueError(f"Refusing GTK directory symlink: {directory}")
@@ -199,7 +201,7 @@ def sync_styles(config_dir: Path, enabled: bool, opacity: int = 37) -> None:
     if enabled and b"/* BEGIN Big Gnome Center windows */" in user_css and IMPORT not in user_css:
         raise ValueError("Managed CSS import was edited; preserving user changes")
     if enabled:
-        replace_checked(target, render_css(opacity), material)
+        replace_checked(target, render_css(opacity, opaque_fullscreen), material)
         if IMPORT not in user_css:
             # Preserve a UTF-8 BOM and all user bytes after our import.
             bom = b"\xef\xbb\xbf" if user_css.startswith(b"\xef\xbb\xbf") else b""
@@ -216,11 +218,12 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--enable", action="store_true")
     parser.add_argument("--opacity", type=int, default=37)
+    parser.add_argument("--opaque-fullscreen", action="store_true")
     args = parser.parse_args()
     config_dir = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
     try:
         supported = not args.enable or gtk_supports_blur()
-        sync_styles(config_dir, args.enable and supported, args.opacity)
+        sync_styles(config_dir, args.enable and supported, args.opacity, args.opaque_fullscreen)
         if not supported:
             print("Window material requires GTK 4.23.3 with backdrop-filter", file=sys.stderr)
         return 0

@@ -70,7 +70,7 @@ specificity, so these windows are excluded by name:
 - `#desktopwindow`, `#testwindow`, `#errorstate`, `.ding-widget-window`: the
   desktop icons (DING) windows keep showing the wallpaper.
 - `.ashyterm-window`, `.bgc-bigcam`: blur only, preserving their palette and
-  camera opacity.
+  camera opacity, in fullscreen too.
 - `.chromium`: Chromium browsers (Brave, Chrome) in GTK theme mode read colors
   through a `window.background.chromium` node to paint their own frame. They
   never request blur, so a transparent color left the tab strip clear.
@@ -107,6 +107,18 @@ GTK 4 module (`/usr/lib/gtk-4.0/4.0.0/immodules/libbigstyle-gtk4.so`) takes the
 effect object from GTK, asks for the same blur region itself and sets
 `backdrop-filter: none` on the windows it blurs. Outside big-compositor and KDE
 sessions it changes no colors, frames or opacity.
+
+Mutter blurs whatever region a window asks for, even where the window's own
+content hides all of it. The module therefore reads the opaque part of each frame
+it draws and leaves that part out of the request: a video, a game or a photo
+filling a glass window costs no blur. A part that turns translucent gets its blur
+back in the same frame; one that turns opaque loses it after 250 ms, so changing
+content does not resend the region on every frame.
+
+A cost remains when a glass window lies behind another window that animates.
+Mutter widens any redraw touching the blurred region, plus twice the blur radius
+around it, to that whole region, even when the drawing window is opaque and in
+front. Neither the client nor an extension can avoid it.
 
 The stylesheet needs no change and keeps `backdrop-filter`: it is the signal
 the module reads, and Ashyterm and BigCam receive nothing else.
@@ -254,12 +266,15 @@ Mutter repaints only damaged regions. A dynamic background blur redrawn
 inside a partial clip samples a partial backdrop and leaves square blocks, for
 example while hovering dock icons or calendar days, until a full redraw.
 `redrawGuard.js` checks each overlay paint against the redraw clip; when the
-clip misses part of the on-screen surface, it queues that surface and every
-overlapping blurred surface once. The next paint covers them, so idle screens
+clip touches the on-screen surface but misses part of it, it queues that surface
+and every overlapping blurred surface once. The next paint covers them, so idle screens
 never repaint, and three partial paints in a row disable the requeue until a
 full paint. Blur My Shell v77 uses the same approach in
 `src/render/backdrop/capture.js`. An earlier workaround queued a repaint from
-every paint and looped; do not reintroduce it.
+every paint and looped; do not reintroduce it. Clutter also paints blurred
+surfaces the clip does not touch, and queueing those loops too: the panel and the
+dock redraw each other on an idle screen. `gnome-rounded-blur` holds the same
+check inside the library, and the loop stops only when both have it.
 
 Before importing the optional library, `roundedBackend.js` resolves its symbols
 in an isolated GJS process with `LD_BIND_NOW=1`, matching the Shell GI/library
@@ -317,7 +332,7 @@ The bundled extension is GPL-3.0-or-later.
 | `blur-mode` | enum | `automatic`, `dynamic`, or `static` |
 | `application-exclusions` | string array | Legacy; unused by native window tuning |
 | `maximized-behavior` | enum | Legacy; unused by native window tuning |
-| `fullscreen-behavior` | enum | Legacy; unused by native window tuning |
+| `fullscreen-behavior` | enum | `keep` leaves glass GTK 4 windows translucent in fullscreen; `opaque` and `disable` (default) give them GTK's opaque colors, and with those no blur; Ashyterm and BigCam always keep their own |
 | `power-save-behavior` | enum | Blur on battery or power saver: `keep` (dynamic), `static`, or `disable` (none) |
 
 Automatic selects dynamic blur so panel, dock, and popup materials sample the
@@ -361,8 +376,8 @@ managed wallpaper copy; it is intentionally not a live-content blur.
 - Overview: one `BackgroundManager` actor per monitor, permanently kept at
   index zero of `Main.layoutManager.overviewGroup`.
 
-Discovery intentionally repeats every two seconds because panel, dock, and
-menu extensions replace actors during live layout switching.
+Discovery follows signals, since panel, dock, and menu extensions replace actors
+during live layout switching.
 
 ## Development and validation
 
@@ -409,7 +424,8 @@ Manual matrix:
 
 1. Toggle every target independently.
 2. Compare a native blur client with opaque GTK/Qt clients; resize and maximize.
-3. Confirm ordinary clients retain opacity in fullscreen and Overview.
+3. Confirm glass GTK 4 windows except Ashyterm and BigCam turn opaque in fullscreen, unless
+   `fullscreen-behavior` is `keep`, and turn translucent again on leaving it.
 4. Open Quick Settings, Calendar and notifications, the power/restart dialog,
    and Community Menu in each applicable layout.
 5. Switch between Community Dock and Community Panel layouts while enabled.

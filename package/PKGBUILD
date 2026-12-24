@@ -19,8 +19,12 @@ depends=(
     'gnome-shell-extension-appindicator'
     'gnome-shell-extension-big-clipboard'
     'gnome-shell-extension-gtk4-desktop-icons-ng'
-    # Rounded corners of the Frosted Glass blur; older builds flicker
-    'gnome-rounded-blur>=26.11.28'
+    # Collects the Shell's garbage in slices, so animations do not skip frames
+    'gjs-smooth'
+    # Keeps the blur behind a glass window while only what is in front redraws
+    'mutter-smooth'
+    # Rounded corners of the Frosted Glass blur; older builds redraw an idle screen
+    'gnome-rounded-blur>=26.12.24'
 )
 makedepends=('git' 'gtk4' 'wayland' 'wayland-protocols')
 checkdepends=('python-pytest')

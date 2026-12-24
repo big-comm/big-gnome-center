@@ -1,0 +1,197 @@
+Run forced full garbage collections in short slices
+
+GJS collects the whole heap in one go 10 seconds after a GObject wrapper is
+released, and when the resident set grows by 25%. In GNOME Shell this runs on the
+compositor's main loop, so every client misses frames while it lasts.
+
+Collect incrementally instead: a slice of 3 ms, then 4 ms for the main loop, until
+the collection ends. GJS_GC_SLICE_MS changes the slice, and 0 restores the
+collection in one go. Sliced collections do not compact the heap.
+
+See https://gitlab.gnome.org/GNOME/gjs/-/issues/217
+The idea of slicing these collections was first measured in
+https://github.com/d101c/gjs-frame-gc
+
+diff --git a/doc/Environment.md b/doc/Environment.md
+index 30e4a59..0b6275c 100644
+--- a/doc/Environment.md
++++ b/doc/Environment.md
+@@ -4,6 +4,12 @@ GJS allows runtime configuration with a number of environment variables.
+ 
+ ## General
+ 
++* `GJS_GC_SLICE_MS`
++
++  Milliseconds of work per slice of a forced full garbage collection, 3 by
++  default. The collection runs in slices so that it does not hold the main loop.
++  Set this to `0` to collect in one go.
++
+ * `GJS_PATH`
+ 
+   Set this variable to a list of colon-separated (`:`) paths (just like `PATH`),
+diff --git a/gjs/context-private.h b/gjs/context-private.h
+index b46b4a6..96d486d 100644
+--- a/gjs/context-private.h
++++ b/gjs/context-private.h
+@@ -87,6 +87,12 @@ class GjsContextPrivate : public JS::JobQueue {
+     char* m_repl_history_path;
+ 
+     unsigned m_auto_gc_id;
++    unsigned m_gc_slice_id = 0;
++    JS::GCReason m_gc_slice_reason = JS::GCReason::NO_REASON;
++    // A full collection is waiting for its first slice
++    bool m_sliced_gc_due = false;
++    // The incremental collection in progress is one we started
++    bool m_sliced_gc_running = false;
+ 
+     GjsAtoms* m_atoms;
+ 
+@@ -141,6 +147,7 @@ class GjsContextPrivate : public JS::JobQueue {
+ 
+     void schedule_gc_internal(bool force_gc);
+     static gboolean trigger_gc_if_needed(void* data);
++    static gboolean on_gc_slice(void* data);
+     void on_garbage_collection(JSGCStatus, JS::GCReason);
+ 
+     class SavedQueue;
+@@ -265,6 +272,7 @@ class GjsContextPrivate : public JS::JobQueue {
+ 
+     void schedule_gc() { schedule_gc_internal(true); }
+     void schedule_gc_if_needed();
++    [[nodiscard]] bool schedule_sliced_gc(JS::GCReason);
+ 
+     void report_unhandled_exception() { m_unhandled_exception = true; }
+     void exit(uint8_t exit_code);
+diff --git a/gjs/context.cpp b/gjs/context.cpp
+index f972744..79e9541 100644
+--- a/gjs/context.cpp
++++ b/gjs/context.cpp
+@@ -58,6 +58,7 @@
+ #include <js/Realm.h>
+ #include <js/RootingAPI.h>
+ #include <js/ScriptPrivate.h>
++#include <js/SliceBudget.h>
+ #include <js/SourceText.h>
+ #include <js/String.h>  // for JS_NewStringCopyZ
+ #include <js/TracingAPI.h>
+@@ -453,6 +454,10 @@ void GjsContextPrivate::dispose() {
+             g_source_remove(m_auto_gc_id);
+             m_auto_gc_id = 0;
+         }
++        if (m_gc_slice_id > 0) {
++            g_source_remove(m_gc_slice_id);
++            m_gc_slice_id = 0;
++        }
+ 
+         gjs_debug(GJS_DEBUG_CONTEXT, "Ending trace on global object");
+         JS_RemoveExtraGCRootsTracer(m_cx, &GjsContextPrivate::trace, this);
+@@ -854,13 +859,91 @@ GjsContext* gjs_context_new_with_search_path(char** search_path) {
+         g_object_new(GJS_TYPE_CONTEXT, "search-path", search_path, nullptr));
+ }
+ 
++// Time between two slices, for the main loop to draw and handle input.
++static constexpr unsigned GC_SLICE_INTERVAL_MS = 4;
++
++// Milliseconds of work per slice. GJS_GC_SLICE_MS overrides it; 0 collects in
++// one go, as upstream does.
++[[nodiscard]]
++static int64_t gc_slice_budget_ms() {
++    static const int64_t budget = [] {
++        const char* env = g_getenv("GJS_GC_SLICE_MS");
++        int64_t value;
++        if (env && g_ascii_string_to_signed(env, 10, 0, 1000, &value, nullptr))
++            return value;
++        return INT64_C(3);
++    }();
++    return budget;
++}
++
++/**
++ * GjsContextPrivate::schedule_sliced_gc:
++ * @reason: reason to report for the collection
++ *
++ * Queues a full collection that runs in short slices, so that it does not hold
++ * the main loop: in GNOME Shell that is the compositor's, and a collection in
++ * one go costs every client several frames. It does not compact the heap, which
++ * cannot be interrupted. If a sliced collection is already running, the new one
++ * starts after it.
++ *
++ * Returns: false if slices are disabled, and the caller must collect by itself.
++ */
++bool GjsContextPrivate::schedule_sliced_gc(JS::GCReason reason) {
++    if (gc_slice_budget_ms() == 0)
++        return false;
++
++    m_sliced_gc_due = true;
++    m_gc_slice_reason = reason;
++    if (m_gc_slice_id == 0) {
++        m_gc_slice_id =
++            g_timeout_add_full(G_PRIORITY_LOW, GC_SLICE_INTERVAL_MS,
++                               on_gc_slice, this, nullptr);
++        g_source_set_name_by_id(m_gc_slice_id,
++                                "[gjs] Garbage Collection (slice)");
++    }
++    return true;
++}
++
++gboolean GjsContextPrivate::on_gc_slice(void* data) {
++    auto* gjs = static_cast<GjsContextPrivate*>(data);
++    JSContext* cx = gjs->m_cx;
++    JS::SliceBudget budget{JS::TimeBudget{gc_slice_budget_ms()}};
++
++    if (gjs->m_sliced_gc_running && JS::IsIncrementalGCInProgress(cx)) {
++        // Without foreground work the collection waits for helper threads, and
++        // a slice would return at once.
++        if (JS::IncrementalGCHasForegroundWork(cx)) {
++            JS::PrepareForIncrementalGC(cx);
++            JS::IncrementalGCSlice(cx, gjs->m_gc_slice_reason, budget);
++        }
++        return G_SOURCE_CONTINUE;
++    }
++
++    gjs->m_sliced_gc_running = gjs->m_sliced_gc_due;
++    if (!gjs->m_sliced_gc_due) {
++        gjs->m_gc_slice_id = 0;
++        return G_SOURCE_REMOVE;
++    }
++    gjs->m_sliced_gc_due = false;
++
++    // SpiderMonkey raises the budget of a collection that began long ago up to
++    // 100 ms, so one that the engine left unfinished is not continued.
++    if (JS::IsIncrementalGCInProgress(cx))
++        JS::AbortIncrementalGC(cx);
++    JS::PrepareForFullGC(cx);
++    JS::StartIncrementalGC(cx, JS::GCOptions::Normal, gjs->m_gc_slice_reason,
++                           budget);
++    return G_SOURCE_CONTINUE;
++}
++
+ gboolean GjsContextPrivate::trigger_gc_if_needed(void* data) {
+     auto* gjs = static_cast<GjsContextPrivate*>(data);
+     gjs->m_auto_gc_id = 0;
+ 
+     if (gjs->m_force_gc) {
+         gjs_debug_lifecycle(GJS_DEBUG_CONTEXT, "Big Hammer hit");
+-        JS_GC(gjs->m_cx, Gjs::GCReason::BIG_HAMMER);
++        if (!gjs->schedule_sliced_gc(Gjs::GCReason::BIG_HAMMER))
++            JS_GC(gjs->m_cx, Gjs::GCReason::BIG_HAMMER);
+     } else {
+         gjs_gc_if_needed(gjs->m_cx);
+     }
+diff --git a/gjs/jsapi-util.cpp b/gjs/jsapi-util.cpp
+index cca3359..403b77b 100644
+--- a/gjs/jsapi-util.cpp
++++ b/gjs/jsapi-util.cpp
+@@ -643,8 +643,10 @@ void gjs_gc_if_needed(JSContext* cx) {
+     // swapping is going on, better to GC.
+     if (rss > linux_rss_trigger) {
+         linux_rss_trigger = std::min(UINT64_C(0xffff'ffff), rss + (rss / 4));
+-        JS::NonIncrementalGC(cx, JS::GCOptions::Shrink,
+-                             Gjs::GCReason::LINUX_RSS_TRIGGER);
++        if (!GjsContextPrivate::from_cx(cx)->schedule_sliced_gc(
++                Gjs::GCReason::LINUX_RSS_TRIGGER))
++            JS::NonIncrementalGC(cx, JS::GCOptions::Shrink,
++                                 Gjs::GCReason::LINUX_RSS_TRIGGER);
+     } else if (rss < (0.75 * linux_rss_trigger)) {
+         // If we've shrunk back to 75%, lower the trigger to 25% above the
+         // current value

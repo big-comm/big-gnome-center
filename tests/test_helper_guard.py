@@ -76,7 +76,7 @@ def test_guard_preserves_layout_components_at_session_start():
 
 
 def test_package_upgrade_preserves_legacy_helper_directory():
-    install_script = (ROOT / "pkgbuild/pkgbuild.install").read_text()
+    install_script = (ROOT / "package/pkgbuild.install").read_text()
 
     assert "retire_legacy_helper" not in install_script
 
@@ -92,7 +92,7 @@ def test_current_and_legacy_helper_directories_are_shipped():
 
 
 def test_package_upgrade_preserves_legacy_community_menu_directory():
-    install_script = (ROOT / "pkgbuild/pkgbuild.install").read_text()
+    install_script = (ROOT / "package/pkgbuild.install").read_text()
 
     assert "retire_legacy_community_menu" not in install_script
 

@@ -18,6 +18,8 @@ class Region {
         for (let x = rect.x; x < rect.x + rect.width; x++)
             for (let y = rect.y; y < rect.y + rect.height; y++) this.pixels.add(`${x},${y}`);
     }
+    copy() { const r = new Region(); r.pixels = new Set(this.pixels); return r; }
+    intersect(other) { for (const p of [...this.pixels]) if (!other.pixels.has(p)) this.pixels.delete(p); }
     subtract(other) { for (const p of other.pixels) this.pixels.delete(p); }
     is_empty() { return this.pixels.size === 0; }
 }
@@ -75,6 +77,15 @@ test('a partial redraw queues the whole surface once', () => {
     // The queued redraw covers the surface, so the next paint ends the cycle.
     paint(guard, rect(10, 20, 20, 6));
     assert.equal(dock.redraws, 1);
+});
+
+test('a redraw elsewhere queues nothing', () => {
+    // Clutter paints both surfaces in every redraw, wherever its clip is.
+    const create = load(monitors), panel = actor(0, 0, 40, 4), dock = actor(0, 4, 6, 26);
+    const guards = [attach(create, panel), attach(create, dock)];
+    for (const clip of [rect(0, 0, 40, 4), rect(0, 4, 6, 26), rect(20, 10, 8, 8)])
+        guards.forEach(guard => paint(guard, clip));
+    assert.deepEqual([panel.redraws, dock.redraws], [0, 0]);
 });
 
 test('a clip that never covers the surface stops after three paints', () => {

@@ -285,6 +285,20 @@ blur_set_region (GObject              *owner,
   cairo_region_destroy (shape);
 }
 
+gboolean
+blur_covers (GObject *owner, const cairo_region_t *shape)
+{
+  const cairo_region_t *sent = g_object_get_data (owner, AREA_KEY);
+  cairo_region_t *missing = cairo_region_copy (shape);
+  gboolean covered;
+
+  if (sent != NULL)
+    cairo_region_subtract (missing, sent);
+  covered = cairo_region_is_empty (missing);
+  cairo_region_destroy (missing);
+  return covered;
+}
+
 void
 blur_clear (GObject *owner, struct wl_surface *surface)
 {
