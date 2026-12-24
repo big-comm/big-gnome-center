@@ -69,12 +69,13 @@ build() {
 }
 
 check() {
-  # The new libraries have to start a session and keep a window on it.
+  # The new libraries have to start a session and keep a window on it. Without
+  # portals: the document portal mounts a file system in the runtime directory.
   printf 'color { bounds: 0 0 300 200; color: rgba(255,0,0,0.5); }\n' > window.node
   local run
   run=$(mktemp -d)
   XDG_RUNTIME_DIR=$run LIBGL_ALWAYS_SOFTWARE=1 \
-    GDK_BACKEND=wayland GSK_RENDERER=cairo GTK_A11Y=none \
+    GDK_BACKEND=wayland GDK_DEBUG=no-portals GSK_RENDERER=cairo GTK_A11Y=none \
     timeout 60 dbus-run-session -- build/src/mutter --headless --wayland --no-x11 \
     --virtual-monitor 800x600 -- \
     sh -c 'timeout 5 gtk4-rendernode-tool show window.node; [ $? -eq 124 ]'
