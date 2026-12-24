@@ -229,7 +229,7 @@ def test_helper_and_applier_own_only_community_panel():
 
 
 def test_package_compiles_panel_schema_and_installs_its_license():
-    pkgbuild = (ROOT / "pkgbuild/PKGBUILD").read_text()
+    pkgbuild = (ROOT / "package/PKGBUILD").read_text()
 
     assert (
         '"${pkgdir}/usr/share/gnome-shell/extensions/community-panel@communitybig.org/schemas"'

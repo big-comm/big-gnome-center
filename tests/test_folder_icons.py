@@ -166,7 +166,7 @@ def test_launcher_and_packaging():
     root = Path(__file__).resolve().parents[1]
     launcher = root / "usr/bin/big-gnome-center-folder-icon"
     assert launcher.stat().st_mode & 0o111
-    assert "'nautilus-python'" in (root / "pkgbuild/PKGBUILD").read_text()
+    assert "'nautilus-python'" in (root / "package/PKGBUILD").read_text()
 
 
 @pytest.fixture

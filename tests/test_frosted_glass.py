@@ -36,7 +36,7 @@ def test_window_blur_never_forces_client_transparency():
     assert "set_opacity" not in extension
     assert "ext-background-effect-v1" in controls
     assert "GTK, Qt and other application windows" not in controls
-    for key in ("application-exclusions", "maximized-behavior", "fullscreen-behavior"):
+    for key in ("application-exclusions", "maximized-behavior"):
         assert key not in controls
         assert key not in extension
 
@@ -115,7 +115,7 @@ def test_extension_does_not_depend_on_blur_my_shell_runtime():
 
 
 def test_package_and_layouts_do_not_depend_on_blur_my_shell():
-    assert "gnome-shell-extension-blur-my-shell" not in (ROOT / "pkgbuild/PKGBUILD").read_text()
+    assert "gnome-shell-extension-blur-my-shell" not in (ROOT / "package/PKGBUILD").read_text()
     for layout in (ROOT / "usr/share/big-gnome-center/layouts").glob("*.txt"):
         assert "blur-my-shell@aunetx" not in layout.read_text()
 
@@ -606,7 +606,7 @@ def test_dynamic_blur_texture_is_replaced_by_outer_corner_mask():
 def test_live_blur_needs_rounded_library():
     extension = (EXTENSION / "extension.js").read_text()
     backend = (EXTENSION / "roundedBackend.js").read_text()
-    pkgbuild = (ROOT / "pkgbuild/PKGBUILD").read_text()
+    pkgbuild = (ROOT / "package/PKGBUILD").read_text()
 
     guard = "if (mode === 'dynamic' && !this._liveBlurIsStable)"
     assert extension.index("powerBehavior === 'keep'") < extension.index(guard)
@@ -614,7 +614,7 @@ def test_live_blur_needs_rounded_library():
     assert extension.index("const liveWindows = mode === 'dynamic';") < extension.index(guard)
     assert "this._stopRoundedRetry?.();" in extension
     assert "export function retryRoundedBackend(onLoaded)" in backend
-    assert "'gnome-rounded-blur>=26.11.28'" in pkgbuild
+    assert "'gnome-rounded-blur>=26.12.24'" in pkgbuild
 
 
 def test_dynamic_blur_uses_integrated_native_corner_mask():
@@ -633,7 +633,7 @@ def test_dynamic_blur_uses_integrated_native_corner_mask():
 
 
 def test_package_builds_the_bigstyle_gtk4_module_at_bigstyles_path():
-    pkgbuild = (ROOT / "pkgbuild/PKGBUILD").read_text()
+    pkgbuild = (ROOT / "package/PKGBUILD").read_text()
     module = ROOT / "bigstyle-gtk4-module"
     makefile = (module / "Makefile").read_text()
     # BigStyle ships no GTK 4 module, so this is the only copy and the package

@@ -144,7 +144,7 @@ def test_original_layouts_and_package_retire_gtk_switcher():
         assert LEGACY_UUID in LayoutApplier._string_list(values["disabled-extensions"])
     assert (
         "gnome-shell-extension-legacy-theme-auto-switcher"
-        not in (ROOT / "pkgbuild/PKGBUILD").read_text()
+        not in (ROOT / "package/PKGBUILD").read_text()
     )
 
 

@@ -378,7 +378,7 @@ def test_menu_normalizes_before_creating_buttons():
 
 
 def test_community_menu_replaces_arcmenu_package_dependency():
-    pkgbuild = (ROOT / "pkgbuild/PKGBUILD").read_text()
+    pkgbuild = (ROOT / "package/PKGBUILD").read_text()
 
     assert "gnome-shell-extension-arc-menu" not in pkgbuild
     assert "GPL-2.0-or-later" in pkgbuild

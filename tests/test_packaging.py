@@ -53,7 +53,7 @@ def test_package_preserves_legacy_directories(tmp_path):
             "-c",
             'set -e; source "$1"; srcdir="$2"; pkgdir="$3"; build; package',
             "package-test",
-            str(ROOT / "pkgbuild/PKGBUILD"),
+            str(ROOT / "package/PKGBUILD"),
             str(source),
             str(package),
         ],

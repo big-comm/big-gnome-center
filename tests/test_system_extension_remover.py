@@ -99,13 +99,13 @@ def test_privileged_helper_requires_root(monkeypatch):
 
 
 def test_package_declares_polkit_runtime_dependency():
-    pkgbuild = (ROOT / "pkgbuild/PKGBUILD").read_text(encoding="utf-8")
+    pkgbuild = (ROOT / "package/PKGBUILD").read_text(encoding="utf-8")
 
     assert "'polkit'" in pkgbuild
 
 
 def test_package_replaces_previous_layout_switcher_names():
-    pkgbuild = (ROOT / "pkgbuild/PKGBUILD").read_text(encoding="utf-8")
+    pkgbuild = (ROOT / "package/PKGBUILD").read_text(encoding="utf-8")
 
     assert "pkgname=big-gnome-center" in pkgbuild
     assert "conflicts=('layout-switcher' 'gnome-layout-switcher')" in pkgbuild

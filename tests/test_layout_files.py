@@ -140,7 +140,7 @@ def test_retired_extensions_are_absent_from_layouts_and_dependencies():
         for uuid in retired:
             assert uuid not in text, f"{layout_file.name} still references {uuid}"
 
-    pkgbuild = (REPO_ROOT / "pkgbuild/PKGBUILD").read_text()
+    pkgbuild = (REPO_ROOT / "package/PKGBUILD").read_text()
     assert "gnome-shell-extension-gsconnect" not in pkgbuild
     assert "'gnome-shell-extensions'" not in pkgbuild
 

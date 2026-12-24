@@ -1,0 +1,4 @@
+post_remove() {
+  rm -f /etc/ld.so.conf.d/00-gjs-smooth.conf
+  ldconfig
+}

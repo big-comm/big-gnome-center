@@ -16,7 +16,7 @@
   <img alt="Python 3.10 or newer" src="https://img.shields.io/badge/Python-3.10%2B-3776ab.svg?logo=python&logoColor=white">
   <img alt="GTK 4" src="https://img.shields.io/badge/GTK-4-4a86cf.svg?logo=gnome&logoColor=white">
   <img alt="GNOME Shell 45 through 51" src="https://img.shields.io/badge/GNOME_Shell-45--51-4a86cf.svg?logo=gnome&logoColor=white">
-  <img alt="1914 tests" src="https://img.shields.io/badge/tests-1914-success.svg">
+  <img alt="1939 tests" src="https://img.shields.io/badge/tests-1939-success.svg">
   <img alt="29 translations" src="https://img.shields.io/badge/i18n-29_languages-9141ac.svg">
 </p>
 
@@ -148,7 +148,7 @@ the screenshots below show the current interface.
 - `dconf`, `gsettings`, `gnome-extensions`, and
   `glib-compile-schemas`.
 - The GNOME Shell extensions required by each layout. The Arch package declares
-  the complete set in [`pkgbuild/PKGBUILD`](pkgbuild/PKGBUILD).
+  the complete set in [`package/PKGBUILD`](package/PKGBUILD).
 - Network access for extensions.gnome.org, extension updates, screenshots, and
   Google Fonts.
 
@@ -176,7 +176,7 @@ Install `base-devel` and Git first, then run:
 
 ```sh
 git clone https://github.com/big-comm/big-gnome-center.git
-cd big-gnome-center/pkgbuild
+cd big-gnome-center/package
 makepkg -si
 ```
 
@@ -291,14 +291,15 @@ ruff format --check .
 python3 -m pytest tests/ -q
 ```
 
-The suite currently contains 1914 tests. 47 of them need a graphical session
+The suite currently contains 1939 tests. 47 of them need a graphical session
 and are skipped without one.
 
 ### Project structure
 
 ```text
 etc/xdg/autostart/                 Session helper and update monitor startup
-pkgbuild/                          Arch Linux package recipe and install hooks
+package/                           Arch Linux package recipe and install hooks
+gjs-smooth/                        Package of GJS with the garbage collection in slices
 tests/                             Service, layout, helper, extension, and asset tests
 usr/bin/                           Application and helper-guard launchers
 usr/share/applications/            Desktop entry
