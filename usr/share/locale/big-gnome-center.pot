@@ -1083,6 +1083,18 @@ msgstr ""
 msgid "Dock icon size"
 msgstr ""
 
+msgid "Dock bar thickness"
+msgstr ""
+
+msgid "Compact"
+msgstr ""
+
+msgid "Spacious"
+msgstr ""
+
+msgid "Maximum dock length"
+msgstr ""
+
 msgid "Allow dock scrolling"
 msgstr ""
 

@@ -41,7 +41,8 @@ export class RuntimeController {
         this._syncPromise = Promise.resolve();
         this._settings = new Gio.Settings({settings_schema: schema});
         this._positionSupported = schema.has_key('dock-position-overrides');
-        this._iconSizeSupported = schema.has_key('dock-icon-size-overrides');
+        this._paddingSupported = schema.has_key('dock-padding-overrides');
+        this._lengthSupported = schema.has_key('dock-length-overrides');
         this._scrollSupported = schema.has_key('dock-scroll-overrides');
         const startupProfile = profileForLayout(
             this._settings.get_string('active-layout'));
@@ -58,7 +59,8 @@ export class RuntimeController {
             'dock-menu-side-overrides',
             'dock-opacity-overrides',
             'dock-size-overrides',
-            'dock-icon-size-overrides',
+            'dock-padding-overrides',
+            'dock-length-overrides',
             'dock-scroll-overrides',
             'dock-visibility-overrides',
             'indicator-style-overrides',
@@ -139,7 +141,8 @@ export class RuntimeController {
         const visibility = this._visibilityForProfile(profile);
         const dockOpacity = this._dockOpacityForProfile(profile);
         const dockSize = this._dockSizeForProfile(profile);
-        const dockIconSize = this._dockIconSizeForProfile(profile);
+        const dockPadding = this._dockPaddingForProfile(profile);
+        const dockLength = this._dockLengthForProfile(profile);
         const dockScroll = this._dockScrollForProfile(profile);
         const panelOpacity = this._panelOpacityForProfile(profile);
         const panelVisibility = this._panelVisibilityForProfile(profile);
@@ -160,7 +163,7 @@ export class RuntimeController {
             this._dock.activate(
                 profile, indicator, hover, magnificationIntensity, dockOpacity,
                 panelOpacity, dockSize, visibility, menuSide, skipStartupOverview,
-                dockIconSize, dockScroll);
+                dockPadding, dockLength, dockScroll);
         } else if (profile.surface === RuntimeSurface.TASKBAR) {
             this._nativePanelOpacity.deactivate();
             this._dock.deactivate();
@@ -270,23 +273,33 @@ export class RuntimeController {
             .get_value('dock-size-overrides')
             .deep_unpack();
         const size = overrides[profile.layout] ?? profile.dockSize;
-        return Math.max(28, Math.min(64, size));
+        return Math.max(20, Math.min(64, size));
     }
 
-    _dockIconSizeForProfile(profile) {
-        if (profile.dockSize === undefined && profile.dockIconSize === undefined)
+    _dockPaddingForProfile(profile) {
+        if (profile.surface !== RuntimeSurface.DOCK)
             return undefined;
-        const sizeOverrides = this._settings
-            .get_value('dock-size-overrides')
+        const fallback = profile.dockPadding ?? 4;
+        if (!this._paddingSupported)
+            return fallback;
+        const overrides = this._settings
+            .get_value('dock-padding-overrides')
             .deep_unpack();
-        const iconOverrides = this._iconSizeSupported
-            ? this._settings.get_value('dock-icon-size-overrides').deep_unpack()
-            : {};
-        const fallback = sizeOverrides[profile.layout] ??
-            profile.dockIconSize ??
-            profile.dockSize;
-        const iconSize = iconOverrides[profile.layout] ?? fallback;
-        return Math.max(20, Math.min(64, iconSize));
+        const padding = overrides[profile.layout] ?? fallback;
+        return Math.max(0, Math.min(24, padding));
+    }
+
+    _dockLengthForProfile(profile) {
+        if (profile.surface !== RuntimeSurface.DOCK)
+            return undefined;
+        const fallback = profile.dockLength ?? 90;
+        if (!this._lengthSupported)
+            return fallback;
+        const overrides = this._settings
+            .get_value('dock-length-overrides')
+            .deep_unpack();
+        const length = overrides[profile.layout] ?? fallback;
+        return Math.max(50, Math.min(100, length));
     }
 
     _dockScrollForProfile(profile) {
@@ -377,8 +390,9 @@ export class RuntimeController {
                 opacity: profile.surface === RuntimeSurface.DOCK
                     ? this._dockOpacityForProfile(profile)
                     : this._panelOpacityForProfile(profile),
-                dockSize: this._dockSizeForProfile(profile),
-                iconSize: this._dockIconSizeForProfile(profile),
+                iconSize: this._dockSizeForProfile(profile),
+                dockPadding: this._dockPaddingForProfile(profile),
+                dockLength: this._dockLengthForProfile(profile),
                 dockScroll: this._dockScrollForProfile(profile),
                 visibility: profile.surface === RuntimeSurface.DOCK
                     ? this._visibilityForProfile(profile)

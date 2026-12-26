@@ -42,7 +42,6 @@ await test('FrostedGlassExtension exposes dockTintOpacity and watches dock-opaci
             get_int(key) { return key === 'blur-strength' ? 63 : 30; }
             get_enum() { return 3; }
         }
-        const runtimeSettings = new Settings();
         const Extension = vm.runInNewContext(`${source}\nFrostedGlassExtension`, {
             Gio: {
                 Settings,
@@ -83,6 +82,14 @@ await test('FrostedGlassExtension exposes dockTintOpacity and watches dock-opaci
     const gunity = makeHarness({layout: 'G-Unity', overrides: {'dock-opacity-overrides': {'G-Unity': 23}}});
     assert.equal(gunity.ext._config().dockTintOpacity, 0.23);
     gunity.ext.disable();
+
+    const zero = makeHarness({layout: 'BigGnome', overrides: {'dock-opacity-overrides': {BigGnome: 0}}});
+    assert.equal(zero.ext._config().dockTintOpacity, 0);
+    zero.ext.disable();
+
+    const full = makeHarness({layout: 'BigGnome', overrides: {'dock-opacity-overrides': {BigGnome: 100}}});
+    assert.equal(full.ext._config().dockTintOpacity, 1);
+    full.ext.disable();
 
     const clamped = makeHarness({layout: 'BigGnome', overrides: {'dock-opacity-overrides': {BigGnome: 140}}});
     assert.equal(clamped.ext._config().dockTintOpacity, 1);
@@ -158,7 +165,99 @@ await test('ShellSurfaces routes dockTintOpacity to dash-to-dock surfaces only',
     surfaces.destroy();
 });
 
-await test('ThemeManager skips inline styles while Frosted Glass owns the dock background', async () => {
+await test('ShellBlurSurface renders true 0% invisible, 50% frosted, and 100% solid opaque', async () => {
+    const source = fs.readFileSync(new URL('shellBlurSurface.js', frostedRoot), 'utf8')
+        .replace(/^import[\s\S]*?;$/gm, '').replaceAll('export ', '');
+    class Widget {
+        constructor(props = {}) {
+            Object.assign(this, props);
+            this.visible = true;
+            this.opacity = 255;
+            this.style = '';
+            this.width = 200;
+            this.height = 48;
+            this.children = [];
+            this.effects = new Set();
+        }
+        connect() { return 1; }
+        disconnect() {}
+        add_child(c) { this.children.push(c); }
+        add_effect_with_name(n, e) { this.effects.add(e); }
+        set_translation() {}
+        set_size(w, h) { this.width = w; this.height = h; }
+        set_clip() {}
+        remove_clip() {}
+        set_style(s) { this.style = s; }
+        get_style() { return this.style; }
+        get_parent() { return null; }
+        get_transformed_position() { return [0, 0]; }
+        get_transformed_size() { return [200, 48]; }
+        has_style_class_name() { return false; }
+        add_style_class_name() {}
+        remove_style_class_name() {}
+        destroy() {}
+    }
+    class Effect {
+        constructor() { this.enabled = true; this.radius = 0; this.brightness = 1; this.repaints = 0; }
+        queue_repaint() { this.repaints++; }
+    }
+    const actor = new Widget();
+    actor.mapped = true;
+    const ShellBlurSurface = vm.runInNewContext(`${source}\nShellBlurSurface`, {
+        Clutter: {}, Meta: {}, Shell: {BlurMode: {ACTOR: 0}, BlurEffect: Effect},
+        St: {Widget, Corner: {TOPLEFT: 0}, ThemeContext: {get_for_stage: () => ({scale_factor: 1})}},
+        Background: {BackgroundManager: class { destroy() {} }},
+        Main: {uiGroup: new Widget(), layoutManager: {monitors: [], primaryMonitor: null, findIndexForActor: () => -1, findMonitorForActor: () => null}},
+        RoundedCornersEffect: class { constructor(r) { this.radius = r; } },
+        createBackgroundEffect: () => new Effect(),
+        createRedrawGuard: () => new Effect(),
+        overscanWallpapers() {},
+        global: {stage: {}, compositor: {get_laters: () => ({add: () => 0, remove() {}})}},
+        console: {debug() {}, warn() {}},
+    });
+    const surface = new ShellBlurSurface(actor, {kind: 'dash-to-dock', cornerRadius: 20});
+    const base = {enabled: true, mode: 'dynamic', radius: 27, brightness: 0.9, lightMode: false};
+
+    // 0%: overlay hidden, effect & guard disabled, transparent tint
+    surface.update({...base, tintOpacity: 0});
+    assert.equal(surface._hiddenByOpacity, true);
+    assert.equal(surface._overlay.visible, false);
+    assert.equal(surface._effect.enabled, false);
+    assert.equal(surface._effect.radius, 0);
+    assert.equal(surface._redrawGuard.enabled, false);
+    assert.ok(surface._tint.style.includes('background-color: transparent'));
+    // Must stay hidden across geometry syncs
+    surface._syncGeometry();
+    assert.equal(surface._overlay.visible, false);
+
+    // 50%: overlay visible, effect enabled, ramped blur & rgba tint
+    surface.update({...base, tintOpacity: 0.5});
+    assert.equal(surface._hiddenByOpacity, false);
+    assert.equal(surface._overlay.visible, true);
+    assert.equal(surface._effect.enabled, true);
+    assert.equal(surface._effect.radius, 27);
+    assert.equal(surface._redrawGuard.enabled, true);
+    assert.ok(surface._tint.style.includes('rgba(24, 25, 31, 0.500)'));
+
+    // 100%: overlay visible, effect & guard disabled, solid rgb tint
+    surface.update({...base, tintOpacity: 1});
+    assert.equal(surface._hiddenByOpacity, false);
+    assert.equal(surface._overlay.visible, true);
+    assert.equal(surface._effect.enabled, false);
+    assert.equal(surface._effect.radius, 0);
+    assert.equal(surface._effect.brightness, 1.0);
+    assert.equal(surface._redrawGuard.enabled, false);
+    assert.ok(surface._tint.style.includes('background-color: rgb(24, 25, 31)'));
+
+    // Back to 0%: hides again cleanly
+    surface.update({...base, tintOpacity: 0});
+    assert.equal(surface._hiddenByOpacity, true);
+    assert.equal(surface._overlay.visible, false);
+    assert.equal(surface._effect.enabled, false);
+    surface.destroy();
+});
+
+await test('ThemeManager skips Frosted docks and handles 0% transparent / 100% solid fallback', async () => {
     const source = fs.readFileSync(new URL('dock/theming.js', runtimeRoot), 'utf8')
         .replace(/^import[\s\S]*?;$/gm, '')
         .replace(/^const \{signals: Signals\} = imports;$/gm, '')
@@ -166,17 +265,19 @@ await test('ThemeManager skips inline styles while Frosted Glass owns the dock b
         .replaceAll('export ', '');
     const styleWrites = [];
     let frosted = true;
+    const dockSettings = {
+        applyCustomTheme: false,
+        transparencyMode: 1,
+        customBackgroundColor: true,
+        backgroundOpacity: 0.23,
+    };
     const background = {
         has_style_class_name: name => frosted && name === 'frosted-glass-shell-surface',
         set_style: value => styleWrites.push(value),
         get_style: () => '',
     };
     const ThemeManager = vm.runInNewContext(`${source}\nThemeManager`, {
-        Docking: {DockSurfaceManager: {settings: {
-            applyCustomTheme: false,
-            transparencyMode: 1,
-            customBackgroundColor: true,
-        }}},
+        Docking: {DockSurfaceManager: {settings: dockSettings}},
         Utils: {}, Clutter: {}, Cogl: {}, GObject: {}, Meta: {}, St: {}, Main: {},
     });
     const tm = Object.create(ThemeManager.prototype);
@@ -188,9 +289,158 @@ await test('ThemeManager skips inline styles while Frosted Glass owns the dock b
     assert.deepEqual(styleWrites, [], 'Frosted dock must not receive inline background styles');
 
     frosted = false;
+    dockSettings.backgroundOpacity = 0;
     tm._adjustTheme();
-    assert.ok(styleWrites.length > 0);
-    assert.ok(styleWrites.at(-1).includes('background-color:rgba(24, 25, 31, 0.23)'));
+    assert.ok(styleWrites.at(-1).includes('background-color: transparent'));
+    assert.ok(styleWrites.at(-1).includes('box-shadow: none'));
+
+    dockSettings.backgroundOpacity = 1;
+    tm._customizedBackground = 'rgba(24, 25, 31, 1.0)';
+    tm._adjustTheme();
+    assert.ok(styleWrites.at(-1).includes('background-color:rgba(24, 25, 31, 1.0)'));
+});
+
+await test('computeCloneClip hides scrolled-out clones and clips edge-straddling clones', async () => {
+    const source = fs.readFileSync(new URL('dockHoverEffects.js', runtimeRoot), 'utf8')
+        .replace(/^import .*;$/gm, '').replaceAll('export ', '');
+    const computeCloneClip = vm.runInNewContext(`${source}\ncomputeCloneClip`, {
+        St: {Side: {TOP: 0, RIGHT: 1, BOTTOM: 2, LEFT: 3}},
+        GLib: {}, Clutter: {}, Main: {}, console, global: {},
+    });
+    const scrollRect = {x: 100, y: 900, width: 500, height: 60};
+
+    // Completely outside on left and right
+    assert.equal(computeCloneClip({position: 2, x: 20, y: 905, width: 40, height: 40, scale: 1.5, scrollRect}).hidden, true);
+    assert.equal(computeCloneClip({position: 2, x: 610, y: 905, width: 40, height: 40, scale: 1.5, scrollRect}).hidden, true);
+
+    // Fully inside scroll view (no clip needed)
+    assert.equal(computeCloneClip({position: 2, x: 300, y: 905, width: 40, height: 40, scale: 1.4, scrollRect}), null);
+
+    // Magnified icon straddling right edge clips strictly at svEnd=600
+    const rightClip = computeCloneClip({position: 2, x: 565, y: 905, width: 40, height: 40, scale: 1.5, scrollRect});
+    assert.equal(rightClip.hidden, false);
+    assert.equal(rightClip.x, 0);
+    // pivotX = 20, center = 585, right edge local = 20 + (600 - 585) / 1.5 = 30
+    assert.ok(Math.abs(rightClip.width - 30) < 0.001);
+    assert.ok(rightClip.y < -100 && rightClip.height > 200, 'generous vertical room for magnification');
+
+    // Magnified icon straddling left edge clips strictly at svStart=100
+    const leftClip = computeCloneClip({position: 2, x: 95, y: 905, width: 40, height: 40, scale: 1.5, scrollRect});
+    assert.equal(leftClip.hidden, false);
+    // pivotX = 20, center = 115, left edge local = 20 + (100 - 115) / 1.5 = 10
+    assert.ok(Math.abs(leftClip.x - 10) < 0.001);
+    assert.ok(Math.abs(leftClip.width - 30) < 0.001);
+
+    // Vertical dock off-screen & straddling bottom
+    const vScroll = {x: 0, y: 100, width: 60, height: 400};
+    assert.equal(computeCloneClip({position: 3, x: 5, y: 520, width: 40, height: 40, scale: 1.2, scrollRect: vScroll}).hidden, true);
+    const bottomClip = computeCloneClip({position: 3, x: 5, y: 465, width: 40, height: 40, scale: 1.5, scrollRect: vScroll});
+    assert.equal(bottomClip.hidden, false);
+    assert.ok(Math.abs(bottomClip.height - 30) < 0.001);
+});
+
+await test('DockHoverEffects hides clones scrolled outside _scrollView and restores source', async () => {
+    const source = fs.readFileSync(new URL('dockHoverEffects.js', runtimeRoot), 'utf8')
+        .replace(/^import .*;$/gm, '').replaceAll('export ', '');
+    const calls = [];
+    const makeActor = (x, y, w, h) => ({
+        visible: true,
+        opacity: 255,
+        icon: null,
+        get_transformed_position: () => [x, y],
+        get_transformed_size: () => [w, h],
+        get_parent: () => null,
+        connect: () => 1,
+        disconnect() {},
+    });
+    const offscreen = makeActor(700, 905, 40, 40);
+    const onscreen = makeActor(300, 905, 40, 40);
+    const showApps = makeActor(650, 905, 40, 40);
+    offscreen.icon = {};
+    onscreen.icon = {};
+    const clones = [];
+    const Effects = vm.runInNewContext(`${source}\nDockHoverEffects`, {
+        Clutter: {Clone: class {
+            constructor() {
+                this.visible = true;
+                this.clip = null;
+                clones.push(this);
+            }
+            set_position() {}
+            set_size() {}
+            set_pivot_point() {}
+            set_clip(x, y, w, h) { this.clip = {x, y, w, h}; calls.push('set_clip'); }
+            remove_clip() { this.clip = null; }
+            show() { this.visible = true; }
+            hide() { this.visible = false; }
+            destroy() {}
+        }},
+        Main: {uiGroup: {add_child() {}}},
+        GLib: {PRIORITY_DEFAULT: 0, SOURCE_REMOVE: false, SOURCE_CONTINUE: true, timeout_add: () => 1, source_remove() {}},
+        St: {Side: {TOP: 0, RIGHT: 1, BOTTOM: 2, LEFT: 3}, ThemeContext: {get_for_stage: () => ({scale_factor: 1})}},
+        global: {get_pointer: () => [320, 925], stage: {}},
+        console: {warn() {}},
+    });
+    const fx = new Effects(() => true);
+    fx.setEffect('magnify', 50);
+    const dash = {
+        _position: 2,
+        iconSize: 40,
+        _box: {get_children: () => [{child: offscreen}, {child: onscreen}]},
+        showAppsButton: showApps,
+        _scrollView: {get_transformed_position: () => [100, 900], get_transformed_size: () => [500, 60]},
+        get_paint_visibility: () => true,
+        get_transformed_position: () => [100, 900],
+        get_transformed_size: () => [600, 60],
+    };
+    const record = {dash, suspended: false, states: new Map()};
+    fx._records.set(dash, record);
+    fx._tick(dash, record);
+
+    const offState = record.states.get(offscreen);
+    assert.equal(offState.scale, 1);
+    assert.equal(offState.clone.visible, false);
+    assert.equal(offscreen.opacity, 255);
+});
+
+await test('DockDash edgeScrollStep ramps quadratically and discrete wheel scrolls cleanly', async () => {
+    const source = fs.readFileSync(new URL('dock/dash.js', runtimeRoot), 'utf8');
+    const fnMatch = source.match(/export function edgeScrollStep[\s\S]*?\n\}/);
+    assert.ok(fnMatch, 'edgeScrollStep not found');
+    const edgeScrollStep = vm.runInNewContext(`${fnMatch[0].replace('export ', '')}\nedgeScrollStep`);
+
+    // 1000 px container -> zone = 120 px
+    assert.equal(edgeScrollStep(500, 0, 1000), 0);
+    assert.equal(edgeScrollStep(-10, 0, 1000), 0);
+    assert.equal(edgeScrollStep(1010, 0, 1000), 0);
+    assert.equal(edgeScrollStep(0, 0, 1000), -16);
+    assert.equal(edgeScrollStep(1000, 0, 1000), 16);
+    const midLeft = edgeScrollStep(60, 0, 1000);
+    assert.ok(midLeft < -2 && midLeft > -16, `midLeft=${midLeft}`);
+    assert.equal(midLeft, -edgeScrollStep(940, 0, 1000));
+
+    // Verify discrete wheel directions in _onScrollEvent
+    const scrollMatch = source.match(/    _onScrollEvent\(actor, event\) \{[\s\S]*?\n    \}/);
+    assert.ok(scrollMatch, '_onScrollEvent not found');
+    let adjVal = 100;
+    const adj = {lower: 0, upper: 500, page_size: 200, step_increment: 40, get_value: () => adjVal, set_value: v => { adjVal = v; }};
+    const onScroll = vm.runInNewContext(`(function () { const o = {${scrollMatch[0].trim()}}; return o._onScrollEvent; })()`, {
+        Docking: {DockSurfaceManager: {settings: {iconSizeFixed: true}}},
+        Clutter: {
+            EVENT_PROPAGATE: false,
+            EVENT_STOP: true,
+            ScrollDirection: {UP: 0, DOWN: 1, LEFT: 2, RIGHT: 3, SMOOTH: 4},
+        },
+    });
+    const ctx = {_isHorizontal: true, _ensureItemVisibility() {}, _scrollAdjustment: () => adj};
+    onScroll.call(ctx, null, {get_scroll_direction: () => 1}); // DOWN -> +40
+    assert.equal(adjVal, 140);
+    onScroll.call(ctx, null, {get_scroll_direction: () => 0}); // UP -> -40
+    assert.equal(adjVal, 100);
+    onScroll.call(ctx, null, {get_scroll_direction: () => 3}); // RIGHT -> +40
+    assert.equal(adjVal, 140);
+    onScroll.call(ctx, null, {get_scroll_direction: () => 2}); // LEFT -> -40
+    assert.equal(adjVal, 100);
 });
 
 await test('DockDash._adjustIconSize scales continuously without baseIconSizes snapping', async () => {
@@ -209,19 +459,11 @@ await test('DockDash._adjustIconSize scales continuously without baseIconSizes s
 
     function runFit({count, maxWidth, iconSizeMax, fixed = false}) {
         settings.iconSizeFixed = fixed;
-        const icon = {
-            get_preferred_size: () => [0, 0, 24, 24],
-            ensure_style() {},
-        };
-        const iconSet = [];
+        const icon = {get_preferred_size: () => [0, 0, 24, 24], ensure_style() {}};
         const makeItem = () => {
-            const iconObj = {child: icon, icon: {get_size: () => [24, 24]}, setIconSize: s => iconSet.push(s)};
+            const iconObj = {child: icon, icon: {get_size: () => [24, 24]}, setIconSize() {}};
             return {
-                child: {
-                    _delegate: {icon: iconObj},
-                    icon: iconObj,
-                    get_preferred_size: () => [0, 0, 32, 32],
-                },
+                child: {_delegate: {icon: iconObj}, icon: iconObj, get_preferred_size: () => [0, 0, 32, 32]},
                 animatingOut: false,
             };
         };
@@ -247,20 +489,19 @@ await test('DockDash._adjustIconSize scales continuously without baseIconSizes s
         return ctx.iconSize;
     }
 
-    // 42 items across 1728 px: availSpace = 1728 - 42*8 - 41*2 = 1310 -> 31.19 px
-    // Previously snapped down to 24 px; now continuously fits to 31 px.
     assert.equal(runFit({count: 42, maxWidth: 1728, iconSizeMax: 51}), 31);
     assert.equal(runFit({count: 42, maxWidth: 1728, iconSizeMax: 29}), 29);
-    // Fixed scroll mode preserves exact requested size even when crowded.
     assert.equal(runFit({count: 42, maxWidth: 1728, iconSizeMax: 51, fixed: true}), 51);
 });
 
-await test('DockRuntime sets dark fallback color, enforces shrink/scroll, and decouples padding', async () => {
+await test('DockRuntime applies independent size, padding, length, scroll, and color-scheme fallback', async () => {
     const source = fs.readFileSync(new URL('dockRuntime.js', runtimeRoot), 'utf8')
         .replace(/^import .*;$/gm, '').replaceAll('export ', '');
     const written = {};
     const dockStyles = [];
+    let colorScheme = 'prefer-dark';
     const Runtime = vm.runInNewContext(`${source}\nDockRuntime`, {
+        Gio: {Settings: class { get_string() { return colorScheme; } }},
         DockSurfaceManager: {getDefault: () => null},
         ComponentHost: class {
             getSettings() {
@@ -281,8 +522,9 @@ await test('DockRuntime sets dark fallback color, enforces shrink/scroll, and de
     });
     const rt = new Runtime({});
     rt._profile = {layout: 'BigGnome', dockShrink: true};
-    rt._dockSize = 51;
     rt._iconSize = 35;
+    rt._dockPadding = 12;
+    rt._dockLength = 75;
     rt._dockScroll = true;
     rt._manager = {_allDocks: [{
         _position: 2,
@@ -290,32 +532,32 @@ await test('DockRuntime sets dark fallback color, enforces shrink/scroll, and de
     }]};
 
     rt._applyOpacity(42);
-    assert.equal(written['custom-background-color'], true);
     assert.equal(written['background-color'], 'rgb(24, 25, 31)');
-    assert.equal(written['transparency-mode'], 1);
-    assert.equal(written['background-opacity'], 0.42);
+    colorScheme = 'prefer-light';
+    rt._applyOpacity(42);
+    assert.equal(written['background-color'], 'rgb(247, 248, 252)');
 
     rt._applyIconSize(35);
     assert.equal(written['custom-theme-shrink'], true);
     assert.equal(written['icon-size-fixed'], true);
     assert.equal(written['dash-max-icon-size'], 35);
-    assert.equal(dockStyles.at(-1), 'padding-top: 8px; padding-bottom: 8px;');
+    assert.equal(written['height-fraction'], 0.75);
+    assert.equal(dockStyles.at(-1), 'padding-top: 6px; padding-bottom: 6px;');
 
     // Vertical dock applies padding to left/right cross-axis.
     rt._manager._allDocks[0]._position = 3;
     rt._manager._allDocks[0].dash._isHorizontal = false;
-    rt._dockSize = 48;
-    rt._iconSize = 39;
+    rt._dockPadding = 9;
     rt._applyDockPadding();
     assert.equal(dockStyles.at(-1), 'padding-left: 4px; padding-right: 5px;');
 
-    // Equal bar size and icon size clears inline padding.
-    rt._dockSize = 39;
+    // 0 px padding clears inline style.
+    rt._dockPadding = 0;
     rt._applyDockPadding();
     assert.equal(dockStyles.at(-1), null);
 });
 
-await test('RuntimeController resolves dockSize, dockIconSize fallback, and dockScroll', async () => {
+await test('RuntimeController watches and resolves all 4 dock controls independently', async () => {
     const profiles = fs.readFileSync(new URL('layoutProfiles.js', runtimeRoot), 'utf8')
         .replaceAll('export ', '');
     const source = fs.readFileSync(new URL('runtimeController.js', runtimeRoot), 'utf8')
@@ -327,7 +569,7 @@ await test('RuntimeController resolves dockSize, dockIconSize fallback, and dock
     class Settings {
         get_string() { return 'BigGnome'; }
         get_value(key) { return {deep_unpack: () => overrides[key] ?? {}}; }
-        connect(sig, cb) { connected.push(sig); return connected.length; }
+        connect(sig) { connected.push(sig); return connected.length; }
         disconnect() {}
     }
     const stub = class {
@@ -344,32 +586,29 @@ await test('RuntimeController resolves dockSize, dockIconSize fallback, and dock
     const controller = new Controller({});
     controller.enable();
     await controller._syncPromise;
-    assert.ok(connected.includes('changed::dock-icon-size-overrides'));
+    assert.ok(connected.includes('changed::dock-size-overrides'));
+    assert.ok(connected.includes('changed::dock-padding-overrides'));
+    assert.ok(connected.includes('changed::dock-length-overrides'));
     assert.ok(connected.includes('changed::dock-scroll-overrides'));
 
-    // Back-compat: when dock-icon-size-overrides is unset, falls back to dock-size-overrides.
-    overrides['dock-size-overrides'] = {BigGnome: 54};
-    controller._queueSync();
-    await controller._syncPromise;
-    let last = activations.at(-1);
-    assert.equal(last[6], 54);
-    assert.equal(last[10], 54);
-    assert.equal(last[11], false);
-
-    // Decoupled overrides.
-    overrides['dock-icon-size-overrides'] = {BigGnome: 36};
+    overrides['dock-size-overrides'] = {BigGnome: 48};
+    overrides['dock-padding-overrides'] = {BigGnome: 14};
+    overrides['dock-length-overrides'] = {BigGnome: 70};
     overrides['dock-scroll-overrides'] = {BigGnome: true};
     controller._queueSync();
     await controller._syncPromise;
-    last = activations.at(-1);
-    assert.equal(last[6], 54);
-    assert.equal(last[10], 36);
-    assert.equal(last[11], true);
+    const last = activations.at(-1);
+    assert.equal(last[6], 48);
+    assert.equal(last[10], 14);
+    assert.equal(last[11], 70);
+    assert.equal(last[12], true);
+
     const diag = controller.diagnostics();
-    assert.equal(diag.expected.dockSize, 54);
-    assert.equal(diag.expected.iconSize, 36);
+    assert.equal(diag.expected.iconSize, 48);
+    assert.equal(diag.expected.dockPadding, 14);
+    assert.equal(diag.expected.dockLength, 70);
     assert.equal(diag.expected.dockScroll, true);
     controller.disable();
 });
 
-console.log(`${checks} dock size, icon size, scroll, and opacity tests passed`);
+console.log(`${checks} Round 2 dock tests passed`);

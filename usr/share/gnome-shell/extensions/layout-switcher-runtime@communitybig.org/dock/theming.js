@@ -178,8 +178,15 @@ export class ThemeManager {
 
             if (settings.transparencyMode === TransparencyMode.FIXED) {
                 newAlpha = settings.backgroundOpacity;
-                this._customizedBackground =
-                    `rgba(${color.red}, ${color.green}, ${color.blue}, ${newAlpha})`;
+                if (newAlpha <= 0.001) {
+                    this._customizedBackground = 'transparent';
+                } else if (newAlpha >= 0.999) {
+                    this._customizedBackground =
+                        `rgba(${color.red}, ${color.green}, ${color.blue}, 1.0)`;
+                } else {
+                    this._customizedBackground =
+                        `rgba(${color.red}, ${color.green}, ${color.blue}, ${newAlpha})`;
+                }
             } else {
                 this._customizedBackground = backgroundColor;
             }
@@ -257,8 +264,12 @@ export class ThemeManager {
         if (!defaultTransparency && !fixedTransparency) {
             this._transparency.enable();
         } else if (!frosted && (!defaultTransparency || settings.customBackgroundColor)) {
-            newStyle = `${newStyle}background-color:${this._customizedBackground}; ` +
-                       'transition-delay: 0s; transition-duration: 0.250s;';
+            if (fixedTransparency && settings.backgroundOpacity <= 0.001) {
+                newStyle = 'border: 0 solid transparent; background-color: transparent; box-shadow: none;';
+            } else {
+                newStyle = `${newStyle}background-color:${this._customizedBackground}; ` +
+                           'transition-delay: 0s; transition-duration: 0.250s;';
+            }
             this._dash._background.set_style(newStyle);
         }
     }

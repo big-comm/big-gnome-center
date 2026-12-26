@@ -14,8 +14,9 @@ from extension_manager import ExtMgr
 from panel_dock_settings import (
     COMMUNITY_DOCK_UUID,
     COMMUNITY_PANEL_UUID,
-    DOCK_ICON_SIZE_RANGE,
+    DOCK_LENGTH_RANGE,
     DOCK_MAGNIFICATION_RANGE,
+    DOCK_PADDING_RANGE,
     DOCK_POSITIONS,
     DOCK_SIZE_RANGE,
     PANEL_HEIGHT_RANGE,
@@ -88,21 +89,34 @@ class PanelDockPage(Gtk.Box):
             self._dock_size_scale,
             self._dock_size_label,
         ) = self._size_row(
-            tr("Dock size"),
+            tr("Dock icon size"),
             DOCK_SIZE_RANGE,
             self._on_dock_size_changed,
         )
         self._dock_group.add(self._dock_size)
         (
-            self._dock_icon_size,
-            self._dock_icon_size_scale,
-            self._dock_icon_size_label,
+            self._dock_padding,
+            self._dock_padding_scale,
+            self._dock_padding_label,
         ) = self._size_row(
-            tr("Dock icon size"),
-            DOCK_ICON_SIZE_RANGE,
-            self._on_dock_icon_size_changed,
+            tr("Dock bar thickness"),
+            DOCK_PADDING_RANGE,
+            self._on_dock_padding_changed,
+            min_label=tr("Compact"),
+            max_label=tr("Spacious"),
         )
-        self._dock_group.add(self._dock_icon_size)
+        self._dock_group.add(self._dock_padding)
+        (
+            self._dock_length,
+            self._dock_length_scale,
+            self._dock_length_label,
+        ) = self._size_row(
+            tr("Maximum dock length"),
+            DOCK_LENGTH_RANGE,
+            self._on_dock_length_changed,
+            unit="%",
+        )
+        self._dock_group.add(self._dock_length)
         self._dock_scroll = Adw.SwitchRow(
             title=tr("Allow dock scrolling"),
             subtitle=tr("Keep icons at the exact size and scroll horizontally when full"),
@@ -499,10 +513,14 @@ class PanelDockPage(Gtk.Box):
         title: str,
         value_range: tuple[int, int],
         callback,
+        *,
+        min_label: str | None = None,
+        max_label: str | None = None,
+        unit: str = " px",
     ) -> tuple[Adw.ActionRow, Gtk.Scale, Gtk.Label]:
         row = Adw.ActionRow(title=title)
         box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        smaller = Gtk.Label(label=tr("Smaller"))
+        smaller = Gtk.Label(label=min_label or tr("Smaller"))
         smaller.add_css_class("caption")
         box.append(smaller)
         scale = Gtk.Scale.new_with_range(
@@ -515,10 +533,10 @@ class PanelDockPage(Gtk.Box):
         scale.set_size_request(250, -1)
         scale.connect("value-changed", callback)
         box.append(scale)
-        value = Gtk.Label(label="0 px")
+        value = Gtk.Label(label=f"0{unit}")
         value.set_width_chars(5)
         box.append(value)
-        larger = Gtk.Label(label=tr("Larger"))
+        larger = Gtk.Label(label=max_label or tr("Larger"))
         larger.add_css_class("caption")
         box.append(larger)
         row.add_suffix(box)
@@ -569,7 +587,8 @@ class PanelDockPage(Gtk.Box):
         self._panel_opacity.set_visible(panel_available)
         self._dock_opacity.set_visible(not community_panel_active)
         self._dock_size.set_visible(dock_available and not community_panel_active)
-        self._dock_icon_size.set_visible(dock_available and not community_panel_active)
+        self._dock_padding.set_visible(dock_available and not community_panel_active)
+        self._dock_length.set_visible(dock_available and not community_panel_active)
         self._dock_scroll.set_visible(dock_available and not community_panel_active)
         position_available = runtime_active and dock_available and active_layout in DOCK_POSITIONS
         self._dock_position.set_visible(position_available)
@@ -683,9 +702,14 @@ class PanelDockPage(Gtk.Box):
                 self._settings.dock_size(),
             )
             self._set_size(
-                self._dock_icon_size_scale,
-                self._dock_icon_size_label,
-                self._settings.dock_icon_size(),
+                self._dock_padding_scale,
+                self._dock_padding_label,
+                self._settings.dock_padding(),
+            )
+            self._set_opacity(
+                self._dock_length_scale,
+                self._dock_length_label,
+                self._settings.dock_length(),
             )
             self._dock_scroll.set_active(self._settings.dock_scroll())
             self._isolate_monitors.set_active(self._settings.dock_isolates_monitors())
@@ -757,34 +781,18 @@ class PanelDockPage(Gtk.Box):
         self._dock_size_label.set_label(f"{value} px")
         if not self._syncing and self._settings:
             self._settings.set_dock_size(value)
-            synced_icon = self._settings.dock_icon_size()
-            if round(self._dock_icon_size_scale.get_value()) != synced_icon:
-                self._syncing = True
-                try:
-                    self._set_size(
-                        self._dock_icon_size_scale,
-                        self._dock_icon_size_label,
-                        synced_icon,
-                    )
-                finally:
-                    self._syncing = False
 
-    def _on_dock_icon_size_changed(self, scale: Gtk.Scale) -> None:
+    def _on_dock_padding_changed(self, scale: Gtk.Scale) -> None:
         value = round(scale.get_value())
-        self._dock_icon_size_label.set_label(f"{value} px")
+        self._dock_padding_label.set_label(f"{value} px")
         if not self._syncing and self._settings:
-            self._settings.set_dock_icon_size(value)
-            synced_dock = self._settings.dock_size()
-            if round(self._dock_size_scale.get_value()) != synced_dock:
-                self._syncing = True
-                try:
-                    self._set_size(
-                        self._dock_size_scale,
-                        self._dock_size_label,
-                        synced_dock,
-                    )
-                finally:
-                    self._syncing = False
+            self._settings.set_dock_padding(value)
+
+    def _on_dock_length_changed(self, scale: Gtk.Scale) -> None:
+        value = round(scale.get_value())
+        self._dock_length_label.set_label(f"{value}%")
+        if not self._syncing and self._settings:
+            self._settings.set_dock_length(value)
 
     def _on_dock_scroll_changed(self, row: Adw.SwitchRow, param) -> None:
         if self._syncing or not self._settings:

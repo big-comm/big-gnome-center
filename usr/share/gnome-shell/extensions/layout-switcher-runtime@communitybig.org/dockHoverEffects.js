@@ -12,6 +12,56 @@ const FRAME_INTERVAL_MS = 16;
 const LERP_FACTOR = 0.28;
 const VISIBLE_SCALE_THRESHOLD = 1.002;
 
+export function computeCloneClip({position, x, y, width, height, scale, scrollRect}) {
+    if (!scrollRect || !Number.isFinite(scale) || scale <= 0)
+        return null;
+    const horizontal = position === St.Side.TOP || position === St.Side.BOTTOM;
+    if (horizontal) {
+        const pivotX = width * 0.5;
+        const left = x + pivotX + (0 - pivotX) * scale;
+        const right = x + pivotX + (width - pivotX) * scale;
+        const svStart = scrollRect.x;
+        const svEnd = scrollRect.x + scrollRect.width;
+        if (right <= svStart + 0.01 || left >= svEnd - 0.01)
+            return {hidden: true};
+        if (left >= svStart - 0.01 && right <= svEnd + 0.01)
+            return null;
+        const lx1 = Math.max(0, pivotX + (svStart - (x + pivotX)) / scale);
+        const lx2 = Math.min(width, pivotX + (svEnd - (x + pivotX)) / scale);
+        if (lx2 - lx1 <= 0.01)
+            return {hidden: true};
+        const perpPad = Math.max(height * 2, 128);
+        return {
+            hidden: false,
+            x: lx1,
+            y: -perpPad,
+            width: lx2 - lx1,
+            height: height + perpPad * 2,
+        };
+    }
+    const pivotY = height * 0.5;
+    const top = y + pivotY + (0 - pivotY) * scale;
+    const bottom = y + pivotY + (height - pivotY) * scale;
+    const svStart = scrollRect.y;
+    const svEnd = scrollRect.y + scrollRect.height;
+    if (bottom <= svStart + 0.01 || top >= svEnd - 0.01)
+        return {hidden: true};
+    if (top >= svStart - 0.01 && bottom <= svEnd + 0.01)
+        return null;
+    const ly1 = Math.max(0, pivotY + (svStart - (y + pivotY)) / scale);
+    const ly2 = Math.min(height, pivotY + (svEnd - (y + pivotY)) / scale);
+    if (ly2 - ly1 <= 0.01)
+        return {hidden: true};
+    const perpPad = Math.max(width * 2, 128);
+    return {
+        hidden: false,
+        x: -perpPad,
+        y: ly1,
+        width: width + perpPad * 2,
+        height: ly2 - ly1,
+    };
+}
+
 export class DockHoverEffects {
     constructor(isDockShown = () => true) {
         this._effect = 'default';
@@ -320,6 +370,15 @@ export class DockHoverEffects {
         const pointerAxis = horizontal ? pointerX : pointerY;
         const active = dash.get_paint_visibility() && this._pointerNear(dash);
         const maximum = 1 + this._intensity / 100;
+        const showApps = dash.showAppsButton;
+        const scrollRect = this._scrollViewRect(dash);
+        const svStart = scrollRect
+            ? (horizontal ? scrollRect.x : scrollRect.y)
+            : -Infinity;
+        const svEnd = scrollRect
+            ? (horizontal ? scrollRect.x + scrollRect.width : scrollRect.y + scrollRect.height)
+            : Infinity;
+        const pointerInScroll = !scrollRect || (pointerAxis >= svStart && pointerAxis <= svEnd);
         let moving = false;
 
         for (const actor of actors) {
@@ -333,10 +392,21 @@ export class DockHoverEffects {
                 return;
             const [actorX, actorY] = actor.get_transformed_position();
             const [actorWidth, actorHeight] = actor.get_transformed_size();
+            const isScrollActor = actor !== showApps && Boolean(scrollRect);
+            const actorStart = horizontal ? actorX : actorY;
+            const actorEnd = actorStart + (horizontal ? actorWidth : actorHeight);
+            if (isScrollActor && (actorEnd <= svStart + 1 || actorStart >= svEnd - 1)) {
+                state.scale = 1;
+                state.clone?.remove_clip?.();
+                state.clone?.hide();
+                this._restoreSource(actor, state);
+                continue;
+            }
             const center = horizontal
                 ? actorX + actorWidth / 2
                 : actorY + actorHeight / 2;
-            const distance = active ? Math.abs(pointerAxis - center) : reach;
+            const allowMagnify = active && (!isScrollActor || pointerInScroll);
+            const distance = allowMagnify ? Math.abs(pointerAxis - center) : reach;
             const proximity = Math.max(0, 1 - distance / reach);
             const smooth = proximity * proximity * (3 - 2 * proximity);
             const target = 1 + (maximum - 1) * smooth;
@@ -346,10 +416,22 @@ export class DockHoverEffects {
             this._updateClone(
                 state, actor, dash._position,
                 actorX, actorY, actorWidth, actorHeight,
+                isScrollActor ? scrollRect : null,
             );
         }
         this._updateCount++;
         return moving;
+    }
+
+    _scrollViewRect(dash) {
+        const sv = dash?._scrollView;
+        if (!sv?.get_transformed_position || !sv?.get_transformed_size)
+            return null;
+        const [x, y] = sv.get_transformed_position();
+        const [width, height] = sv.get_transformed_size();
+        if (![x, y, width, height].every(Number.isFinite) || width < 1 || height < 1)
+            return null;
+        return {x, y, width, height};
     }
 
     _pointerNear(dash) {
@@ -432,7 +514,7 @@ export class DockHoverEffects {
         return state;
     }
 
-    _updateClone(state, actor, position, x, y, width, height) {
+    _updateClone(state, actor, position, x, y, width, height, scrollRect = null) {
         const {clone} = state;
         clone.set_position(x, y);
         clone.set_size(width, height);
@@ -440,6 +522,21 @@ export class DockHoverEffects {
         clone.scale_x = state.scale;
         clone.scale_y = state.scale;
         if (state.scale > VISIBLE_SCALE_THRESHOLD) {
+            const clip = scrollRect
+                ? computeCloneClip({
+                    position, x, y, width, height, scale: state.scale, scrollRect,
+                })
+                : null;
+            if (clip?.hidden) {
+                clone.remove_clip?.();
+                clone.hide();
+                this._restoreSource(actor, state);
+                return;
+            }
+            if (clip)
+                clone.set_clip?.(clip.x, clip.y, clip.width, clip.height);
+            else
+                clone.remove_clip?.();
             if (!state.sourceHidden) {
                 state.sourceOpacity = actor.opacity;
                 actor.opacity = 0;
@@ -447,6 +544,7 @@ export class DockHoverEffects {
             }
             clone.show();
         } else {
+            clone.remove_clip?.();
             clone.hide();
             this._restoreSource(actor, state);
         }

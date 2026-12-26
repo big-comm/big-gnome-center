@@ -1088,6 +1088,18 @@ msgstr "Tamanho do dock"
 msgid "Dock icon size"
 msgstr "Tamanho dos ícones do dock"
 
+msgid "Dock bar thickness"
+msgstr "Espessura da barra do dock"
+
+msgid "Compact"
+msgstr "Compacto"
+
+msgid "Spacious"
+msgstr "Amplo"
+
+msgid "Maximum dock length"
+msgstr "Comprimento máximo do dock"
+
 msgid "Allow dock scrolling"
 msgstr "Permitir rolagem no dock"
 

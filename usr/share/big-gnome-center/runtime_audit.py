@@ -1257,17 +1257,24 @@ def _runtime_checks(snapshot: Snapshot) -> list[Check]:
                     f"expected {expected.get('opacity')}%, got {dock.get('opacity')}%",
                 ),
                 _check(
-                    expected.get("dockSize") is None
-                    or dock.get("dockSize") == expected.get("dockSize"),
-                    "dock-bar-size-setting",
-                    f"{expected.get('dockSize')} px",
-                    f"expected {expected.get('dockSize')} px, got {dock.get('dockSize')} px",
-                ),
-                _check(
                     dock.get("iconSize") == expected.get("iconSize"),
                     "dock-size-setting",
                     f"{expected.get('iconSize')} px",
                     f"expected {expected.get('iconSize')} px, got {dock.get('iconSize')} px",
+                ),
+                _check(
+                    expected.get("dockPadding") is None
+                    or dock.get("dockPadding") == expected.get("dockPadding"),
+                    "dock-padding-setting",
+                    f"{expected.get('dockPadding')} px",
+                    f"expected {expected.get('dockPadding')} px, got {dock.get('dockPadding')} px",
+                ),
+                _check(
+                    expected.get("dockLength") is None
+                    or dock.get("dockLength") == expected.get("dockLength"),
+                    "dock-length-setting",
+                    f"{expected.get('dockLength')}%",
+                    f"expected {expected.get('dockLength')}%, got {dock.get('dockLength')}%",
                 ),
                 _check(
                     expected.get("dockScroll") is None

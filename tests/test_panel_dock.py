@@ -149,7 +149,8 @@ class FakeRuntimeBackend:
             "panel-visibility-overrides": {},
             "indicator-style-overrides": {},
             "dock-size-overrides": {},
-            "dock-icon-size-overrides": {},
+            "dock-padding-overrides": {},
+            "dock-length-overrides": {},
             "dock-scroll-overrides": {},
             "panel-height-overrides": {},
             "dock-hover-overrides": {},
@@ -193,6 +194,8 @@ def settings_fixture():
             "autohide": True,
             "running-indicator-style": 0,
             "dash-max-icon-size": 39,
+            "height-fraction": 0.9,
+            "icon-size-fixed": False,
             "multi-monitor": True,
             "isolate-monitors": False,
         }
@@ -282,35 +285,49 @@ def test_runtime_can_reset_selected_settings_only():
     assert runtime.get("BigGnome", "dock-size") == 39
 
 
-def test_dock_icon_size_and_scroll_defaults_and_coupling():
+def test_dock_independent_size_padding_length_and_scroll_controls():
     runtime = RuntimeSettings(FakeRuntimeBackend())
-    assert runtime.get("BigGnome", "dock-icon-size") == 39
+    assert runtime.get("BigGnome", "dock-size") == 39
+    assert runtime.get("BigGnome", "dock-padding") == 4
+    assert runtime.get("BigGnome", "dock-length") == 90
     assert runtime.get("BigGnome", "dock-scroll") is False
-    assert runtime.get("G-Unity", "dock-icon-size") == 39
+    assert runtime.get("G-Unity", "dock-size") == 39
+    assert runtime.get("G-Unity", "dock-padding") == 4
+    assert runtime.get("G-Unity", "dock-length") == 90
     assert runtime.get("G-Unity", "dock-scroll") is False
 
     settings = settings_fixture()
     settings.active_layout = "BigGnome"
     settings.runtime_active = True
 
-    settings.set_dock_icon_size(52)
-    assert settings.dock_icon_size() == 52
+    # Each control changes strictly its own value with zero coupling.
+    settings.set_dock_size(52)
     assert settings.dock_size() == 52
+    assert settings.dock_padding() == 4
+    assert settings.dock_length() == 90
 
-    settings.set_dock_icon_size(34)
-    assert settings.dock_icon_size() == 34
+    settings.set_dock_padding(18)
     assert settings.dock_size() == 52
+    assert settings.dock_padding() == 18
+    assert settings.dock_length() == 90
 
-    settings.set_dock_size(30)
-    assert settings.dock_size() == 30
-    assert settings.dock_icon_size() == 30
+    settings.set_dock_length(65)
+    assert settings.dock_size() == 52
+    assert settings.dock_padding() == 18
+    assert settings.dock_length() == 65
+
+    settings.set_dock_size(24)
+    assert settings.dock_size() == 24
+    assert settings.dock_padding() == 18
+    assert settings.dock_length() == 65
 
     settings.set_dock_scroll(True)
     assert settings.dock_scroll() is True
 
     settings.restore_layout_defaults()
     assert settings.dock_size() == 39
-    assert settings.dock_icon_size() == 39
+    assert settings.dock_padding() == 4
+    assert settings.dock_length() == 90
     assert settings.dock_scroll() is False
 
 
@@ -584,8 +601,10 @@ def test_runtime_schema_declares_typed_per_layout_overrides():
 
     assert 'id="org.communitybig.layout-switcher.runtime"' in schema
     assert 'name="dock-opacity-overrides" type="a{su}"' in schema
-    assert 'name="dock-icon-size-overrides" type="a{su}"' in schema
+    assert 'name="dock-padding-overrides" type="a{su}"' in schema
+    assert 'name="dock-length-overrides" type="a{su}"' in schema
     assert 'name="dock-scroll-overrides" type="a{sb}"' in schema
+    assert 'name="dock-icon-size-overrides"' not in schema
     assert 'name="panel-height-overrides" type="a{su}"' in schema
     assert 'name="dock-hover-overrides" type="a{ss}"' in schema
     assert 'name="dock-magnification-overrides" type="a{su}"' in schema

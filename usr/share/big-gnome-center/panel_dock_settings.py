@@ -19,8 +19,9 @@ DOCK_POSITIONS = {
     "BigGnome": ("bottom", "left", "right"),
     "G-Unity": ("left", "right"),
 }
-DOCK_SIZE_RANGE = (28, 64)
-DOCK_ICON_SIZE_RANGE = (20, 64)
+DOCK_SIZE_RANGE = (20, 64)
+DOCK_PADDING_RANGE = (0, 24)
+DOCK_LENGTH_RANGE = (50, 100)
 DOCK_MAGNIFICATION_RANGE = (20, 60)
 PANEL_HEIGHT_RANGE = (32, 56)
 
@@ -114,7 +115,8 @@ class PanelDockSettings:
                 "panel-visibility",
                 "indicator-style",
                 "dock-size",
-                "dock-icon-size",
+                "dock-padding",
+                "dock-length",
                 "dock-scroll",
                 "dock-hover",
                 "dock-magnification",
@@ -132,7 +134,8 @@ class PanelDockSettings:
                 self.set_dock_opacity(defaults["dock-opacity"])
                 self.set_dock_visibility(defaults["dock-visibility"])
                 self.set_dock_size(defaults["dock-size"])
-                self.set_dock_icon_size(defaults["dock-icon-size"])
+                self.set_dock_padding(defaults["dock-padding"])
+                self.set_dock_length(defaults["dock-length"])
                 self.set_dock_scroll(defaults["dock-scroll"])
                 self.set_dock_magnification(defaults["dock-magnification"])
                 self.set_dock_hover_effect(defaults["dock-hover"])
@@ -225,37 +228,31 @@ class PanelDockSettings:
         size = max(DOCK_SIZE_RANGE[0], min(DOCK_SIZE_RANGE[1], int(size)))
         self._remember("dock-size", size)
         if self._runtime_owns_dock():
-            # Keep dock_size >= dock_icon_size so shrinking the bar never leaves
-            # icon size larger than the configured dock thickness.
-            if not getattr(self, "_restoring", False) and self.dock_icon_size() > size:
-                self._remember("dock-icon-size", size)
             return
         self.dock.set_int("dash-max-icon-size", size)
 
-    def dock_icon_size(self) -> int:
+    def dock_padding(self) -> int:
         if self._runtime_owns_dock():
-            has_override = getattr(self.runtime, "has_override", None)
-            if callable(has_override) and not has_override(
-                self.active_layout, "dock-icon-size"
-            ) and has_override(self.active_layout, "dock-size"):
-                size = int(self.runtime.get(self.active_layout, "dock-size", 39))
-                return max(DOCK_ICON_SIZE_RANGE[0], min(DOCK_ICON_SIZE_RANGE[1], size))
-            size = int(self.runtime.get(self.active_layout, "dock-icon-size", 39))
-            return max(DOCK_ICON_SIZE_RANGE[0], min(DOCK_ICON_SIZE_RANGE[1], size))
-        return self._legacy_dock_size()
+            padding = int(self.runtime.get(self.active_layout, "dock-padding", 4))
+            return max(DOCK_PADDING_RANGE[0], min(DOCK_PADDING_RANGE[1], padding))
+        return 4
 
-    def set_dock_icon_size(self, size: int) -> None:
-        size = max(DOCK_ICON_SIZE_RANGE[0], min(DOCK_ICON_SIZE_RANGE[1], int(size)))
-        self._remember("dock-icon-size", size)
+    def set_dock_padding(self, padding: int) -> None:
+        padding = max(DOCK_PADDING_RANGE[0], min(DOCK_PADDING_RANGE[1], int(padding)))
+        self._remember("dock-padding", padding)
+
+    def dock_length(self) -> int:
         if self._runtime_owns_dock():
-            # Keep dock_size >= dock_icon_size when icons are grown past the bar.
-            if not getattr(self, "_restoring", False) and size > self.dock_size():
-                self._remember(
-                    "dock-size",
-                    max(DOCK_SIZE_RANGE[0], min(DOCK_SIZE_RANGE[1], size)),
-                )
+            length = int(self.runtime.get(self.active_layout, "dock-length", 90))
+            return max(DOCK_LENGTH_RANGE[0], min(DOCK_LENGTH_RANGE[1], length))
+        return round(self.dock.get_double("height-fraction") * 100)
+
+    def set_dock_length(self, percent: int) -> None:
+        percent = max(DOCK_LENGTH_RANGE[0], min(DOCK_LENGTH_RANGE[1], int(percent)))
+        self._remember("dock-length", percent)
+        if self._runtime_owns_dock():
             return
-        self.dock.set_int("dash-max-icon-size", size)
+        self.dock.set_double("height-fraction", percent / 100)
 
     def dock_scroll(self) -> bool:
         if self._runtime_owns_dock():

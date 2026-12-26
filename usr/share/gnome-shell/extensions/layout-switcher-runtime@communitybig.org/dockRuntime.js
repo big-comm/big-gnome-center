@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+import Gio from 'gi://Gio';
+
 import {DockSurfaceManager, State} from './dockSurface.js';
 
 import {ComponentHost} from './componentHost.js';
@@ -19,7 +21,9 @@ import {DockVisibilityModes} from './dockVisibilityModes.js';
 const DOCK_UUID = 'community-dock@communitybig.org';
 const DOCK_SCHEMA = 'org.gnome.shell.extensions.dash-to-dock';
 const PANEL_SCHEMA = 'org.communitybig.panel-and-dock';
-const DEFAULT_DOCK_BACKGROUND_COLOR = 'rgb(24, 25, 31)';
+const INTERFACE_SCHEMA = 'org.gnome.desktop.interface';
+const DARK_DOCK_BACKGROUND_COLOR = 'rgb(24, 25, 31)';
+const LIGHT_DOCK_BACKGROUND_COLOR = 'rgb(247, 248, 252)';
 
 export class DockRuntime {
     constructor(extension) {
@@ -62,7 +66,8 @@ export class DockRuntime {
 
     activate(profile, indicator, hover, magnificationIntensity, opacity, panelOpacity,
         dockSize, visibility, menuSide, skipStartupOverview,
-        dockIconSize = dockSize, dockScroll = false) {
+        dockPadding = profile?.dockPadding ?? 4, dockLength = profile?.dockLength ?? 90,
+        dockScroll = false) {
         if (this._destroyed)
             throw new Error('Dock runtime is destroyed');
         if (this._activating || this._deactivating)
@@ -75,8 +80,9 @@ export class DockRuntime {
         this._magnificationIntensity = magnificationIntensity;
         this._opacity = opacity;
         this._panelOpacity = panelOpacity;
-        this._dockSize = dockSize;
-        this._iconSize = dockIconSize;
+        this._iconSize = dockSize;
+        this._dockPadding = Number.isInteger(dockPadding) ? dockPadding : 4;
+        this._dockLength = Number.isInteger(dockLength) ? dockLength : 90;
         this._dockScroll = Boolean(dockScroll);
         this._visibility = visibility;
         this._menuSide = menuSide;
@@ -88,7 +94,7 @@ export class DockRuntime {
             this._applyHover(hover, magnificationIntensity);
             this._applyOpacity(opacity);
             this._applyPanelOpacity(panelOpacity);
-            this._applyIconSize(dockIconSize);
+            this._applyIconSize(dockSize);
             this._host.visibilityModes.apply(visibility);
             this._applyMenuSide(menuSide);
             return;
@@ -102,7 +108,7 @@ export class DockRuntime {
             this._applyHover(hover, magnificationIntensity);
             this._applyOpacity(opacity);
             this._applyPanelOpacity(panelOpacity);
-            this._applyIconSize(dockIconSize);
+            this._applyIconSize(dockSize);
             this._host.visibilityModes.apply(visibility);
             this._applyMenuSide(menuSide);
             this._host.notificationsMonitor = new DockNotificationMonitor(
@@ -137,6 +143,7 @@ export class DockRuntime {
     _disposeSettings() {
         this._settings = null;
         this._panelSettings = null;
+        this._interfaceSettings = null;
     }
 
     deactivate() {
@@ -167,8 +174,9 @@ export class DockRuntime {
             this._magnificationIntensity = null;
             this._opacity = null;
             this._panelOpacity = null;
-            this._dockSize = null;
             this._iconSize = null;
+            this._dockPadding = null;
+            this._dockLength = null;
             this._dockScroll = false;
             this._visibility = null;
             this._menuSide = null;
@@ -201,8 +209,9 @@ export class DockRuntime {
             hoverState: this._host.hoverEffects.diagnostics(),
             opacity: this._opacity ?? null,
             panelOpacity: this._panelOpacity ?? null,
-            dockSize: this._dockSize ?? null,
             iconSize: this._iconSize ?? null,
+            dockPadding: this._dockPadding ?? null,
+            dockLength: this._dockLength ?? null,
             dockScroll: Boolean(this._dockScroll),
             managerGeneration: this._managerGeneration,
             visibility: this._host.visibilityModes.mode(),
@@ -345,12 +354,25 @@ export class DockRuntime {
             this._host.hoverEffects.applyStyle(dock.dash);
     }
 
+    _dockBackgroundColor() {
+        try {
+            if (!this._interfaceSettings && typeof Gio !== 'undefined')
+                this._interfaceSettings = new Gio.Settings({schema_id: INTERFACE_SCHEMA});
+            const scheme = this._interfaceSettings?.get_string?.('color-scheme');
+            return scheme && scheme !== 'prefer-dark'
+                ? LIGHT_DOCK_BACKGROUND_COLOR
+                : DARK_DOCK_BACKGROUND_COLOR;
+        } catch (error) {
+            return DARK_DOCK_BACKGROUND_COLOR;
+        }
+    }
+
     _applyOpacity(opacity) {
         if (!Number.isInteger(opacity))
             return;
         const settings = this._settings;
         settings.set_boolean('custom-background-color', true);
-        settings.set_string('background-color', DEFAULT_DOCK_BACKGROUND_COLOR);
+        settings.set_string('background-color', this._dockBackgroundColor());
         settings.set_enum('transparency-mode', 1);
         settings.set_double('background-opacity', opacity / 100);
     }
@@ -371,23 +393,27 @@ export class DockRuntime {
         }
         if (Number.isInteger(iconSize))
             settings.set_int('dash-max-icon-size', iconSize);
+        if (Number.isFinite(this._dockLength) && typeof settings.set_double === 'function') {
+            const fraction = Math.max(0.5, Math.min(1.0, this._dockLength / 100));
+            settings.set_double('height-fraction', fraction);
+        }
         this._applyDockPadding();
     }
 
     _applyDockPadding() {
-        const extra = Number.isInteger(this._dockSize) && Number.isInteger(this._iconSize)
-            ? Math.max(0, this._dockSize - this._iconSize)
+        const pad = Number.isInteger(this._dockPadding)
+            ? Math.max(0, Math.min(24, this._dockPadding))
             : 0;
         for (const dock of this._manager?._allDocks ?? []) {
             const container = dock?.dash?._dashContainer;
             if (!container?.set_style)
                 continue;
-            if (extra <= 0) {
+            if (pad <= 0) {
                 container.set_style(null);
                 continue;
             }
-            const first = Math.floor(extra / 2);
-            const second = extra - first;
+            const first = Math.floor(pad / 2);
+            const second = pad - first;
             const horizontal = dock?._position === 0 || dock?._position === 2 ||
                 Boolean(dock?.dash?._isHorizontal);
             container.set_style(horizontal
