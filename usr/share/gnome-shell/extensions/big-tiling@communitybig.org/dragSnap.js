@@ -23,11 +23,12 @@ const MOVE_MS = 140;
 const SETTLE_MS = 450;
 
 export class DragSnap {
-    constructor(settings, manager, keeper, animator) {
+    constructor(settings, manager, keeper, animator, {shouldSnapFree} = {}) {
         this._settings = settings;
         this._manager = manager;
         this._keeper = keeper;
         this._animator = animator;
+        this._shouldSnapFree = shouldSnapFree ?? (() => true);
         this._window = null;
         this._zone = null;
         this._preview = null;
@@ -115,13 +116,16 @@ export class DragSnap {
         if (this._manager.isTiled(ws)) {
             rect = this._manager.dropTarget(w, px, py)?.rect ?? null;
             this._zone = null;
-        } else {
+        } else if (this._shouldSnapFree()) {
             const mon = global.display.get_current_monitor();
             const g = global.display.get_monitor_geometry(mon);
             const a = ws.get_work_area_for_monitor(mon);
             this._zone = freeZone({x: g.x, y: g.y, width: g.width, height: g.height},
                 {x: a.x, y: a.y, width: a.width, height: a.height}, px, py);
             rect = this._zone?.rect ?? null;
+        } else {
+            this._zone = null;
+            rect = null;
         }
         if (rect)
             this._show(w, rect);

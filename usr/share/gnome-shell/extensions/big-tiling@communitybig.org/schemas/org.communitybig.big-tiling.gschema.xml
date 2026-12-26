@@ -127,6 +127,11 @@
       <summary>Drag windows into place</summary>
       <description>While a window is dragged, a preview shows where it lands, and on a free workspace a side gives half of the screen, a corner a quarter and the top the whole screen. GNOME's own edge snapping is off meanwhile. On an organized workspace a dropped window always trades places with the window under the pointer or joins another monitor's layout; this setting only adds the preview there.</description>
     </key>
+    <key name="tilingshell-enabled" type="b">
+      <default>true</default>
+      <summary>Enable the embedded Tiling Shell engine on free workspaces</summary>
+      <description>Runs the embedded Tiling Shell v18.0 engine (Snap Assistant, layout editor, active screen edges, window suggestions, window border, raise together, and overridden menus) on free workspaces while yielding to Big Tiling on Super+T tiled workspaces.</description>
+    </key>
     <key name="arranged-sizes" type="s">
       <default>''</default>
       <summary>Internal: each app's own window size, to give back after it was closed while tiled or snapped</summary>

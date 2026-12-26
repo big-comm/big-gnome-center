@@ -24,6 +24,7 @@ import {Animator} from './animator.js';
 import {AppShortcuts} from './appShortcuts.js';
 import {SizeKeeper} from './sizeKeeper.js';
 import {DragSnap} from './dragSnap.js';
+import {TilingShellEngine} from './tilingshell/engine.js';
 import {accelKey, giveBack} from './shortcutRules.js';
 import {MediaKeysRestart} from './mediaKeys.js';
 import {isMaximized, sameRect, clampInto} from './util.js';
@@ -133,17 +134,35 @@ export default class BigTilingExtension extends Extension {
         this._border = new FocusBorder(this._settings, w => this._manager.isWindowTiled(w));
         this._manager.enable();
         this._border.enable();
-        this._drag = new DragSnap(this._settings, this._manager, this._keeper, this._animator);
+        this._drag = new DragSnap(this._settings, this._manager, this._keeper, this._animator, {
+            shouldSnapFree: () => !this._tsEngine?.enabled,
+        });
         this._drag.enable();
+        this._tsSettings = this._loadTilingShellSettings();
+        this._tsEngine = this._tsSettings
+            ? new TilingShellEngine(this, this._tsSettings, {
+                isNativeTiledWorkspace: ws => Boolean(this._manager?.isTiled(ws)),
+                syncEdgeTiling: () => this._syncEdgeTiling(),
+                getReservedAccels: () => this._ourAccels(),
+            })
+            : null;
+        this._syncTilingShell();
         // Windows placed by Super+Left/Right: their frame before, to go back.
         this._beforeHalf = new WeakMap();
         mediaKeys.observe();
         this._releaseConflicts();
         this._syncEdgeTiling();
-        this._settings.connectObject('changed::drag-snap', () => this._syncEdgeTiling(), this);
+        this._settings.connectObject(
+            'changed::drag-snap', () => this._syncEdgeTiling(),
+            'changed::tilingshell-enabled', () => this._syncTilingShell(),
+            this);
         // A key changed in the Center may clash with other GNOME keys.
-        for (const name of this._bindingNames())
-            this._settings.connectObject(`changed::${name}`, () => this._resyncConflicts(), this);
+        for (const name of this._bindingNames()) {
+            this._settings.connectObject(`changed::${name}`, () => {
+                this._resyncConflicts();
+                this._tsEngine?.refreshKeybindings();
+            }, this);
+        }
         Main.layoutManager.connectObject('monitors-changed', () => this._manager.monitorsChanged(), this);
         this._addBindings();
         this._apps = new AppShortcuts(this._settings, id => this._osd('dialog-warning-symbolic',
@@ -163,6 +182,9 @@ export default class BigTilingExtension extends Extension {
         Main.layoutManager.disconnectObject(this);
         this._beforeHalf = null;
         this._removeBindings();
+        this._tsEngine?.disable();
+        this._tsEngine = null;
+        this._tsSettings = null;
         this._restoreConflicts();
         this._drag?.disable();
         this._border?.disable();
@@ -191,7 +213,13 @@ export default class BigTilingExtension extends Extension {
         add('toggle-center', () => this._toggleCenter());
         add('close-window', () => this._closeWindow());
         for (const d of DIRS) {
-            add(`focus-${d}`, () => this._manager.focus(d) || this._fallbackFocus(d));
+            add(`focus-${d}`, () => {
+                if (this._manager.focus(d))
+                    return;
+                if (this._delegateMoveToTilingShell(d))
+                    return;
+                this._fallbackFocus(d);
+            });
             add(`swap-${d}`, () => this._manager.swap(d) || this._fallbackSwap(d));
             add(`resize-${d}`, () => this._manager.resize(d) || this._fallbackResize(d));
         }
@@ -297,9 +325,41 @@ export default class BigTilingExtension extends Extension {
             mediaKeys.request(null);
     }
 
-    // Takes GNOME's edge snapping while dragging into place is on. The
-    // login can switch it back on (the distro loads its settings then), so
-    // it is turned off again every time; the first value is what comes back.
+    _loadTilingShellSettings() {
+        try {
+            return this.getSettings('org.communitybig.big-tiling.tilingshell');
+        } catch (e) {
+            console.warn(`Big Tiling: could not load Tiling Shell settings: ${e.message}`);
+            return null;
+        }
+    }
+
+    _syncTilingShell() {
+        if (!this._tsEngine || !this._settings) {
+            this._syncEdgeTiling();
+            return;
+        }
+        if (this._settings.get_boolean('tilingshell-enabled'))
+            this._tsEngine.enable();
+        else
+            this._tsEngine.disable();
+        this._syncEdgeTiling();
+    }
+
+    _delegateMoveToTilingShell(dir) {
+        if (!this._tsEngine?.enabled || !this._tsSettings?.get_boolean('enable-move-keybindings'))
+            return false;
+        const tsAccels = this._tsSettings.get_strv(`move-window-${dir}`).filter(Boolean).map(accelKey);
+        const btAccels = this._settings.get_strv(`focus-${dir}`).filter(Boolean).map(accelKey);
+        if (!tsAccels.some(a => btAccels.includes(a)))
+            return false;
+        return this._tsEngine.moveFocusedWindow(dir);
+    }
+
+    // Takes GNOME's edge snapping while dragging into place or Tiling Shell's
+    // active screen edges are on. The login can switch it back on (the distro
+    // loads its settings then), so it is turned off again every time; the
+    // first value is what comes back.
     _syncEdgeTiling() {
         const [schema, key] = EDGE_TILING.split('|');
         const mutter = settingsFor(schema);
@@ -307,7 +367,10 @@ export default class BigTilingExtension extends Extension {
             return;
         const saved = this._savedConflicts();
         const held = EDGE_TILING in saved;
-        if (this._settings.get_boolean('drag-snap')) {
+        const wantOff = this._tsEngine?.enabled
+            ? this._tsEngine.wantsEdgeTilingDisabled
+            : this._settings.get_boolean('drag-snap');
+        if (wantOff) {
             if (!held) {
                 saved[EDGE_TILING] = mutter.get_boolean(key);
                 this._settings.set_string('saved-conflicts', JSON.stringify(saved));
