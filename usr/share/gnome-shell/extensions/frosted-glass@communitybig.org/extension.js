@@ -351,9 +351,13 @@ export default class FrostedGlassExtension extends Extension {
 
     _syncWindowStyles() {
         try {
-            this._windowStyles ??= new WindowStyles(GLib.build_filenamev([
+            const localHelper = GLib.build_filenamev([
                 this.path, '..', '..', '..', 'big-gnome-center', 'window_material.py',
-            ]));
+            ]);
+            const helperPath = GLib.file_test(localHelper, GLib.FileTest.IS_REGULAR)
+                ? localHelper
+                : '/usr/share/big-gnome-center/window_material.py';
+            this._windowStyles ??= new WindowStyles(helperPath);
             const config = this._config();
             // Mutter 51 removed Meta.is_wayland_compositor().
             const wayland = Boolean(global.context?.get_wayland_compositor?.());
