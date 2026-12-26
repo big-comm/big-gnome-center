@@ -51,6 +51,7 @@ class App(Adw.Application):
             flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE,
         )
         self._open_extension_updates = False
+        self._initial_page = None
         self.connect("activate", self._on_activate)
         self.connect("command-line", self._on_command_line)
 
@@ -67,10 +68,22 @@ class App(Adw.Application):
         if self._open_extension_updates:
             self._open_extension_updates = False
             win.show_extension_updates()
+        elif self._initial_page:
+            page_key = self._initial_page
+            self._initial_page = None
+            win.select_page(page_key)
 
     def _on_command_line(self, app: "App", command_line) -> int:
         args = command_line.get_arguments()[1:]
         self._open_extension_updates = "--extensions-updates" in args
+        self._initial_page = None
+        for idx, arg in enumerate(args):
+            if arg == "--page" and idx + 1 < len(args):
+                self._initial_page = args[idx + 1]
+                break
+            if arg.startswith("--page="):
+                self._initial_page = arg.split("=", 1)[1]
+                break
         self.activate()
         return 0
 

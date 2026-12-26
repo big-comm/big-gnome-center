@@ -385,6 +385,14 @@ class MainWindow(Adw.ApplicationWindow):
             page.set_updates(self._pending_updates)
         return page
 
+    def select_page(self, key: str) -> None:
+        """Select a sidebar page by key if it exists."""
+        row = self._nav_rows.get(key)
+        if row is None:
+            return
+        self._nav.select_row(row)
+        self._ensure_page(key)
+
     def show_extension_updates(self) -> None:
         """Open Extensions > Installed and refresh update metadata."""
         self._nav.select_row(self._nav_rows["extensions"])

@@ -2826,3 +2826,384 @@ msgstr "energia;bateria"
 
 msgid "keyboard;shortcuts"
 msgstr "teclado;atalhos"
+
+msgid "Active screen edges"
+msgstr "Bordas ativas da tela"
+
+msgid "Adaptive"
+msgstr "Adaptativo"
+
+msgid "Add tiling actions to window menu"
+msgstr "Adicionar ações de encaixe ao menu da janela"
+
+msgid "Animation durations for Snap Assistant and tile previews"
+msgstr "Duração das animações do Assistente de encaixe e das prévias"
+
+msgid "Animations"
+msgstr "Animações"
+
+msgid "Apply layout changes to all workspaces instead of only the active one"
+msgstr "Aplicar alterações de layout em todos os espaços de trabalho"
+
+msgid "Auto-tile new windows"
+msgstr "Encaixar novas janelas automaticamente"
+
+msgid "Backup and reset"
+msgstr "Backup e redefinição"
+
+msgid "Blur"
+msgstr "Desfoque"
+
+msgid "Blur Snap Assistant"
+msgstr "Desfocar Assistente de encaixe"
+
+msgid "Blur effects on the Snap Assistant and selected tile preview"
+msgstr "Efeitos de desfoque no Assistente de encaixe e na prévia da área selecionada"
+
+msgid "Blur tile preview"
+msgstr "Desfocar prévia da área"
+
+msgid "Border color"
+msgstr "Cor da borda"
+
+msgid "Bring all tiled windows forward when one of them is raised"
+msgstr "Trazer todas as janelas encaixadas para frente quando uma delas for elevada"
+
+msgid "Clear shortcut"
+msgstr "Limpar atalho"
+
+msgid "Could not export layouts: {msg}"
+msgstr "Não foi possível exportar os layouts: {msg}"
+
+msgid "Could not export settings: {msg}"
+msgstr "Não foi possível exportar as configurações: {msg}"
+
+msgid "Could not import layouts: {msg}"
+msgstr "Não foi possível importar os layouts: {msg}"
+
+msgid "Could not import settings: {msg}"
+msgstr "Não foi possível importar as configurações: {msg}"
+
+msgid "Could not open the layout editor. Make sure Big Tiling is active: {msg}"
+msgstr "Não foi possível abrir o editor de layouts. Verifique se o Big Tiling está ativo: {msg}"
+
+msgid "Ctrl"
+msgstr "Ctrl"
+
+msgid "Customize shortcuts"
+msgstr "Personalizar atalhos"
+
+msgid "Cycle layouts backward"
+msgstr "Alternar layouts (anterior)"
+
+msgid "Cycle layouts forward"
+msgstr "Alternar layouts (próximo)"
+
+msgid "Default (halves/quarters), Adaptive (by column) or Granular (exact tile)"
+msgstr "Padrão (metades/quartos), Adaptativo (por coluna) ou Granular (área exata)"
+
+msgid "Default layouts restored"
+msgstr "Layouts padrão restaurados"
+
+msgid "Directional focus on tiled windows only"
+msgstr "Foco direcional apenas em janelas encaixadas"
+
+msgid "Display the Tiling Shell layout selector menu in the top bar"
+msgstr "Exibir o menu seletor de layouts do Tiling Shell na barra superior"
+
+msgid "Distance to open, enlarge and close the Snap Assistant"
+msgstr "Distância para abrir, expandir e fechar o Assistente de encaixe"
+
+msgid "Drag a window to the top of the screen to choose a layout"
+msgstr "Arraste uma janela até o topo da tela para escolher um layout"
+
+msgid "Drag windows against the top edge to maximize them"
+msgstr "Arraste janelas contra a borda superior para maximizá-las"
+
+msgid "Edge tiling mode"
+msgstr "Modo de encaixe nas bordas"
+
+msgid "Edge tiling offset"
+msgstr "Deslocamento do encaixe na borda"
+
+msgid "Edit layouts"
+msgstr "Editar layouts"
+
+msgid "Enable Snap Assistant"
+msgstr "Ativar Assistente de encaixe"
+
+msgid "Enable Tiling Shell"
+msgstr "Ativar Tiling Shell"
+
+msgid "Enable Tiling Shell shortcuts"
+msgstr "Ativar atalhos do Tiling Shell"
+
+msgid "Enable tiling system"
+msgstr "Ativar sistema de encaixe"
+
+msgid "Enable window border"
+msgstr "Ativar borda da janela"
+
+msgid "Expected a non-empty JSON list of layouts"
+msgstr "Esperada uma lista JSON de layouts não vazia"
+
+msgid "Export"
+msgstr "Exportar"
+
+msgid "Export Tiling Shell settings"
+msgstr "Exportar configurações do Tiling Shell"
+
+msgid "Export layouts"
+msgstr "Exportar layouts"
+
+msgid "Export or import settings via dconf, or restore all defaults"
+msgstr "Exportar ou importar configurações via dconf, ou restaurar todos os padrões"
+
+msgid "Export, import or restore the default layouts JSON"
+msgstr "Exportar, importar ou restaurar o JSON de layouts padrão"
+
+msgid "Focus next window"
+msgstr "Focar próxima janela"
+
+msgid "Focus previous window"
+msgstr "Focar janela anterior"
+
+msgid "Focus window down"
+msgstr "Focar janela abaixo"
+
+msgid "Focus window left"
+msgstr "Focar janela à esquerda"
+
+msgid "Focus window right"
+msgstr "Focar janela à direita"
+
+msgid "Focus window up"
+msgstr "Focar janela acima"
+
+msgid "Focused window border"
+msgstr "Borda da janela focada"
+
+msgid "Give windows back their previous size when dragged out of a tile"
+msgstr "Devolver o tamanho anterior às janelas ao arrastá-las para fora de uma área"
+
+msgid "Granular"
+msgstr "Granular"
+
+msgid "Highlight focused window"
+msgstr "Destacar janela focada"
+
+msgid "Highlight the focused window with a border"
+msgstr "Destacar a janela focada com uma borda"
+
+msgid "Hold the activation key to span a window across adjacent tiles"
+msgstr "Segure a tecla de ativação para expandir uma janela por áreas adjacentes"
+
+msgid "Hold the activation key while dragging to tile over the active layout"
+msgstr "Segure a tecla de ativação ao arrastar para encaixar sobre o layout ativo"
+
+msgid "Import"
+msgstr "Importar"
+
+msgid "Import Tiling Shell settings"
+msgstr "Importar configurações do Tiling Shell"
+
+msgid "Import layouts"
+msgstr "Importar layouts"
+
+msgid "Include grouped tiled windows inside the Alt+Tab switcher"
+msgstr "Incluir janelas encaixadas agrupadas no alternador Alt+Tab"
+
+msgid "Inner gaps"
+msgstr "Espaçamento interno"
+
+msgid "Layouts exported"
+msgstr "Layouts exportados"
+
+msgid "Layouts imported"
+msgstr "Layouts importados"
+
+msgid "Limit raise-together to windows on the same monitor"
+msgstr "Limitar a elevação conjunta às janelas do mesmo monitor"
+
+msgid "Manage layouts"
+msgstr "Gerenciar layouts"
+
+msgid "Maximize at top edge"
+msgstr "Maximizar na borda superior"
+
+msgid "Move focused window down"
+msgstr "Mover janela focada para baixo"
+
+msgid "Move focused window left"
+msgstr "Mover janela focada para a esquerda"
+
+msgid "Move focused window right"
+msgstr "Mover janela focada para a direita"
+
+msgid "Move focused window up"
+msgstr "Mover janela focada para cima"
+
+msgid "Move window to center"
+msgstr "Mover janela para o centro"
+
+msgid "On free workspaces, use Tiling Shell keyboard shortcuts to tile and focus"
+msgstr "Em espaços livres, usar os atalhos de teclado do Tiling Shell para encaixar e focar"
+
+msgid "Open editor"
+msgstr "Abrir editor"
+
+msgid "Open the visual layout editor on the desktop"
+msgstr "Abrir o editor visual de layouts na área de trabalho"
+
+msgid "Outer gaps"
+msgstr "Espaçamento externo"
+
+msgid "Place new windows into the best vacant tile on free workspaces"
+msgstr "Posicionar novas janelas na melhor área livre em espaços de trabalho livres"
+
+msgid "Quarter tiling threshold (%)"
+msgstr "Limite de encaixe em quarto (%)"
+
+msgid "Raise tiled windows together"
+msgstr "Trazer janelas encaixadas juntas"
+
+msgid "Raise together on current monitor only"
+msgstr "Elevar juntas apenas no monitor atual"
+
+msgid "Resize complementing windows"
+msgstr "Redimensionar janelas adjacentes"
+
+msgid "Resize neighboring tiled windows together when dragging a shared edge"
+msgstr "Redimensionar janelas vizinhas em conjunto ao arrastar uma borda compartilhada"
+
+msgid "Restore original window size"
+msgstr "Restaurar tamanho original da janela"
+
+msgid "Restrict directional focus shortcuts to tiled windows"
+msgstr "Restringir atalhos de foco direcional às janelas encaixadas"
+
+msgid "Right button"
+msgstr "Botão direito"
+
+msgid "Show Snap Assistant layouts when right-clicking a window titlebar"
+msgstr "Mostrar layouts do Assistente de encaixe ao clicar com o botão direito na barra de título"
+
+msgid "Show indicator in top bar"
+msgstr "Mostrar indicador na barra superior"
+
+msgid "Show tiled group in Alt+Tab"
+msgstr "Mostrar grupo encaixado no Alt+Tab"
+
+msgid "Smart border radius"
+msgstr "Raio de borda inteligente"
+
+msgid "Snap Assistant animation (ms)"
+msgstr "Animação do Assistente de encaixe (ms)"
+
+msgid "Snap Assistant threshold"
+msgstr "Sensibilidade do Assistente de encaixe"
+
+msgid "Snap Assistant, layout editor, active screen edges and window suggestions for free workspaces. Big Tiling stays in charge of Super+T workspaces."
+msgstr "Assistente de encaixe, editor de layouts, bordas ativas da tela e sugestões de janelas para espaços livres. O Big Tiling continua no comando dos espaços com Super+T."
+
+msgid "Snap windows by dragging them to the edges or corners of the screen"
+msgstr "Encaixar janelas arrastando-as para as bordas ou cantos da tela"
+
+msgid "Span all tiles"
+msgstr "Expandir para todos os espaços"
+
+msgid "Span focused window down"
+msgstr "Expandir janela focada para baixo"
+
+msgid "Span focused window left"
+msgstr "Expandir janela focada para a esquerda"
+
+msgid "Span focused window right"
+msgstr "Expandir janela focada para a direita"
+
+msgid "Span focused window up"
+msgstr "Expandir janela focada para cima"
+
+msgid "Span multiple tiles"
+msgstr "Expandir por várias áreas"
+
+msgid "Span multiple tiles key"
+msgstr "Tecla para expandir por várias áreas"
+
+msgid "Suggest open windows to fill remaining empty tiles after snapping"
+msgstr "Sugerir janelas abertas para preencher as áreas vazias restantes após o encaixe"
+
+msgid "Suggestions for Snap Assistant"
+msgstr "Sugestões para o Assistente de encaixe"
+
+msgid "Suggestions for active screen edges"
+msgstr "Sugestões para bordas ativas da tela"
+
+msgid "Suggestions for tiling system"
+msgstr "Sugestões para o sistema de encaixe"
+
+msgid "Sync layout across workspaces"
+msgstr "Sincronizar layout entre espaços de trabalho"
+
+msgid "Sync layout from Snap Assistant"
+msgstr "Sincronizar layout pelo Assistente de encaixe"
+
+msgid "Tile preview animation (ms)"
+msgstr "Animação da prévia da área (ms)"
+
+msgid "Tiling Shell"
+msgstr "Tiling Shell"
+
+msgid "Tiling Shell appearance"
+msgstr "Aparência do Tiling Shell"
+
+msgid "Tiling Shell settings"
+msgstr "Configurações do Tiling Shell"
+
+msgid "Tiling Shell settings exported"
+msgstr "Configurações do Tiling Shell exportadas"
+
+msgid "Tiling Shell settings imported"
+msgstr "Configurações do Tiling Shell importadas"
+
+msgid "Tiling Shell settings reset to defaults"
+msgstr "Configurações do Tiling Shell redefinidas para o padrão"
+
+msgid "Tiling Shell shortcuts"
+msgstr "Atalhos do Tiling Shell"
+
+msgid "Tiling system activation key"
+msgstr "Tecla de ativação do sistema de encaixe"
+
+msgid "Tiling system deactivation key"
+msgstr "Tecla de desativação do sistema de encaixe"
+
+msgid "Untile all windows"
+msgstr "Desencaixar todas as janelas"
+
+msgid "Untile focused window"
+msgstr "Desencaixar janela focada"
+
+msgid "Update the active desktop layout when snapping from the assistant"
+msgstr "Atualizar o layout ativo da área de trabalho ao encaixar pelo assistente"
+
+msgid "Use custom border color"
+msgstr "Usar cor de borda personalizada"
+
+msgid "Use the embedded Tiling Shell engine on free workspaces"
+msgstr "Usar o motor integrado do Tiling Shell em espaços de trabalho livres"
+
+msgid "View and customize all shortcuts"
+msgstr "Ver e personalizar todos os atalhos"
+
+msgid "View and edit all Tiling Shell keyboard shortcuts"
+msgstr "Ver e editar todos os atalhos de teclado do Tiling Shell"
+
+msgid "Window suggestions"
+msgstr "Sugestões de janelas"
+
+msgid "Wrap focus from the last window back to the first"
+msgstr "Voltar o foco da última janela para a primeira"
+
+msgid "Wraparound focus"
+msgstr "Foco circular"

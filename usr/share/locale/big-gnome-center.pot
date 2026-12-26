@@ -2920,3 +2920,511 @@ msgstr ""
 #: usr/share/gnome-shell/extensions/big-launcher@communitybig.org/sources.js
 msgid "keyboard;shortcuts"
 msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Active screen edges"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Adaptive"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Add tiling actions to window menu"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Animation durations for Snap Assistant and tile previews"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Animations"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Apply layout changes to all workspaces instead of only the active one"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Auto-tile new windows"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Backup and reset"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Blur"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Blur Snap Assistant"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Blur effects on the Snap Assistant and selected tile preview"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Blur tile preview"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Border color"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Bring all tiled windows forward when one of them is raised"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Clear shortcut"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Could not export layouts: {msg}"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Could not export settings: {msg}"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Could not import layouts: {msg}"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Could not import settings: {msg}"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Could not open the layout editor. Make sure Big Tiling is active: {msg}"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Ctrl"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Customize shortcuts"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Cycle layouts backward"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Cycle layouts forward"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Default (halves/quarters), Adaptive (by column) or Granular (exact tile)"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Default layouts restored"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Directional focus on tiled windows only"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Display the Tiling Shell layout selector menu in the top bar"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Distance to open, enlarge and close the Snap Assistant"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Drag a window to the top of the screen to choose a layout"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Drag windows against the top edge to maximize them"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Edge tiling mode"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Edge tiling offset"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Edit layouts"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Enable Snap Assistant"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Enable Tiling Shell"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Enable Tiling Shell shortcuts"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Enable tiling system"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Enable window border"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Expected a non-empty JSON list of layouts"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Export"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Export Tiling Shell settings"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Export layouts"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Export or import settings via dconf, or restore all defaults"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Export, import or restore the default layouts JSON"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Focus next window"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Focus previous window"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Focus window down"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Focus window left"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Focus window right"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Focus window up"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Focused window border"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Give windows back their previous size when dragged out of a tile"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Granular"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Highlight focused window"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Highlight the focused window with a border"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Hold the activation key to span a window across adjacent tiles"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Hold the activation key while dragging to tile over the active layout"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Import"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Import Tiling Shell settings"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Import layouts"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Include grouped tiled windows inside the Alt+Tab switcher"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Inner gaps"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Layouts exported"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Layouts imported"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Limit raise-together to windows on the same monitor"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Manage layouts"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Maximize at top edge"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Move focused window down"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Move focused window left"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Move focused window right"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Move focused window up"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Move window to center"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "On free workspaces, use Tiling Shell keyboard shortcuts to tile and focus"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Open editor"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Open the visual layout editor on the desktop"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Outer gaps"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Place new windows into the best vacant tile on free workspaces"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Quarter tiling threshold (%)"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Raise tiled windows together"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Raise together on current monitor only"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Resize complementing windows"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Resize neighboring tiled windows together when dragging a shared edge"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Restore original window size"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Restrict directional focus shortcuts to tiled windows"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Right button"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Show Snap Assistant layouts when right-clicking a window titlebar"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Show indicator in top bar"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Show tiled group in Alt+Tab"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Smart border radius"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Snap Assistant animation (ms)"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Snap Assistant threshold"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Snap Assistant, layout editor, active screen edges and window suggestions for free workspaces. Big Tiling stays in charge of Super+T workspaces."
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Snap windows by dragging them to the edges or corners of the screen"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Span all tiles"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Span focused window down"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Span focused window left"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Span focused window right"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Span focused window up"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Span multiple tiles"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Span multiple tiles key"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Suggest open windows to fill remaining empty tiles after snapping"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Suggestions for Snap Assistant"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Suggestions for active screen edges"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Suggestions for tiling system"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Sync layout across workspaces"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Sync layout from Snap Assistant"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Tile preview animation (ms)"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Tiling Shell"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Tiling Shell appearance"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Tiling Shell settings"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Tiling Shell settings exported"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Tiling Shell settings imported"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Tiling Shell settings reset to defaults"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Tiling Shell shortcuts"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Tiling system activation key"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Tiling system deactivation key"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Untile all windows"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Untile focused window"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Update the active desktop layout when snapping from the assistant"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Use custom border color"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Use the embedded Tiling Shell engine on free workspaces"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "View and customize all shortcuts"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "View and edit all Tiling Shell keyboard shortcuts"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Window suggestions"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Wrap focus from the last window back to the first"
+msgstr ""
+
+#: usr/share/big-gnome-center/ui/page_tiling_shell.py
+msgid "Wraparound focus"
+msgstr ""

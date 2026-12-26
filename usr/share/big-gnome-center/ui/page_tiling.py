@@ -24,6 +24,7 @@ from constants import tr
 from ui.dialog_shortcut_capture import ShortcutCaptureDialog
 from ui.dialog_startup_apps import StartupApplicationDialog, application_icon
 from ui.extension_page_kit import ExtensionPage, install_css, keys, load_extension_settings
+from ui.page_tiling_shell import TilingShellSection
 from ui.tiling_preview import TilingPreview
 
 TILING_UUID = "big-tiling@communitybig.org"
@@ -54,21 +55,39 @@ class TilingPage(ExtensionPage):
             pool, toast_cb, TILING_UUID, load_extension_settings(TILING_UUID, TILING_SCHEMA)
         )
         self._swatches: List[Gtk.Button] = []
+        self._tilingshell: Optional[TilingShellSection] = (
+            TilingShellSection(self._settings, self.get_root, self._toast)
+            if self._settings is not None
+            else None
+        )
         install_css("tiling", _SWATCH_CSS)
         self._build_page(
             "view-dual-symbolic",
             tr("Window tiling"),
             tr("Organize the windows of a workspace from the keyboard, only when you want"),
             tr("Install or update Big Gnome Center to make Big Tiling settings available."),
-            lambda: (
-                self._master_group(),
-                self._preview_card(),
-                self._shortcuts_group(),
-                self._apps_group(),
-                self._layout_group(),
-                self._appearance_group(),
-            ),
+            self._page_groups,
         )
+
+    def _page_groups(self):
+        groups = [
+            self._master_group(),
+            self._preview_card(),
+            self._shortcuts_group(),
+            self._apps_group(),
+            self._layout_group(),
+            self._appearance_group(),
+        ]
+        if self._tilingshell is not None and self._tilingshell.available:
+            groups.extend(self._tilingshell.build_groups())
+            self._dependent.extend(self._tilingshell.dependent_widgets)
+        return groups
+
+    def _sync_sensitivity(self) -> None:
+        super()._sync_sensitivity()
+        if self._tilingshell is not None:
+            active = self._master is not None and self._master.get_active()
+            self._tilingshell.set_host_enabled(active)
 
     # ── layout ──────────────────────────────────────────────────────────────
 
