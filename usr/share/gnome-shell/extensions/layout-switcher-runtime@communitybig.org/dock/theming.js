@@ -81,6 +81,8 @@ export class ThemeManager {
 
         this._signalsHandler.add(this._actor, 'notify::mapped',
             () => maybeUpdateCustomTheme());
+        this._signalsHandler.add(this._dash._background, 'notify::style-class',
+            () => this._adjustTheme());
 
         maybeUpdateCustomTheme();
 
@@ -176,8 +178,15 @@ export class ThemeManager {
 
             if (settings.transparencyMode === TransparencyMode.FIXED) {
                 newAlpha = settings.backgroundOpacity;
-                this._customizedBackground =
-                    `rgba(${color.red}, ${color.green}, ${color.blue}, ${newAlpha})`;
+                if (newAlpha <= 0.001) {
+                    this._customizedBackground = 'transparent';
+                } else if (newAlpha >= 0.999) {
+                    this._customizedBackground =
+                        `rgba(${color.red}, ${color.green}, ${color.blue}, 1.0)`;
+                } else {
+                    this._customizedBackground =
+                        `rgba(${color.red}, ${color.green}, ${color.blue}, ${newAlpha})`;
+                }
             } else {
                 this._customizedBackground = backgroundColor;
             }
@@ -235,9 +244,12 @@ export class ThemeManager {
     _adjustTheme() {
         const {settings} = Docking.DockSurfaceManager;
 
-        // Frosted Glass owns the only visible surface border.
+        // Frosted Glass owns the dock's surface paint and border; never fight it.
+        const frosted = Boolean(
+            this._dash._background.has_style_class_name?.('frosted-glass-shell-surface'));
         const borderlessStyle = 'border: 0 solid transparent;';
-        this._dash._background.set_style(borderlessStyle);
+        if (!frosted)
+            this._dash._background.set_style(borderlessStyle);
         this._transparency.disable();
 
         // If built-in theme is enabled do nothing else
@@ -251,9 +263,13 @@ export class ThemeManager {
         const defaultTransparency = settings.transparencyMode === TransparencyMode.DEFAULT;
         if (!defaultTransparency && !fixedTransparency) {
             this._transparency.enable();
-        } else if (!defaultTransparency || settings.customBackgroundColor) {
-            newStyle = `${newStyle}background-color:${this._customizedBackground}; ` +
-                       'transition-delay: 0s; transition-duration: 0.250s;';
+        } else if (!frosted && (!defaultTransparency || settings.customBackgroundColor)) {
+            if (fixedTransparency && settings.backgroundOpacity <= 0.001) {
+                newStyle = 'border: 0 solid transparent; background-color: transparent; box-shadow: none;';
+            } else {
+                newStyle = `${newStyle}background-color:${this._customizedBackground}; ` +
+                           'transition-delay: 0s; transition-duration: 0.250s;';
+            }
             this._dash._background.set_style(newStyle);
         }
     }
@@ -410,12 +426,16 @@ class Transparency {
 
     _updateSolidStyle() {
         const isNear = this._dockIsNear();
+        const frosted = Boolean(
+            this._backgroundActor.has_style_class_name?.('frosted-glass-shell-surface'));
         if (isNear) {
-            this._backgroundActor.set_style(this._opaque_style);
+            if (!frosted)
+                this._backgroundActor.set_style(this._opaque_style);
             this._dockActor.remove_style_class_name('transparent');
             this._dockActor.add_style_class_name('opaque');
         } else {
-            this._backgroundActor.set_style(this._transparent_style);
+            if (!frosted)
+                this._backgroundActor.set_style(this._transparent_style);
             this._dockActor.remove_style_class_name('opaque');
             this._dockActor.add_style_class_name('transparent');
         }

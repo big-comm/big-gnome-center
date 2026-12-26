@@ -35,7 +35,19 @@
     </key>
     <key name="dock-size-overrides" type="a{su}">
       <default>{}</default>
-      <summary>Dock size overrides by layout</summary>
+      <summary>Dock icon size overrides by layout</summary>
+    </key>
+    <key name="dock-padding-overrides" type="a{su}">
+      <default>{}</default>
+      <summary>Dock bar thickness padding overrides by layout</summary>
+    </key>
+    <key name="dock-length-overrides" type="a{su}">
+      <default>{}</default>
+      <summary>Dock maximum length percent overrides by layout</summary>
+    </key>
+    <key name="dock-scroll-overrides" type="a{sb}">
+      <default>{}</default>
+      <summary>Dock horizontal scroll overrides by layout</summary>
     </key>
     <key name="panel-height-overrides" type="a{su}">
       <default>{}</default>

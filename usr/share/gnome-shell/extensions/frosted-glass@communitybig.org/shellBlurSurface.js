@@ -207,34 +207,80 @@ export class ShellBlurSurface {
             this._rebuild(config.mode, this._targetMonitor());
         if (!this._overlay)
             return;
+        const opacityMode = config.tintOpacity <= 0.001
+            ? 'hidden'
+            : config.tintOpacity >= 0.999
+                ? 'solid'
+                : 'glass';
+        this._hiddenByOpacity = opacityMode === 'hidden';
         if (!this._syncGeometry()) {
             this._pendingUpdate = true;
             return;
         }
 
         const scale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
+        const lowRamp = Math.min(1, Math.max(0, config.tintOpacity) / 0.15);
+        const highRamp = config.tintOpacity > 0.92
+            ? Math.max(0, (1 - config.tintOpacity) / 0.08)
+            : 1;
+        const effectiveRadius = opacityMode === 'glass'
+            ? Math.max(0, Math.round(config.radius * scale * lowRamp * highRamp))
+            : 0;
         // A restyle reflows the tint and a queued repaint redraws the blur;
         // most updates change neither.
         const material = [config.lightMode, config.tintOpacity, config.radius,
             config.brightness, this._mode, this._monitorIndex, scale,
-            this._cornerRadius, borderless].join();
+            this._cornerRadius, borderless, opacityMode, effectiveRadius].join();
         this._applyTargetStyle();
         if (material === this._material)
             return;
         this._material = material;
-        this._effect.radius = Math.max(0, Math.round(config.radius * scale));
-        this._effect.brightness = config.brightness;
-        if (this._mode === 'dynamic' && 'corner_radius' in this._effect)
-            this._effect.corner_radius = this._cornerRadius * scale;
-        if (this._cornerEffect)
-            this._cornerEffect.radius = this._cornerRadius;
         const tintColor = config.lightMode ? '247, 248, 252' : '24, 25, 31';
         const borderColor = config.lightMode
             ? 'rgba(0, 0, 0, 0.18)'
             : 'rgba(255, 255, 255, 0.07)';
+        if (this._cornerEffect)
+            this._cornerEffect.radius = this._cornerRadius;
+        if (opacityMode === 'hidden') {
+            this._overlay.visible = false;
+            if (this._effect) {
+                this._effect.enabled = false;
+                this._effect.radius = 0;
+            }
+            if (this._redrawGuard)
+                this._redrawGuard.enabled = false;
+            this._tint.set_style('background-color: transparent; border: none;');
+            return;
+        }
+        if (opacityMode === 'solid') {
+            if (this._effect) {
+                this._effect.enabled = false;
+                this._effect.radius = 0;
+                this._effect.brightness = 1.0;
+            }
+            if (this._redrawGuard)
+                this._redrawGuard.enabled = false;
+            this._tint.set_style(
+                `background-color: rgb(${tintColor}); ` +
+                (borderless ? 'border: none; ' : `border: 1px solid ${borderColor}; `) +
+                `border-radius: ${this._cornerRadius}px;`);
+            this._effect?.queue_repaint?.();
+            return;
+        }
+        if (this._effect) {
+            this._effect.enabled = effectiveRadius > 0;
+            this._effect.radius = effectiveRadius;
+            this._effect.brightness = config.brightness;
+            if (this._mode === 'dynamic' && 'corner_radius' in this._effect)
+                this._effect.corner_radius = this._cornerRadius * scale;
+        }
+        if (this._redrawGuard)
+            this._redrawGuard.enabled = effectiveRadius > 0;
+        const borderAlpha = (config.lightMode ? 0.18 : 0.07) * lowRamp;
+        const borderRgb = config.lightMode ? '0, 0, 0' : '255, 255, 255';
         this._tint.set_style(
             `background-color: rgba(${tintColor}, ${config.tintOpacity.toFixed(3)}); ` +
-            (borderless ? 'border: none; ' : `border: 1px solid ${borderColor}; `) +
+            (borderless ? 'border: none; ' : `border: 1px solid rgba(${borderRgb}, ${borderAlpha.toFixed(3)}); `) +
             `border-radius: ${this._cornerRadius}px;`);
         this._effect.queue_repaint();
     }
@@ -583,7 +629,7 @@ export class ShellBlurSurface {
             }
             const hasVisibleArea = !visibleClip ||
                 (visibleClip.width >= 1 && visibleClip.height >= 1);
-            this._overlay.visible = this.actor.visible && hasVisibleArea;
+            this._overlay.visible = !this._hiddenByOpacity && this.actor.visible && hasVisibleArea;
             this._overlay.opacity = this.actor.get_paint_opacity?.() ??
                 this.actor.opacity;
             this._tint?.set_size(width, height);

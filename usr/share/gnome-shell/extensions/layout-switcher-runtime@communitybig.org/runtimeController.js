@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
 
 import {DockRuntime} from './dockRuntime.js';
 import {profileForLayout, RuntimeSurface} from './layoutProfiles.js';
@@ -23,8 +24,7 @@ export class RuntimeController {
         if (this._settings)
             return;
 
-        const source = Gio.SettingsSchemaSource.get_default();
-        const schema = source.lookup(RUNTIME_SCHEMA, true);
+        const schema = this._lookupRuntimeSchema();
         if (!schema) {
             console.error(`[layout-switcher-runtime] missing schema ${RUNTIME_SCHEMA}`);
             return;
@@ -41,6 +41,9 @@ export class RuntimeController {
         this._syncPromise = Promise.resolve();
         this._settings = new Gio.Settings({settings_schema: schema});
         this._positionSupported = schema.has_key('dock-position-overrides');
+        this._paddingSupported = schema.has_key('dock-padding-overrides');
+        this._lengthSupported = schema.has_key('dock-length-overrides');
+        this._scrollSupported = schema.has_key('dock-scroll-overrides');
         const startupProfile = profileForLayout(
             this._settings.get_string('active-layout'));
         this._shellPopoverTheme.enable();
@@ -56,6 +59,9 @@ export class RuntimeController {
             'dock-menu-side-overrides',
             'dock-opacity-overrides',
             'dock-size-overrides',
+            'dock-padding-overrides',
+            'dock-length-overrides',
+            'dock-scroll-overrides',
             'dock-visibility-overrides',
             'indicator-style-overrides',
             'panel-height-overrides',
@@ -135,6 +141,9 @@ export class RuntimeController {
         const visibility = this._visibilityForProfile(profile);
         const dockOpacity = this._dockOpacityForProfile(profile);
         const dockSize = this._dockSizeForProfile(profile);
+        const dockPadding = this._dockPaddingForProfile(profile);
+        const dockLength = this._dockLengthForProfile(profile);
+        const dockScroll = this._dockScrollForProfile(profile);
         const panelOpacity = this._panelOpacityForProfile(profile);
         const panelVisibility = this._panelVisibilityForProfile(profile);
         const panelHeight = this._panelHeightForProfile(profile);
@@ -153,7 +162,8 @@ export class RuntimeController {
                 this._dock.deactivate();
             this._dock.activate(
                 profile, indicator, hover, magnificationIntensity, dockOpacity,
-                panelOpacity, dockSize, visibility, menuSide, skipStartupOverview);
+                panelOpacity, dockSize, visibility, menuSide, skipStartupOverview,
+                dockPadding, dockLength, dockScroll);
         } else if (profile.surface === RuntimeSurface.TASKBAR) {
             this._nativePanelOpacity.deactivate();
             this._dock.deactivate();
@@ -234,6 +244,28 @@ export class RuntimeController {
         return Math.max(0, Math.min(100, opacity));
     }
 
+    _lookupRuntimeSchema() {
+        const defaultSource = Gio.SettingsSchemaSource.get_default();
+        const extPath = this._extension?.path;
+        if (extPath && typeof GLib !== 'undefined' &&
+            typeof Gio.SettingsSchemaSource.new_from_directory === 'function') {
+            try {
+                const schemaDir = GLib.build_filenamev([extPath, 'schemas']);
+                const compiled = GLib.build_filenamev([schemaDir, 'gschemas.compiled']);
+                if (GLib.file_test(compiled, GLib.FileTest.IS_REGULAR)) {
+                    const localSource = Gio.SettingsSchemaSource.new_from_directory(
+                        schemaDir, defaultSource, false);
+                    const localSchema = localSource?.lookup(RUNTIME_SCHEMA, true);
+                    if (localSchema)
+                        return localSchema;
+                }
+            } catch (error) {
+                console.warn(`[layout-switcher-runtime] local schema lookup failed: ${error}`);
+            }
+        }
+        return defaultSource.lookup(RUNTIME_SCHEMA, true);
+    }
+
     _dockSizeForProfile(profile) {
         if (profile.dockSize === undefined)
             return undefined;
@@ -241,7 +273,44 @@ export class RuntimeController {
             .get_value('dock-size-overrides')
             .deep_unpack();
         const size = overrides[profile.layout] ?? profile.dockSize;
-        return Math.max(28, Math.min(64, size));
+        return Math.max(20, Math.min(64, size));
+    }
+
+    _dockPaddingForProfile(profile) {
+        if (profile.surface !== RuntimeSurface.DOCK)
+            return undefined;
+        const fallback = profile.dockPadding ?? 4;
+        if (!this._paddingSupported)
+            return fallback;
+        const overrides = this._settings
+            .get_value('dock-padding-overrides')
+            .deep_unpack();
+        const padding = overrides[profile.layout] ?? fallback;
+        return Math.max(0, Math.min(24, padding));
+    }
+
+    _dockLengthForProfile(profile) {
+        if (profile.surface !== RuntimeSurface.DOCK)
+            return undefined;
+        const fallback = profile.dockLength ?? 90;
+        if (!this._lengthSupported)
+            return fallback;
+        const overrides = this._settings
+            .get_value('dock-length-overrides')
+            .deep_unpack();
+        const length = overrides[profile.layout] ?? fallback;
+        return Math.max(50, Math.min(100, length));
+    }
+
+    _dockScrollForProfile(profile) {
+        if (profile.surface !== RuntimeSurface.DOCK)
+            return false;
+        if (!this._scrollSupported)
+            return Boolean(profile.dockScroll);
+        const overrides = this._settings
+            .get_value('dock-scroll-overrides')
+            .deep_unpack();
+        return Boolean(overrides[profile.layout] ?? profile.dockScroll);
     }
 
     _panelVisibilityForProfile(profile) {
@@ -322,6 +391,9 @@ export class RuntimeController {
                     ? this._dockOpacityForProfile(profile)
                     : this._panelOpacityForProfile(profile),
                 iconSize: this._dockSizeForProfile(profile),
+                dockPadding: this._dockPaddingForProfile(profile),
+                dockLength: this._dockLengthForProfile(profile),
+                dockScroll: this._dockScrollForProfile(profile),
                 visibility: profile.surface === RuntimeSurface.DOCK
                     ? this._visibilityForProfile(profile)
                     : this._panelVisibilityForProfile(profile),

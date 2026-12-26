@@ -19,7 +19,9 @@ DOCK_POSITIONS = {
     "BigGnome": ("bottom", "left", "right"),
     "G-Unity": ("left", "right"),
 }
-DOCK_SIZE_RANGE = (28, 64)
+DOCK_SIZE_RANGE = (20, 64)
+DOCK_PADDING_RANGE = (0, 24)
+DOCK_LENGTH_RANGE = (50, 100)
 DOCK_MAGNIFICATION_RANGE = (20, 60)
 PANEL_HEIGHT_RANGE = (32, 56)
 
@@ -113,6 +115,9 @@ class PanelDockSettings:
                 "panel-visibility",
                 "indicator-style",
                 "dock-size",
+                "dock-padding",
+                "dock-length",
+                "dock-scroll",
                 "dock-hover",
                 "dock-magnification",
                 "panel-height",
@@ -129,6 +134,9 @@ class PanelDockSettings:
                 self.set_dock_opacity(defaults["dock-opacity"])
                 self.set_dock_visibility(defaults["dock-visibility"])
                 self.set_dock_size(defaults["dock-size"])
+                self.set_dock_padding(defaults["dock-padding"])
+                self.set_dock_length(defaults["dock-length"])
+                self.set_dock_scroll(defaults["dock-scroll"])
                 self.set_dock_magnification(defaults["dock-magnification"])
                 self.set_dock_hover_effect(defaults["dock-hover"])
                 if self.active_layout == "BigGnome":
@@ -222,6 +230,41 @@ class PanelDockSettings:
         if self._runtime_owns_dock():
             return
         self.dock.set_int("dash-max-icon-size", size)
+
+    def dock_padding(self) -> int:
+        if self._runtime_owns_dock():
+            padding = int(self.runtime.get(self.active_layout, "dock-padding", 4))
+            return max(DOCK_PADDING_RANGE[0], min(DOCK_PADDING_RANGE[1], padding))
+        return 4
+
+    def set_dock_padding(self, padding: int) -> None:
+        padding = max(DOCK_PADDING_RANGE[0], min(DOCK_PADDING_RANGE[1], int(padding)))
+        self._remember("dock-padding", padding)
+
+    def dock_length(self) -> int:
+        if self._runtime_owns_dock():
+            length = int(self.runtime.get(self.active_layout, "dock-length", 90))
+            return max(DOCK_LENGTH_RANGE[0], min(DOCK_LENGTH_RANGE[1], length))
+        return round(self.dock.get_double("height-fraction") * 100)
+
+    def set_dock_length(self, percent: int) -> None:
+        percent = max(DOCK_LENGTH_RANGE[0], min(DOCK_LENGTH_RANGE[1], int(percent)))
+        self._remember("dock-length", percent)
+        if self._runtime_owns_dock():
+            return
+        self.dock.set_double("height-fraction", percent / 100)
+
+    def dock_scroll(self) -> bool:
+        if self._runtime_owns_dock():
+            return bool(self.runtime.get(self.active_layout, "dock-scroll", False))
+        return self.dock.get_boolean("icon-size-fixed")
+
+    def set_dock_scroll(self, enabled: bool) -> None:
+        enabled = bool(enabled)
+        self._remember("dock-scroll", enabled)
+        if self._runtime_owns_dock():
+            return
+        self.dock.set_boolean("icon-size-fixed", enabled)
 
     def dock_position(self) -> str:
         positions = DOCK_POSITIONS.get(self.active_layout, ())

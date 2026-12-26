@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.communitybig.layout-switcher.runtime" path="/org/communitybig/layout-switcher/runtime/">
+    <key name="active-layout" type="s">
+      <default>''</default>
+      <summary>Active layout</summary>
+    </key>
+    <key name="imported-layouts" type="as">
+      <default>[]</default>
+      <summary>Layouts imported from compatibility settings</summary>
+    </key>
+    <key name="dock-opacity-overrides" type="a{su}">
+      <default>{}</default>
+      <summary>Dock opacity overrides by layout</summary>
+    </key>
+    <key name="dock-position-overrides" type="a{ss}">
+      <default>{}</default>
+      <summary>Dock position overrides by layout</summary>
+    </key>
+    <key name="dock-visibility-overrides" type="a{ss}">
+      <default>{}</default>
+      <summary>Dock visibility overrides by layout</summary>
+    </key>
+    <key name="panel-opacity-overrides" type="a{su}">
+      <default>{}</default>
+      <summary>Panel opacity overrides by layout</summary>
+    </key>
+    <key name="panel-visibility-overrides" type="a{ss}">
+      <default>{}</default>
+      <summary>Panel visibility overrides by layout</summary>
+    </key>
+    <key name="indicator-style-overrides" type="a{ss}">
+      <default>{}</default>
+      <summary>Running indicator overrides by layout</summary>
+    </key>
+    <key name="dock-size-overrides" type="a{su}">
+      <default>{}</default>
+      <summary>Dock icon size overrides by layout</summary>
+    </key>
+    <key name="dock-padding-overrides" type="a{su}">
+      <default>{}</default>
+      <summary>Dock bar thickness padding overrides by layout</summary>
+    </key>
+    <key name="dock-length-overrides" type="a{su}">
+      <default>{}</default>
+      <summary>Dock maximum length percent overrides by layout</summary>
+    </key>
+    <key name="dock-scroll-overrides" type="a{sb}">
+      <default>{}</default>
+      <summary>Dock horizontal scroll overrides by layout</summary>
+    </key>
+    <key name="panel-height-overrides" type="a{su}">
+      <default>{}</default>
+      <summary>Panel height overrides by layout</summary>
+    </key>
+    <key name="dock-hover-overrides" type="a{ss}">
+      <default>{}</default>
+      <summary>Dock hover effect overrides by layout</summary>
+    </key>
+    <key name="dock-magnification-overrides" type="a{su}">
+      <default>{}</default>
+      <summary>Dock magnification intensity overrides by layout</summary>
+    </key>
+    <key name="dock-menu-side-overrides" type="a{ss}">
+      <default>{}</default>
+      <summary>Dock application menu side overrides by layout</summary>
+    </key>
+    <key name="skip-startup-overview-overrides" type="a{sb}">
+      <default>{}</default>
+      <summary>Startup overview overrides by layout</summary>
+    </key>
+  </schema>
+</schemalist>

@@ -102,6 +102,26 @@ const DockDashIconsVerticalLayout = GObject.registerClass(
 
 const baseIconSizes = [16, 22, 24, 32, 48, 64, 96, 128];
 
+export function edgeScrollStep(pointerPos, start, size, edgeRatio = 0.12) {
+    if (![pointerPos, start, size, edgeRatio].every(Number.isFinite) || size <= 0)
+        return 0;
+    const end = start + size;
+    if (pointerPos < start || pointerPos > end)
+        return 0;
+    const zone = Math.min(size / 2, Math.max(48, Math.min(140, size * edgeRatio)));
+    if (zone <= 0)
+        return 0;
+    if (pointerPos < start + zone) {
+        const t = Math.max(0, Math.min(1, (start + zone - pointerPos) / zone));
+        return -(2 + 14 * t * t);
+    }
+    if (pointerPos > end - zone) {
+        const t = Math.max(0, Math.min(1, (pointerPos - (end - zone)) / zone));
+        return 2 + 14 * t * t;
+    }
+    return 0;
+}
+
 /**
  * This class is a fork of the upstream dash class (ui.dash.js)
  *
@@ -315,6 +335,7 @@ export const DockDash = GObject.registerClass({
 
         this.connect('destroy', this._onDestroy.bind(this));
         this._syncHoverEffectStyle();
+        this._connectEdgeScrollTracker();
     }
 
     vfunc_get_preferred_height(forWidth) {
@@ -338,6 +359,7 @@ export const DockDash = GObject.registerClass({
     }
 
     _onDestroy() {
+        this._disconnectEdgeScrollTracker();
         this._signalsHandler?.destroy();
         this._communitySettings = null;
         this._shellSettings = null;
@@ -477,6 +499,108 @@ export const DockDash = GObject.registerClass({
         return Dash.Dash.prototype._onWindowDragEnd.call(this, ...args);
     }
 
+    _connectEdgeScrollTracker() {
+        this._edgeScrollTimeoutId = 0;
+        this._edgeScrollPointerId = 0;
+        try {
+            const tracker = global.backend?.get_cursor_tracker?.();
+            if (!tracker)
+                return;
+            this._edgeScrollTracker = tracker;
+            this._edgeScrollPointerId = tracker.connect('position-invalidated', () => {
+                this._maybeStartEdgeScroll();
+            });
+        } catch (error) {
+            this._edgeScrollTracker = null;
+            this._edgeScrollPointerId = 0;
+        }
+    }
+
+    _disconnectEdgeScrollTracker() {
+        if (this._edgeScrollTimeoutId) {
+            GLib.source_remove(this._edgeScrollTimeoutId);
+            this._edgeScrollTimeoutId = 0;
+        }
+        if (this._edgeScrollPointerId && this._edgeScrollTracker) {
+            try {
+                this._edgeScrollTracker.disconnect(this._edgeScrollPointerId);
+            } catch (error) {
+                // Backend teardown may dispose cursor tracker first.
+            }
+        }
+        this._edgeScrollPointerId = 0;
+        this._edgeScrollTracker = null;
+    }
+
+    _scrollAdjustment() {
+        if (!this._scrollView)
+            return null;
+        if (this._isHorizontal) {
+            return this._scrollView.get_hadjustment
+                ? this._scrollView.get_hadjustment()
+                : this._scrollView.get_hscroll_bar?.()?.get_adjustment?.() ?? null;
+        }
+        return this._scrollView.get_vadjustment
+            ? this._scrollView.get_vadjustment()
+            : this._scrollView.get_vscroll_bar?.()?.get_adjustment?.() ?? null;
+    }
+
+    _computeEdgeScrollStep() {
+        if (!Docking.DockSurfaceManager.settings?.iconSizeFixed)
+            return 0;
+        if (!this._scrollView?.mapped || !this._scrollView?.visible)
+            return 0;
+        const adjustment = this._scrollAdjustment();
+        if (!adjustment)
+            return 0;
+        const lower = adjustment.lower ?? 0;
+        const upper = adjustment.upper ?? 0;
+        const pageSize = adjustment.page_size ?? adjustment.pageSize ?? 0;
+        if (upper <= pageSize + 1)
+            return 0;
+        const [px, py] = global.get_pointer();
+        const [svX, svY] = this._scrollView.get_transformed_position();
+        const [svW, svH] = this._scrollView.get_transformed_size();
+        const crossMargin = 12;
+        const inCross = this._isHorizontal
+            ? py >= svY - crossMargin && py <= svY + svH + crossMargin
+            : px >= svX - crossMargin && px <= svX + svW + crossMargin;
+        if (!inCross)
+            return 0;
+        const step = this._isHorizontal
+            ? edgeScrollStep(px, svX, svW)
+            : edgeScrollStep(py, svY, svH);
+        if (step === 0)
+            return 0;
+        const value = adjustment.get_value();
+        const target = Math.max(lower, Math.min(Math.max(lower, upper - pageSize), value + step));
+        return Math.abs(target - value) < 0.01 ? 0 : step;
+    }
+
+    _maybeStartEdgeScroll() {
+        if (this._edgeScrollTimeoutId)
+            return;
+        if (this._computeEdgeScrollStep() === 0)
+            return;
+        this._ensureItemVisibility(null);
+        this._edgeScrollTimeoutId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 16, () => {
+            const step = this._computeEdgeScrollStep();
+            if (step === 0) {
+                this._edgeScrollTimeoutId = 0;
+                return GLib.SOURCE_REMOVE;
+            }
+            this._ensureItemVisibility(null);
+            const adjustment = this._scrollAdjustment();
+            const lower = adjustment.lower ?? 0;
+            const upper = adjustment.upper ?? 0;
+            const pageSize = adjustment.page_size ?? adjustment.pageSize ?? 0;
+            const value = Number.isNaN(adjustment.get_value()) ? lower : adjustment.get_value();
+            const next = Math.max(lower, Math.min(Math.max(lower, upper - pageSize), value + step));
+            adjustment.set_value(next);
+            return GLib.SOURCE_CONTINUE;
+        });
+    }
+
     _onScrollEvent(actor, event) {
         // If scroll is not used because the icon is resized, let the scroll event propagate.
         if (!Docking.DockSurfaceManager.settings.iconSizeFixed)
@@ -485,38 +609,37 @@ export const DockDash = GObject.registerClass({
         // reset timeout to avid conflicts with the mousehover event
         this._ensureItemVisibility(null);
 
-        // Skip to avoid double events mouse
-        if (event.get_scroll_direction() !== Clutter.ScrollDirection.SMOOTH)
+        const adjustment = this._scrollAdjustment();
+        if (!adjustment)
             return Clutter.EVENT_STOP;
 
+        const direction = event.get_scroll_direction();
+        const increment = adjustment.step_increment;
+        let delta = 0;
 
-        let adjustment, delta = 0;
-
-        if (this._isHorizontal) {
-            adjustment = this._scrollView.get_hadjustment
-                ? this._scrollView.get_hadjustment()
-                : this._scrollView.get_hscroll_bar().get_adjustment();
+        if (direction === Clutter.ScrollDirection.SMOOTH) {
+            const [dx, dy] = event.get_scroll_delta();
+            if (this._isHorizontal)
+                delta = (Math.abs(dx) > Math.abs(dy) ? dx : dy) * increment;
+            else
+                delta = dy * increment;
+        } else if (direction === Clutter.ScrollDirection.UP ||
+            direction === Clutter.ScrollDirection.LEFT) {
+            delta = -increment;
+        } else if (direction === Clutter.ScrollDirection.DOWN ||
+            direction === Clutter.ScrollDirection.RIGHT) {
+            delta = increment;
         } else {
-            adjustment = this._scrollView.get_vadjustment
-                ? this._scrollView.get_vadjustment()
-                : this._scrollView.get_vscroll_bar().get_adjustment();
+            return Clutter.EVENT_STOP;
         }
 
-        const increment = adjustment.step_increment;
-        const [dx, dy] = event.get_scroll_delta();
-
-        if (this._isHorizontal)
-            delta = (Math.abs(dx) > Math.abs(dy) ? dx : dy) * increment;
-        else
-            delta = dy * increment;
-
+        const lower = adjustment.lower ?? 0;
+        const upper = adjustment.upper ?? 0;
+        const pageSize = adjustment.page_size ?? adjustment.pageSize ?? 0;
+        const maxVal = Math.max(lower, upper - pageSize);
         const value = adjustment.get_value();
-
-        // TODO: Remove this if possible.
-        if (Number.isNaN(value))
-            adjustment.set_value(delta);
-        else
-            adjustment.set_value(value + delta);
+        const next = Number.isNaN(value) ? lower + delta : value + delta;
+        adjustment.set_value(Math.max(lower, Math.min(maxVal, next)));
 
         return Clutter.EVENT_STOP;
     }
@@ -768,12 +891,18 @@ export const DockDash = GObject.registerClass({
 
         const maxIconSize = availSpace / iconChildren.length;
         const {scaleFactor} = St.ThemeContext.get_for_stage(global.stage);
-        const iconSizes = this._availableIconSizes.map(s => s * scaleFactor);
+        const {settings} = Docking.DockSurfaceManager;
 
-        let [newIconSize] = this._availableIconSizes;
-        for (let i = 0; i < iconSizes.length; i++) {
-            if (iconSizes[i] <= maxIconSize)
-                newIconSize = this._availableIconSizes[i];
+        let newIconSize;
+        if (settings.iconSizeFixed) {
+            [newIconSize] = this._availableIconSizes;
+        } else {
+            const maxAllowedSize =
+                this._availableIconSizes[this._availableIconSizes.length - 1] ?? 16;
+            const fitted = Number.isFinite(maxIconSize) && scaleFactor > 0
+                ? Math.floor(maxIconSize / scaleFactor)
+                : 16;
+            newIconSize = Math.max(16, Math.min(maxAllowedSize, fitted));
         }
 
         if (newIconSize === this.iconSize)
