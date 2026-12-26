@@ -354,7 +354,8 @@ export default class FrostedGlassExtension extends Extension {
             const localHelper = GLib.build_filenamev([
                 this.path, '..', '..', '..', 'big-gnome-center', 'window_material.py',
             ]);
-            const helperPath = GLib.file_test(localHelper, GLib.FileTest.IS_REGULAR)
+            const helperPath = typeof GLib.file_test !== 'function' || !GLib.FileTest ||
+                GLib.file_test(localHelper, GLib.FileTest.IS_REGULAR)
                 ? localHelper
                 : '/usr/share/big-gnome-center/window_material.py';
             this._windowStyles ??= new WindowStyles(helperPath);
