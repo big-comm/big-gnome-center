@@ -149,6 +149,8 @@ class FakeRuntimeBackend:
             "panel-visibility-overrides": {},
             "indicator-style-overrides": {},
             "dock-size-overrides": {},
+            "dock-icon-size-overrides": {},
+            "dock-scroll-overrides": {},
             "panel-height-overrides": {},
             "dock-hover-overrides": {},
             "dock-position-overrides": {},
@@ -278,6 +280,38 @@ def test_runtime_can_reset_selected_settings_only():
 
     assert runtime.get("BigGnome", "dock-opacity") == 48
     assert runtime.get("BigGnome", "dock-size") == 39
+
+
+def test_dock_icon_size_and_scroll_defaults_and_coupling():
+    runtime = RuntimeSettings(FakeRuntimeBackend())
+    assert runtime.get("BigGnome", "dock-icon-size") == 39
+    assert runtime.get("BigGnome", "dock-scroll") is False
+    assert runtime.get("G-Unity", "dock-icon-size") == 39
+    assert runtime.get("G-Unity", "dock-scroll") is False
+
+    settings = settings_fixture()
+    settings.active_layout = "BigGnome"
+    settings.runtime_active = True
+
+    settings.set_dock_icon_size(52)
+    assert settings.dock_icon_size() == 52
+    assert settings.dock_size() == 52
+
+    settings.set_dock_icon_size(34)
+    assert settings.dock_icon_size() == 34
+    assert settings.dock_size() == 52
+
+    settings.set_dock_size(30)
+    assert settings.dock_size() == 30
+    assert settings.dock_icon_size() == 30
+
+    settings.set_dock_scroll(True)
+    assert settings.dock_scroll() is True
+
+    settings.restore_layout_defaults()
+    assert settings.dock_size() == 39
+    assert settings.dock_icon_size() == 39
+    assert settings.dock_scroll() is False
 
 
 def test_runtime_serializes_original_reset_without_touching_other_layouts():
@@ -550,6 +584,8 @@ def test_runtime_schema_declares_typed_per_layout_overrides():
 
     assert 'id="org.communitybig.layout-switcher.runtime"' in schema
     assert 'name="dock-opacity-overrides" type="a{su}"' in schema
+    assert 'name="dock-icon-size-overrides" type="a{su}"' in schema
+    assert 'name="dock-scroll-overrides" type="a{sb}"' in schema
     assert 'name="panel-height-overrides" type="a{su}"' in schema
     assert 'name="dock-hover-overrides" type="a{ss}"' in schema
     assert 'name="dock-magnification-overrides" type="a{su}"' in schema

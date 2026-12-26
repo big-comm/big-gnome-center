@@ -1085,6 +1085,18 @@ msgstr "Transparência do dock"
 msgid "Dock size"
 msgstr "Tamanho do dock"
 
+msgid "Dock icon size"
+msgstr "Tamanho dos ícones do dock"
+
+msgid "Allow dock scrolling"
+msgstr "Permitir rolagem no dock"
+
+msgid "Keep icons at the exact size and scroll horizontally when full"
+msgstr "Mantém os ícones no tamanho exato e rola horizontalmente quando cheio"
+
+msgid "Dock scrolling updated"
+msgstr "Rolagem do dock atualizada"
+
 #: usr/share/big-gnome-center/ui/page_panel_dock.py:97
 msgid "Magnification intensity"
 msgstr "Intensidade da ampliação"

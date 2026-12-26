@@ -768,12 +768,18 @@ export const DockDash = GObject.registerClass({
 
         const maxIconSize = availSpace / iconChildren.length;
         const {scaleFactor} = St.ThemeContext.get_for_stage(global.stage);
-        const iconSizes = this._availableIconSizes.map(s => s * scaleFactor);
+        const {settings} = Docking.DockSurfaceManager;
 
-        let [newIconSize] = this._availableIconSizes;
-        for (let i = 0; i < iconSizes.length; i++) {
-            if (iconSizes[i] <= maxIconSize)
-                newIconSize = this._availableIconSizes[i];
+        let newIconSize;
+        if (settings.iconSizeFixed) {
+            [newIconSize] = this._availableIconSizes;
+        } else {
+            const maxAllowedSize =
+                this._availableIconSizes[this._availableIconSizes.length - 1] ?? 16;
+            const fitted = Number.isFinite(maxIconSize) && scaleFactor > 0
+                ? Math.floor(maxIconSize / scaleFactor)
+                : 16;
+            newIconSize = Math.max(16, Math.min(maxAllowedSize, fitted));
         }
 
         if (newIconSize === this.iconSize)

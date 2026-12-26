@@ -1080,6 +1080,18 @@ msgstr ""
 msgid "Dock size"
 msgstr ""
 
+msgid "Dock icon size"
+msgstr ""
+
+msgid "Allow dock scrolling"
+msgstr ""
+
+msgid "Keep icons at the exact size and scroll horizontally when full"
+msgstr ""
+
+msgid "Dock scrolling updated"
+msgstr ""
+
 #: usr/share/big-gnome-center/ui/page_panel_dock.py:97
 msgid "Magnification intensity"
 msgstr ""

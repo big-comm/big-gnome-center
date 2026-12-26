@@ -52,6 +52,10 @@ const PANEL_OPACITY_DEFAULTS = new Map([
     ['Classic', 70],
     ['Minimal', 65],
 ]);
+const DOCK_OPACITY_DEFAULTS = new Map([
+    ['BigGnome', 77],
+    ['G-Unity', 70],
+]);
 
 export default class FrostedGlassExtension extends Extension {
     enable() {
@@ -91,6 +95,10 @@ export default class FrostedGlassExtension extends Extension {
                 'changed::active-layout', queueRefresh);
             this._connections.connect(this._runtimeSettings,
                 'changed::panel-opacity-overrides', queueRefresh);
+            if (this._runtimeSettings.settings_schema.has_key('dock-opacity-overrides')) {
+                this._connections.connect(this._runtimeSettings,
+                    'changed::dock-opacity-overrides', queueRefresh);
+            }
         }
         this._connections.connect(global.settings,
             'changed::enabled-extensions', queueRefresh);
@@ -233,6 +241,7 @@ export default class FrostedGlassExtension extends Extension {
             brightness: lightMode ? 1.0 : 0.9,
             tintOpacity: materialOpacity,
             panelTintOpacity: this._panelTintOpacity(),
+            dockTintOpacity: this._dockTintOpacity(),
             materialOpacity,
             windowOpacity: opacityPercent,
             fullscreenGlass:
@@ -268,6 +277,22 @@ export default class FrostedGlassExtension extends Extension {
             return null;
         const overrides = this._runtimeSettings
             .get_value('panel-opacity-overrides')
+            .deep_unpack();
+        const percent = overrides[layout] ?? fallback;
+        return Math.max(0, Math.min(100, percent)) / 100;
+    }
+
+    _dockTintOpacity() {
+        if (!this._runtimeSettings)
+            return null;
+        if (!this._runtimeSettings.settings_schema.has_key('dock-opacity-overrides'))
+            return null;
+        const layout = this._runtimeSettings.get_string('active-layout');
+        const fallback = DOCK_OPACITY_DEFAULTS.get(layout);
+        if (fallback === undefined)
+            return null;
+        const overrides = this._runtimeSettings
+            .get_value('dock-opacity-overrides')
             .deep_unpack();
         const percent = overrides[layout] ?? fallback;
         return Math.max(0, Math.min(100, percent)) / 100;

@@ -37,6 +37,14 @@
       <default>{}</default>
       <summary>Dock size overrides by layout</summary>
     </key>
+    <key name="dock-icon-size-overrides" type="a{su}">
+      <default>{}</default>
+      <summary>Dock icon size overrides by layout</summary>
+    </key>
+    <key name="dock-scroll-overrides" type="a{sb}">
+      <default>{}</default>
+      <summary>Dock horizontal scroll overrides by layout</summary>
+    </key>
     <key name="panel-height-overrides" type="a{su}">
       <default>{}</default>
       <summary>Panel height overrides by layout</summary>

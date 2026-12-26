@@ -232,6 +232,9 @@ export class ShellSurfaces {
                     : (kind === 'panel' || kind === 'dash-to-panel') &&
                         Number.isFinite(config.panelTintOpacity)
                         ? {...config, tintOpacity: config.panelTintOpacity}
+                    : kind === 'dash-to-dock' &&
+                        Number.isFinite(config.dockTintOpacity)
+                        ? {...config, tintOpacity: config.dockTintOpacity}
                     : config);
             } catch (error) {
                 this._records.delete(actor);

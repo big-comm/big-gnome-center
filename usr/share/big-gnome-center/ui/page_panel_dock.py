@@ -14,6 +14,7 @@ from extension_manager import ExtMgr
 from panel_dock_settings import (
     COMMUNITY_DOCK_UUID,
     COMMUNITY_PANEL_UUID,
+    DOCK_ICON_SIZE_RANGE,
     DOCK_MAGNIFICATION_RANGE,
     DOCK_POSITIONS,
     DOCK_SIZE_RANGE,
@@ -92,6 +93,25 @@ class PanelDockPage(Gtk.Box):
             self._on_dock_size_changed,
         )
         self._dock_group.add(self._dock_size)
+        (
+            self._dock_icon_size,
+            self._dock_icon_size_scale,
+            self._dock_icon_size_label,
+        ) = self._size_row(
+            tr("Dock icon size"),
+            DOCK_ICON_SIZE_RANGE,
+            self._on_dock_icon_size_changed,
+        )
+        self._dock_group.add(self._dock_icon_size)
+        self._dock_scroll = Adw.SwitchRow(
+            title=tr("Allow dock scrolling"),
+            subtitle=tr("Keep icons at the exact size and scroll horizontally when full"),
+        )
+        self._dock_scroll.connect(
+            "notify::active",
+            self._on_dock_scroll_changed,
+        )
+        self._dock_group.add(self._dock_scroll)
         self._menu_side_row = self._build_menu_side_row()
         self._dock_group.add(self._menu_side_row)
         self._hover_row = self._build_hover_effect_row()
@@ -549,6 +569,8 @@ class PanelDockPage(Gtk.Box):
         self._panel_opacity.set_visible(panel_available)
         self._dock_opacity.set_visible(not community_panel_active)
         self._dock_size.set_visible(dock_available and not community_panel_active)
+        self._dock_icon_size.set_visible(dock_available and not community_panel_active)
+        self._dock_scroll.set_visible(dock_available and not community_panel_active)
         position_available = runtime_active and dock_available and active_layout in DOCK_POSITIONS
         self._dock_position.set_visible(position_available)
         self._menu_side_row.set_visible(
@@ -660,6 +682,12 @@ class PanelDockPage(Gtk.Box):
                 self._dock_size_label,
                 self._settings.dock_size(),
             )
+            self._set_size(
+                self._dock_icon_size_scale,
+                self._dock_icon_size_label,
+                self._settings.dock_icon_size(),
+            )
+            self._dock_scroll.set_active(self._settings.dock_scroll())
             self._isolate_monitors.set_active(self._settings.dock_isolates_monitors())
             if active_layout == "BigGnome":
                 self._menu_side_buttons[self._settings.dock_menu_side()].set_active(True)
@@ -729,6 +757,40 @@ class PanelDockPage(Gtk.Box):
         self._dock_size_label.set_label(f"{value} px")
         if not self._syncing and self._settings:
             self._settings.set_dock_size(value)
+            synced_icon = self._settings.dock_icon_size()
+            if round(self._dock_icon_size_scale.get_value()) != synced_icon:
+                self._syncing = True
+                try:
+                    self._set_size(
+                        self._dock_icon_size_scale,
+                        self._dock_icon_size_label,
+                        synced_icon,
+                    )
+                finally:
+                    self._syncing = False
+
+    def _on_dock_icon_size_changed(self, scale: Gtk.Scale) -> None:
+        value = round(scale.get_value())
+        self._dock_icon_size_label.set_label(f"{value} px")
+        if not self._syncing and self._settings:
+            self._settings.set_dock_icon_size(value)
+            synced_dock = self._settings.dock_size()
+            if round(self._dock_size_scale.get_value()) != synced_dock:
+                self._syncing = True
+                try:
+                    self._set_size(
+                        self._dock_size_scale,
+                        self._dock_size_label,
+                        synced_dock,
+                    )
+                finally:
+                    self._syncing = False
+
+    def _on_dock_scroll_changed(self, row: Adw.SwitchRow, param) -> None:
+        if self._syncing or not self._settings:
+            return
+        self._settings.set_dock_scroll(row.get_active())
+        self._toast(tr("Dock scrolling updated"))
 
     def _on_panel_height_changed(self, scale: Gtk.Scale) -> None:
         value = round(scale.get_value())

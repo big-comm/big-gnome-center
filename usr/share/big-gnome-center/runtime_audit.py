@@ -1257,10 +1257,24 @@ def _runtime_checks(snapshot: Snapshot) -> list[Check]:
                     f"expected {expected.get('opacity')}%, got {dock.get('opacity')}%",
                 ),
                 _check(
+                    expected.get("dockSize") is None
+                    or dock.get("dockSize") == expected.get("dockSize"),
+                    "dock-bar-size-setting",
+                    f"{expected.get('dockSize')} px",
+                    f"expected {expected.get('dockSize')} px, got {dock.get('dockSize')} px",
+                ),
+                _check(
                     dock.get("iconSize") == expected.get("iconSize"),
                     "dock-size-setting",
                     f"{expected.get('iconSize')} px",
                     f"expected {expected.get('iconSize')} px, got {dock.get('iconSize')} px",
+                ),
+                _check(
+                    expected.get("dockScroll") is None
+                    or bool(dock.get("dockScroll")) == bool(expected.get("dockScroll")),
+                    "dock-scroll-setting",
+                    str(bool(expected.get("dockScroll"))),
+                    f"expected {bool(expected.get('dockScroll'))}, got {bool(dock.get('dockScroll'))}",
                 ),
                 _check(
                     not panel.get("fullscreen") or not panel.get("visible"),
@@ -1314,7 +1328,13 @@ def _runtime_checks(snapshot: Snapshot) -> list[Check]:
                         f"expected {expected.get('opacity')}%, got {actor.get('opacity')}%",
                     ),
                     _check(
-                        actor.get("iconSize") == expected.get("iconSize"),
+                        actor.get("iconSize") == expected.get("iconSize")
+                        or (
+                            not expected.get("dockScroll")
+                            and isinstance(actor.get("iconSize"), int)
+                            and isinstance(expected.get("iconSize"), int)
+                            and 16 <= actor.get("iconSize") <= expected.get("iconSize")
+                        ),
                         "dock-size",
                         f"{expected.get('iconSize')} px",
                         f"expected {expected.get('iconSize')} px, got {actor.get('iconSize')} px",
